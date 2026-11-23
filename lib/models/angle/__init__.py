@@ -1,0 +1,6 @@
+"""AngleCNN3D: incidence-angle (theta) regression of one particle per event."""
+
+from . import config
+from .pipeline import Pipeline
+
+__all__ = ["Pipeline", "config"]

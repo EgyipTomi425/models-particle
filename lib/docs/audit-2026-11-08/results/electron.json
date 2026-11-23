@@ -1,0 +1,878 @@
+{
+  "n_source_rows": 5440515,
+  "n_val_events": 4000,
+  "val_event_bins_before_filter": {
+    "0": 54,
+    "10": 55,
+    "20": 51,
+    "30": 50,
+    "40": 3682,
+    "50": 107,
+    "100": 1
+  },
+  "val_events_lost_by_AB_filter": [
+    19999
+  ],
+  "local_angle_bins": {
+    "0%": {
+      "n_events": 54,
+      "n_particle_slots": 108,
+      "n_unique_sources": 108,
+      "mae_mrad": 1.4458518518518564,
+      "median_mrad": 0.7615000000000538,
+      "q95_mrad": 3.2811500000000313,
+      "q99_mrad": 8.38846000000003,
+      "max_mrad": 39.31299999999993,
+      "n_above_5_mrad": 3,
+      "n_above_10_mrad": 1,
+      "largest_error_share_of_total_abs_error": 0.2517611045647818,
+      "mae_excluding_largest_mrad": 1.0919532710280426,
+      "top5": [
+        {
+          "event_number": 152,
+          "particle_origin": "B",
+          "source_event": 78147,
+          "angle_local_true": 0.624926,
+          "angle_local_pred": 0.585613,
+          "error_mrad": 39.31299999999993
+        },
+        {
+          "event_number": 65,
+          "particle_origin": "A",
+          "source_event": 46639,
+          "angle_local_true": 0.449275,
+          "angle_local_pred": 0.457728,
+          "error_mrad": 8.453000000000044
+        },
+        {
+          "event_number": 239,
+          "particle_origin": "A",
+          "source_event": 166725,
+          "angle_local_true": 0.577226,
+          "angle_local_pred": 0.584757,
+          "error_mrad": 7.530999999999954
+        },
+        {
+          "event_number": 88,
+          "particle_origin": "A",
+          "source_event": 79883,
+          "angle_local_true": 0.087634,
+          "angle_local_pred": 0.092634,
+          "error_mrad": 4.99999999999999
+        },
+        {
+          "event_number": 127,
+          "particle_origin": "B",
+          "source_event": 185041,
+          "angle_local_true": 0.243635,
+          "angle_local_pred": 0.239389,
+          "error_mrad": 4.2459999999999996
+        }
+      ]
+    },
+    "10%": {
+      "n_events": 55,
+      "n_particle_slots": 110,
+      "n_unique_sources": 109,
+      "mae_mrad": 9.494672727272729,
+      "median_mrad": 0.608499999999984,
+      "q95_mrad": 12.428000000000008,
+      "q99_mrad": 216.76987999999997,
+      "max_mrad": 249.70200000000003,
+      "n_above_5_mrad": 10,
+      "n_above_10_mrad": 7,
+      "largest_error_share_of_total_abs_error": 0.2390833520040903,
+      "mae_excluding_largest_mrad": 7.290935779816515,
+      "top5": [
+        {
+          "event_number": 297,
+          "particle_origin": "A",
+          "source_event": 28832,
+          "angle_local_true": 0.112666,
+          "angle_local_pred": 0.362368,
+          "error_mrad": 249.70200000000003
+        },
+        {
+          "event_number": 276,
+          "particle_origin": "A",
+          "source_event": 154927,
+          "angle_local_true": 0.119109,
+          "angle_local_pred": 0.336065,
+          "error_mrad": 216.956
+        },
+        {
+          "event_number": 503,
+          "particle_origin": "A",
+          "source_event": 134644,
+          "angle_local_true": 0.108852,
+          "angle_local_pred": 0.32374,
+          "error_mrad": 214.88800000000003
+        },
+        {
+          "event_number": 299,
+          "particle_origin": "B",
+          "source_event": 73553,
+          "angle_local_true": 0.092887,
+          "angle_local_pred": 0.288855,
+          "error_mrad": 195.968
+        },
+        {
+          "event_number": 519,
+          "particle_origin": "B",
+          "source_event": 47904,
+          "angle_local_true": 0.150875,
+          "angle_local_pred": 0.187784,
+          "error_mrad": 36.909
+        }
+      ]
+    },
+    "20%": {
+      "n_events": 51,
+      "n_particle_slots": 102,
+      "n_unique_sources": 102,
+      "mae_mrad": 0.9570980392156855,
+      "median_mrad": 0.5700000000000149,
+      "q95_mrad": 3.1360499999999902,
+      "q99_mrad": 6.449129999999994,
+      "max_mrad": 9.243000000000002,
+      "n_above_5_mrad": 2,
+      "n_above_10_mrad": 0,
+      "largest_error_share_of_total_abs_error": 0.09467958698680662,
+      "mae_excluding_largest_mrad": 0.8750594059405932,
+      "top5": [
+        {
+          "event_number": 584,
+          "particle_origin": "B",
+          "source_event": 149919,
+          "angle_local_true": 0.35162,
+          "angle_local_pred": 0.360863,
+          "error_mrad": 9.243000000000002
+        },
+        {
+          "event_number": 653,
+          "particle_origin": "B",
+          "source_event": 47948,
+          "angle_local_true": 0.12042,
+          "angle_local_pred": 0.126892,
+          "error_mrad": 6.472000000000006
+        },
+        {
+          "event_number": 672,
+          "particle_origin": "B",
+          "source_event": 192613,
+          "angle_local_true": 0.139635,
+          "angle_local_pred": 0.14382,
+          "error_mrad": 4.184999999999994
+        },
+        {
+          "event_number": 590,
+          "particle_origin": "B",
+          "source_event": 120406,
+          "angle_local_true": 0.545846,
+          "angle_local_pred": 0.550015,
+          "error_mrad": 4.168999999999978
+        },
+        {
+          "event_number": 648,
+          "particle_origin": "B",
+          "source_event": 154906,
+          "angle_local_true": 0.524163,
+          "angle_local_pred": 0.528293,
+          "error_mrad": 4.129999999999967
+        }
+      ]
+    },
+    "30%": {
+      "n_events": 50,
+      "n_particle_slots": 100,
+      "n_unique_sources": 99,
+      "mae_mrad": 0.8792000000000004,
+      "median_mrad": 0.6599999999999662,
+      "q95_mrad": 2.620450000000035,
+      "q99_mrad": 3.426369999999994,
+      "max_mrad": 4.45300000000004,
+      "n_above_5_mrad": 0,
+      "n_above_10_mrad": 0,
+      "largest_error_share_of_total_abs_error": 0.050648316651501796,
+      "mae_excluding_largest_mrad": 0.8431010101010101,
+      "top5": [
+        {
+          "event_number": 917,
+          "particle_origin": "B",
+          "source_event": 24961,
+          "angle_local_true": 0.522616,
+          "angle_local_pred": 0.527069,
+          "error_mrad": 4.45300000000004
+        },
+        {
+          "event_number": 1012,
+          "particle_origin": "A",
+          "source_event": 170219,
+          "angle_local_true": 0.076078,
+          "angle_local_pred": 0.079494,
+          "error_mrad": 3.4159999999999884
+        },
+        {
+          "event_number": 821,
+          "particle_origin": "A",
+          "source_event": 67426,
+          "angle_local_true": 0.196451,
+          "angle_local_pred": 0.193364,
+          "error_mrad": 3.0869999999999784
+        },
+        {
+          "event_number": 858,
+          "particle_origin": "B",
+          "source_event": 48114,
+          "angle_local_true": 0.604694,
+          "angle_local_pred": 0.607372,
+          "error_mrad": 2.678000000000069
+        },
+        {
+          "event_number": 810,
+          "particle_origin": "B",
+          "source_event": 106647,
+          "angle_local_true": 0.626646,
+          "angle_local_pred": 0.623998,
+          "error_mrad": 2.6479999999999837
+        }
+      ]
+    },
+    "40–100%": {
+      "n_events": 3789,
+      "n_particle_slots": 7577,
+      "n_unique_sources": 5752,
+      "mae_mrad": 0.7556470898772601,
+      "median_mrad": 0.5699999999999594,
+      "q95_mrad": 1.985200000000009,
+      "q99_mrad": 3.198000000000034,
+      "max_mrad": 23.471000000000018,
+      "n_above_5_mrad": 22,
+      "n_above_10_mrad": 6,
+      "largest_error_share_of_total_abs_error": 0.004099352759513606,
+      "mae_excluding_largest_mrad": 0.7526487592397043,
+      "top5": [
+        {
+          "event_number": 16507,
+          "particle_origin": "B",
+          "source_event": 155536,
+          "angle_local_true": 0.618423,
+          "angle_local_pred": 0.641894,
+          "error_mrad": 23.471000000000018
+        },
+        {
+          "event_number": 8948,
+          "particle_origin": "A",
+          "source_event": 183219,
+          "angle_local_true": 0.623713,
+          "angle_local_pred": 0.61044,
+          "error_mrad": 13.272999999999978
+        },
+        {
+          "event_number": 17681,
+          "particle_origin": "B",
+          "source_event": 109261,
+          "angle_local_true": 0.625306,
+          "angle_local_pred": 0.638297,
+          "error_mrad": 12.990999999999975
+        },
+        {
+          "event_number": 12527,
+          "particle_origin": "B",
+          "source_event": 1198,
+          "angle_local_true": 0.608033,
+          "angle_local_pred": 0.595625,
+          "error_mrad": 12.408000000000087
+        },
+        {
+          "event_number": 17010,
+          "particle_origin": "A",
+          "source_event": 158028,
+          "angle_local_true": 0.172642,
+          "angle_local_pred": 0.183691,
+          "error_mrad": 11.049000000000003
+        }
+      ]
+    },
+    "all": {
+      "n_events": 3999,
+      "n_particle_slots": 7997,
+      "n_unique_sources": 6034,
+      "mae_mrad": 0.8892894835563337,
+      "median_mrad": 0.5749999999999922,
+      "q95_mrad": 2.0499999999999963,
+      "q99_mrad": 3.463159999999994,
+      "max_mrad": 249.70200000000003,
+      "n_above_5_mrad": 37,
+      "n_above_10_mrad": 14,
+      "largest_error_share_of_total_abs_error": 0.0351116928171923,
+      "mae_excluding_largest_mrad": 0.8581723361680841,
+      "top5": [
+        {
+          "event_number": 297,
+          "particle_origin": "A",
+          "source_event": 28832,
+          "angle_local_true": 0.112666,
+          "angle_local_pred": 0.362368,
+          "error_mrad": 249.70200000000003
+        },
+        {
+          "event_number": 276,
+          "particle_origin": "A",
+          "source_event": 154927,
+          "angle_local_true": 0.119109,
+          "angle_local_pred": 0.336065,
+          "error_mrad": 216.956
+        },
+        {
+          "event_number": 503,
+          "particle_origin": "A",
+          "source_event": 134644,
+          "angle_local_true": 0.108852,
+          "angle_local_pred": 0.32374,
+          "error_mrad": 214.88800000000003
+        },
+        {
+          "event_number": 299,
+          "particle_origin": "B",
+          "source_event": 73553,
+          "angle_local_true": 0.092887,
+          "angle_local_pred": 0.288855,
+          "error_mrad": 195.968
+        },
+        {
+          "event_number": 152,
+          "particle_origin": "B",
+          "source_event": 78147,
+          "angle_local_true": 0.624926,
+          "angle_local_pred": 0.585613,
+          "error_mrad": 39.31299999999993
+        }
+      ]
+    }
+  },
+  "shared_hit_cache": {
+    "path": "cache/shared_hits_ac1d754d509a19fd.npz",
+    "n_shared_rows": 10
+  },
+  "outlier_context": [
+    {
+      "event_number": 297,
+      "particle_origin": "A",
+      "source_event": 28832,
+      "true_p": 11.02852029,
+      "theta": 0.112666231,
+      "n_hits": 137,
+      "E_sum": 0.39312010127520125,
+      "max_hit_frac": 0.09769587400452881,
+      "rms_z_local": 101.2849622271591,
+      "rms_r_local": 84.08937312368788,
+      "error_mrad": 249.70200000000003
+    },
+    {
+      "event_number": 276,
+      "particle_origin": "A",
+      "source_event": 154927,
+      "true_p": 16.87359892,
+      "theta": 0.119108702,
+      "n_hits": 171,
+      "E_sum": 0.5207007868834382,
+      "max_hit_frac": 0.10832476053027705,
+      "rms_z_local": 77.17065264746688,
+      "rms_r_local": 78.80211769216233,
+      "error_mrad": 216.956
+    },
+    {
+      "event_number": 503,
+      "particle_origin": "A",
+      "source_event": 134644,
+      "true_p": 9.12696456,
+      "theta": 0.10885233,
+      "n_hits": 127,
+      "E_sum": 0.2970935826436829,
+      "max_hit_frac": 0.1260055815635786,
+      "rms_z_local": 89.73670922448738,
+      "rms_r_local": 76.04803746048982,
+      "error_mrad": 214.88800000000003
+    },
+    {
+      "event_number": 299,
+      "particle_origin": "B",
+      "source_event": 73553,
+      "true_p": 6.199727954,
+      "theta": 0.092886593,
+      "n_hits": 108,
+      "E_sum": 0.2034594631296045,
+      "max_hit_frac": 0.13624486914941886,
+      "rms_z_local": 135.78768230269546,
+      "rms_r_local": 111.67063983590731,
+      "error_mrad": 195.968
+    },
+    {
+      "event_number": 152,
+      "particle_origin": "B",
+      "source_event": 78147,
+      "true_p": 15.24089192,
+      "theta": 0.624925597,
+      "n_hits": 5,
+      "E_sum": 0.0007406987224385375,
+      "max_hit_frac": 0.4272006854834221,
+      "rms_z_local": 39.37227664844344,
+      "rms_r_local": 97.29819720524729,
+      "error_mrad": 39.31299999999993
+    },
+    {
+      "event_number": 519,
+      "particle_origin": "B",
+      "source_event": 47904,
+      "true_p": 0.732026172,
+      "theta": 0.150875418,
+      "n_hits": 13,
+      "E_sum": 0.01229374215745338,
+      "max_hit_frac": 0.3424831059726456,
+      "rms_z_local": 43.38186090991635,
+      "rms_r_local": 57.36970987908291,
+      "error_mrad": 36.909
+    },
+    {
+      "event_number": 16507,
+      "particle_origin": "B",
+      "source_event": 155536,
+      "true_p": 1.226602854,
+      "theta": 0.618422842,
+      "n_hits": 5,
+      "E_sum": 0.005498615089891246,
+      "max_hit_frac": 0.7816313196714969,
+      "rms_z_local": 11.519209941434145,
+      "rms_r_local": 17.82990666777749,
+      "error_mrad": 23.471000000000018
+    },
+    {
+      "event_number": 331,
+      "particle_origin": "B",
+      "source_event": 207385,
+      "true_p": 0.783801091,
+      "theta": 0.386635935,
+      "n_hits": 18,
+      "E_sum": 0.03097931460069958,
+      "max_hit_frac": 0.24149440044498394,
+      "rms_z_local": 37.25859019749557,
+      "rms_r_local": 42.46342317103877,
+      "error_mrad": 13.967000000000008
+    }
+  ],
+  "conditional_relation": {
+    "n_unique_sources": 29696,
+    "n_train": 23662,
+    "n_val": 6034,
+    "pairwise_spearman": {
+      "E_sum": 0.29758385329800496,
+      "max_hit_frac": -0.6356546209938206,
+      "theta": -0.6160075830034722,
+      "true_p": 0.20552944614436233,
+      "energy_trans_pred": 0.2161897217470417
+    },
+    "linear_controls": {
+      "true_p": {
+        "log_rms_z_coefficient_GeV": -1.299326452499406,
+        "val_mae_GeV": 1.0797856273344566,
+        "val_r2": 0.8791161969285202
+      },
+      "energy_trans_pred": {
+        "log_rms_z_coefficient_GeV": -1.3192760784124502,
+        "val_mae_GeV": 0.8269360020013551,
+        "val_r2": 0.9238909534921431
+      }
+    },
+    "quadratic_controls": {
+      "true_p": {
+        "log_rms_z_coefficient_GeV": -0.8903818119118557,
+        "val_mae_GeV": 1.0575961961539997,
+        "val_r2": 0.8849581295486824
+      },
+      "energy_trans_pred": {
+        "log_rms_z_coefficient_GeV": -1.0742583592775463,
+        "val_mae_GeV": 0.7988740279418087,
+        "val_r2": 0.9301951822066266
+      }
+    },
+    "additive_spline_residual_correlations": {
+      "true_p": {
+        "pearson": -0.012900555953297673,
+        "spearman": 0.014670921689427517,
+        "residual_slope_GeV": -0.14017813662382178,
+        "val_unique_source_bootstrap_95pct_slope": [
+          -0.5937339727154369,
+          0.30521795818229985
+        ],
+        "val_unique_source_bootstrap_95pct_pearson": [
+          -0.055616741676979414,
+          0.029088777357411152
+        ]
+      },
+      "energy_trans_pred": {
+        "pearson": -0.06142637161183444,
+        "spearman": -0.013991941422534454,
+        "residual_slope_GeV": -0.4860407842389003,
+        "val_unique_source_bootstrap_95pct_slope": [
+          -0.813794364225268,
+          -0.1525926383337672
+        ],
+        "val_unique_source_bootstrap_95pct_pearson": [
+          -0.10299958741292202,
+          -0.01826545764737975
+        ]
+      }
+    },
+    "limitations": "Observational conditional association, not causal partial dependence; controls use truth theta for audit only. Repeated source particles deduplicated; train/val original grouped split. No neural retraining or model changes.",
+    "additive_truth_model_comparison": {
+      "E_theta_f": {
+        "val_mae": 0.9748392713871443,
+        "val_r2": 0.901219480925324
+      },
+      "E_theta_f_logwidth": {
+        "val_mae": 0.9476853478405622,
+        "val_r2": 0.9045263045346976
+      }
+    }
+  },
+  "local_angle_clipping_followup": {
+    "angle_model_coordinate_stats": {
+      "x_mean": 0.0,
+      "y_mean": 0.0,
+      "z_mean": 172.5451856961044,
+      "x_std": 67.42643080766227,
+      "y_std": 67.42643080766227,
+      "z_std": 113.65455676277305
+    },
+    "top_errors": [
+      {
+        "event_number": 297,
+        "particle_origin": "A",
+        "source_event": 28832,
+        "theta": 0.112666231,
+        "true_p": 11.02852029,
+        "error_mrad": 249.70200000000003,
+        "n_rows": 137,
+        "clipped_hit_fraction": 0.9562043795620438,
+        "clipped_energy_fraction": 0.999106139231561,
+        "clip_x": 116,
+        "clip_y": 117,
+        "clip_z": 53,
+        "local_centroid_mm": [
+          564.3796437444163,
+          -300.34803924044434,
+          403.70088774465927
+        ],
+        "local_min_mm": [
+          -276.477803,
+          -685.7698385,
+          3.722376587e-16
+        ],
+        "local_max_mm": [
+          822.7270168,
+          130.627279,
+          1194.268938
+        ],
+        "angle_absolute_error_mrad": 3.1989999999999936,
+        "angle_trans_error_mrad": 0.9379999999999944,
+        "earliest_trans_layer_energy_fraction": 0.0006692662084511295
+      },
+      {
+        "event_number": 276,
+        "particle_origin": "A",
+        "source_event": 154927,
+        "theta": 0.119108702,
+        "true_p": 16.87359892,
+        "error_mrad": 216.956,
+        "n_rows": 171,
+        "clipped_hit_fraction": 0.9941520467836257,
+        "clipped_energy_fraction": 0.9998799374067538,
+        "clip_x": 166,
+        "clip_y": 160,
+        "clip_z": 90,
+        "local_centroid_mm": [
+          293.9760836909822,
+          -484.86287804601847,
+          504.052376819464
+        ],
+        "local_min_mm": [
+          -649.3034494,
+          -822.7417283,
+          0.0
+        ],
+        "local_max_mm": [
+          485.6427936,
+          -0.0,
+          942.8171534
+        ],
+        "angle_absolute_error_mrad": 5.015000000000006,
+        "angle_trans_error_mrad": 83.99900000000001,
+        "earliest_trans_layer_energy_fraction": 0.0001200625932459922
+      },
+      {
+        "event_number": 503,
+        "particle_origin": "A",
+        "source_event": 134644,
+        "theta": 0.10885233,
+        "true_p": 9.12696456,
+        "error_mrad": 214.88800000000003,
+        "n_rows": 127,
+        "clipped_hit_fraction": 0.937007874015748,
+        "clipped_energy_fraction": 0.99717637539617,
+        "clip_x": 26,
+        "clip_y": 111,
+        "clip_z": 11,
+        "local_centroid_mm": [
+          107.00334371635182,
+          -315.05017959428767,
+          224.8035771245577
+        ],
+        "local_min_mm": [
+          -791.4648977,
+          -757.646802,
+          0.0
+        ],
+        "local_max_mm": [
+          455.0760785,
+          25.82255947,
+          1120.227757
+        ],
+        "angle_absolute_error_mrad": 2.618999999999996,
+        "angle_trans_error_mrad": 182.97799999999998,
+        "earliest_trans_layer_energy_fraction": 0.00021935536529386185
+      },
+      {
+        "event_number": 299,
+        "particle_origin": "B",
+        "source_event": 73553,
+        "theta": 0.092886593,
+        "true_p": 6.199727954,
+        "error_mrad": 195.968,
+        "n_rows": 108,
+        "clipped_hit_fraction": 0.9629629629629629,
+        "clipped_energy_fraction": 0.9981536027438659,
+        "clip_x": 89,
+        "clip_y": 61,
+        "clip_z": 27,
+        "local_centroid_mm": [
+          447.50668547931156,
+          227.1078761170254,
+          259.15689216717504
+        ],
+        "local_min_mm": [
+          -505.0702987,
+          -312.6401206,
+          -10.43313697
+        ],
+        "local_max_mm": [
+          595.1558389,
+          599.9065866,
+          1071.383115
+        ],
+        "angle_absolute_error_mrad": 2.1660000000000013,
+        "angle_trans_error_mrad": 138.751,
+        "earliest_trans_layer_energy_fraction": 0.0013912222862700152
+      },
+      {
+        "event_number": 152,
+        "particle_origin": "B",
+        "source_event": 78147,
+        "theta": 0.624925597,
+        "true_p": 15.24089192,
+        "error_mrad": 39.31299999999993,
+        "n_rows": 5,
+        "clipped_hit_fraction": 0.0,
+        "clipped_energy_fraction": 0.0,
+        "clip_x": 0,
+        "clip_y": 0,
+        "clip_z": 0,
+        "local_centroid_mm": [
+          -65.36623980080441,
+          -25.954980697324533,
+          41.47669446381097
+        ],
+        "local_min_mm": [
+          -195.673572,
+          -177.1698973,
+          -9.337816755e-14
+        ],
+        "local_max_mm": [
+          4.084898179,
+          -1.619358069e-13,
+          116.3794543
+        ],
+        "angle_absolute_error_mrad": 8.309999999999928,
+        "angle_trans_error_mrad": 237.63299999999998,
+        "earliest_trans_layer_energy_fraction": 0.42720068091831465
+      },
+      {
+        "event_number": 519,
+        "particle_origin": "B",
+        "source_event": 47904,
+        "theta": 0.150875418,
+        "true_p": 0.732026172,
+        "error_mrad": 36.909,
+        "n_rows": 13,
+        "clipped_hit_fraction": 0.0,
+        "clipped_energy_fraction": 0.0,
+        "clip_x": 0,
+        "clip_y": 0,
+        "clip_z": 0,
+        "local_centroid_mm": [
+          -7.980576615972358,
+          -10.113966807223383,
+          30.923483366847172
+        ],
+        "local_min_mm": [
+          -58.32921921,
+          -111.3427256,
+          -7.376714921
+        ],
+        "local_max_mm": [
+          3.822510025,
+          94.23778951,
+          157.0166327
+        ],
+        "angle_absolute_error_mrad": 6.317999999999991,
+        "angle_trans_error_mrad": 467.731,
+        "earliest_trans_layer_energy_fraction": 0.37448946866859384
+      },
+      {
+        "event_number": 16507,
+        "particle_origin": "B",
+        "source_event": 155536,
+        "theta": 0.618422842,
+        "true_p": 1.226602854,
+        "error_mrad": 23.471000000000018,
+        "n_rows": 5,
+        "clipped_hit_fraction": 0.0,
+        "clipped_energy_fraction": 0.0,
+        "clip_x": 0,
+        "clip_y": 0,
+        "clip_z": 0,
+        "local_centroid_mm": [
+          -0.24120722291107421,
+          -0.4865446624779072,
+          1.2027286703790003
+        ],
+        "local_min_mm": [
+          -24.83269969,
+          -27.07773378,
+          -3.914067945
+        ],
+        "local_max_mm": [
+          22.70686787,
+          6.559787905,
+          82.96972752
+        ],
+        "angle_absolute_error_mrad": 2.677999999999958,
+        "angle_trans_error_mrad": 0.49200000000004795,
+        "earliest_trans_layer_energy_fraction": 0.97098754397026
+      },
+      {
+        "event_number": 331,
+        "particle_origin": "B",
+        "source_event": 207385,
+        "theta": 0.386635935,
+        "true_p": 0.783801091,
+        "error_mrad": 13.967000000000008,
+        "n_rows": 18,
+        "clipped_hit_fraction": 0.0,
+        "clipped_energy_fraction": 0.0,
+        "clip_x": 0,
+        "clip_y": 0,
+        "clip_z": 0,
+        "local_centroid_mm": [
+          -3.3266403914350966,
+          -8.536429517889985,
+          66.48061578955063
+        ],
+        "local_min_mm": [
+          -64.55569527,
+          -110.1536199,
+          0.0
+        ],
+        "local_max_mm": [
+          71.96246648,
+          62.75871401,
+          131.6704859
+        ],
+        "angle_absolute_error_mrad": 3.8459999999999606,
+        "angle_trans_error_mrad": 216.70200000000006,
+        "earliest_trans_layer_energy_fraction": 0.11137903107543744
+      }
+    ],
+    "n_val_export_particles": 7997,
+    "clip_energy_ge_50pct": {
+      "n": 4,
+      "mae_mrad": 219.3785,
+      "median_mrad": 215.92200000000003,
+      "max_mrad": 249.70200000000003,
+      "events": [
+        {
+          "event_number": 276,
+          "particle_origin": "A",
+          "error_mrad": 216.956
+        },
+        {
+          "event_number": 297,
+          "particle_origin": "A",
+          "error_mrad": 249.70200000000003
+        },
+        {
+          "event_number": 299,
+          "particle_origin": "B",
+          "error_mrad": 195.968
+        },
+        {
+          "event_number": 503,
+          "particle_origin": "A",
+          "error_mrad": 214.88800000000003
+        }
+      ]
+    },
+    "clip_energy_ge_10pct": {
+      "n": 5,
+      "mae_mrad": 176.5238,
+      "median_mrad": 214.88800000000003,
+      "max_mrad": 249.70200000000003,
+      "events": [
+        {
+          "event_number": 276,
+          "particle_origin": "A",
+          "error_mrad": 216.956
+        },
+        {
+          "event_number": 297,
+          "particle_origin": "A",
+          "error_mrad": 249.70200000000003
+        },
+        {
+          "event_number": 299,
+          "particle_origin": "B",
+          "error_mrad": 195.968
+        },
+        {
+          "event_number": 503,
+          "particle_origin": "A",
+          "error_mrad": 214.88800000000003
+        },
+        {
+          "event_number": 17681,
+          "particle_origin": "A",
+          "error_mrad": 5.105000000000026
+        }
+      ]
+    },
+    "clip_energy_lt_1pct": {
+      "n": 7826,
+      "mae_mrad": 0.7731171735241503,
+      "median_mrad": 0.5734999999999768,
+      "max_mrad": 39.31299999999993,
+      "events": null
+    },
+    "bin10_top4_abs_error_share": 0.8401974695858156,
+    "bin10_mae_without_top4_mrad": 1.574528301886792
+  }
+}

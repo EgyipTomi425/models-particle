@@ -1,0 +1,28 @@
+# This repository (models-particle) versions only the `lib` package, the READMEs and requirements.txt; the rest of the folder is local.
+/*
+!/.gitignore
+!/README.md
+!/README.hu.md
+!/requirements.txt
+!/lib/
+/lib/README.pdf
+
+# Inside lib: simulation data, caches, builds and large binaries are not versioned
+/lib/scripts/csv*/
+/lib/cache/
+/lib/cpp/build/
+/lib/checkpoints*/
+/lib/*.zip
+/lib/.venv/
+/lib/.vscode/
+/lib/notebooks/
+/lib/scripts/build_clean_zip.py
+__pycache__/
+*.pyc
+*.lock
+
+# Large explanation figures (Grad-CAM / Shap-CAM detector views, 3D maps, event views) are attached to the GitHub release
+/lib/scripts/vizualizations*/**/detector_*.png
+/lib/scripts/vizualizations*/**/*_3d.png
+/lib/scripts/vizualizations*/**/energy_map_*.png
+/lib/scripts/vizualizations*/**/coordinate_systems_events.png

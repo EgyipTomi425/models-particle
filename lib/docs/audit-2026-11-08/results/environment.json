@@ -1,0 +1,15 @@
+{
+  "python": "3.13.12",
+  "packages": {
+    "numpy": "2.4.4",
+    "pandas": "3.0.2",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.8.0",
+    "pyarrow": "25.0.1",
+    "torch": "2.12.0"
+  },
+  "protected_files_verified": 114,
+  "model_files_changed": 0,
+  "original_model_inference_or_retraining": false,
+  "diagnostic_regressors_fitted": true
+}

@@ -1,0 +1,76 @@
+[English](README.md) | **Magyar**
+
+# models-particle
+
+Kaloriméteres neurális modellek az ePIC LFHCal szimulációjára (a `particle` projekt része): 3 feladat × 3 koordináta-rendszer.
+
+| feladat | modell | kimenet |
+|---|---|---|
+| szegmentáció | FractionResUNet3D + hit-kódoló | voxelenként az A részecske energiafrakciója egy kombinált A+B eseményben |
+| szög | AngleCNN3D | részecskénként a beesési szög θ |
+| impulzus | ParticleCNNTransformer + hit-kódoló | részecskénként a beeső impulzus (GeV/c) |
+
+Koordináta-rendszerek: abszolút, transzlált (a zápor kezdőpontja az origóban), lokális (z' a beesés irányában). Mind a 9 modellhez
+tartozik lepárlás (szurrogát döntési fa és PySR-képlet fizikai jellemzőkkel) és magyarázat (Grad-CAM, Shap-CAM). A kód a `lib`
+Python-csomag; a teljes leírás, a táblák és az értelmezés: [lib/README.hu.md](lib/README.hu.md) (angolul: [lib/README.md](lib/README.md)).
+
+## Tartalom
+
+| hely | mi van benne |
+|---|---|
+| `lib/registry.py`, `runner.py`, `evaluation.py` | a 9 modell katalógusa, tanítás/betöltés, kiértékelés átfedési binenként |
+| `lib/common/`, `lib/models/<feladat>/` | koordináták, adathalmazok, split, rétegek; feladatonként modell, veszteség, tanítás, metrikák, magyarázatok |
+| `lib/distill/` | szurrogát fák és PySR, fizikai jellemzők |
+| `lib/ui/` | UI-szerződés (manifest, admin-alapértelmezések) |
+| `lib/scripts/` | futtatás: `run_all.py`, `run_models.ipynb`, `smoke_test.py`, `ablations.py`, `build_combined_coords.py` |
+| `lib/cpp/` | a kombinált adathalmaz C++20/libcudf építője |
+| `lib/docs/` | irodalom; a magyarázatok ellenőrzése (`audit-2026-11-08/`) |
+| `lib/report_hu.pdf` | a csapat záporalak-reportja; folytatása: [shape-form-particle](https://github.com/EgyipTomi425/shape-form-particle) |
+
+## Eredmények
+
+Részecskénként egy eredménymappa, mindegyikben `summary.md` (összefoglaló táblák), modellenként `metrics.json`, a lepárlás
+(`distill/surrogate.json`, a döntési fa ábrája), az átfedési bontás (`evaluation/`) és az összefoglaló ábrák:
+
+| részecske | eredmények |
+|---|---|
+| proton | [lib/scripts/vizualizations/](lib/scripts/vizualizations/summary.md) |
+| elektron | [lib/scripts/vizualizations_electron/](lib/scripts/vizualizations_electron/summary.md) |
+| müon | [lib/scripts/vizualizations_muon/](lib/scripts/vizualizations_muon/summary.md) |
+| pion | [lib/scripts/vizualizations_pion/](lib/scripts/vizualizations_pion/summary.md) |
+
+A fő táblák és az értelmezés a [lib/README.hu.md](lib/README.hu.md) „Eredmények” és „Új részecske-adathalmazok és eredmények”
+fejezetében vannak, a magyarázatok ellenőrzése a `lib/docs/audit-2026-11-08/` mappában.
+
+## Nagy fájlok: GitHub Release
+
+A betanított modellek (elektron, müon, pion: 9–9 checkpoint, egyenként ~20 MB) és a nagy magyarázó ábrák (Grad-CAM- és
+Shap-CAM-detektornézetek, 3D-térképek) a [v1_2026_11 release](https://github.com/EgyipTomi425/models-particle/releases/tag/v1_2026_11)
+mellékletei, nem a git-történet részei. Az első, protonos futás (`lib/scripts/vizualizations/`) súlyai nem maradtak meg: az eredményei a
+repóban vannak, az újrafuttatáshoz `--train` kell.
+
+- `checkpoints_<részecske>.zip` → a `lib/` mappába kicsomagolva (a zip a `checkpoints_<részecske>/` mappát tartalmazza), pl.
+  `unzip checkpoints_muon.zip -d lib/`;
+- `vizualizations_<részecske>.zip` → a `lib/scripts/` mappába kicsomagolva (a zip az eredménymappát tartalmazza; a proton mappája
+  `vizualizations/`), pl. `unzip vizualizations_muon.zip -d lib/scripts/`; a repóban lévő fájlokkal együtt a teljes eredménymappa.
+
+A szimulációs adat (CSV) nincs a repóban; helye: `lib/common/datasets.py`.
+
+**Ellenőrzőösszegek (reprodukálhatóság).** `lib/docs/data.sha256`: a tanításhoz és kiértékeléshez használt szimulációs fájlok SHA-256-ja
+(egy helyi másolat ellenőrzése: `cd <szimulációs mappa> && sha256sum -c <repó>/lib/docs/data.sha256`); `lib/checkpoints.sha256`: a 27
+kiadott checkpointé (kicsomagolás után: `cd lib && sha256sum -c checkpoints.sha256`); a release `SHA256SUMS.txt` fájlja: a zipeké.
+Csomagverziók: `requirements.txt` (Python 3.10).
+
+## Futtatás
+
+A repó gyökeréből (itt van a `lib` csomag), a szimulációs adattal és – a második parancshoz – a release müon-checkpointjaival
+(`lib/checkpoints_muon/`):
+
+```
+python lib/scripts/smoke_test.py                                       # gyors végpontok közti teszt
+python lib/scripts/run_all.py --dataset combined_20k_v3_coords_muon --checkpoint-dir lib/checkpoints_muon \
+       --out-dir /tmp/vizualizations_muon --models segmentation_trans --explain     # egy kiadott modell, ábrák a /tmp-be
+python -m lib.ui.settings show                                         # admin-alapértelmezések
+```
+
+Minden parancs és kapcsoló: [lib/README.hu.md](lib/README.hu.md) („Parancsok”).

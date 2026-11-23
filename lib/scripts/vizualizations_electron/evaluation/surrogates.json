@@ -1,0 +1,125 @@
+[
+  {
+    "model": "segmentation_absolute",
+    "tree_r2": 0.4777781470231268,
+    "tree_mae": 0.1369397949241001,
+    "tree_on_truth_mae": 0.11450200782608318,
+    "network_mae": 0.40463459491729736,
+    "top_features": [
+      "max_hit_frac",
+      "E_voxel_frac",
+      "depth_from_first"
+    ],
+    "pysr_equation": "0.4749*max_hit_frac",
+    "pysr_r2": 0.2451425314694874
+  },
+  {
+    "model": "segmentation_trans",
+    "tree_r2": 0.3707108047017258,
+    "tree_mae": 0.19045794410117559,
+    "tree_on_truth_mae": 0.002556863199530867,
+    "network_mae": 0.20221424102783203,
+    "top_features": [
+      "spread",
+      "n_neighbours",
+      "r_to_centroid"
+    ],
+    "pysr_equation": "0.8134/n_hits",
+    "pysr_r2": 0.18776143792261968
+  },
+  {
+    "model": "segmentation_local",
+    "tree_r2": 0.36925475528389673,
+    "tree_mae": 0.1960870765011637,
+    "tree_on_truth_mae": 0.010863149564836583,
+    "network_mae": 0.21767409145832062,
+    "top_features": [
+      "max_hit_frac",
+      "n_neighbours",
+      "dist_to_centroid"
+    ],
+    "pysr_equation": "0.3453*(0.6322*n_neighbours + 4.138)**0.5/n_hits",
+    "pysr_r2": 0.2639584254934474
+  },
+  {
+    "model": "angle_absolute",
+    "tree_r2": 0.9956656927745094,
+    "tree_mae": 0.008050754403193854,
+    "tree_on_truth_mae": 0.008079748209138026,
+    "network_mae": 0.00042090676503579657,
+    "top_features": [
+      "centroid_theta"
+    ],
+    "pysr_equation": "1.0*centroid_theta",
+    "pysr_r2": 0.9999694164934775
+  },
+  {
+    "model": "angle_trans",
+    "tree_r2": 0.7664985353556149,
+    "tree_mae": 0.05190157926505089,
+    "tree_on_truth_mae": 0.056497993366056404,
+    "network_mae": 0.021616728887728642,
+    "top_features": [
+      "centroid_theta",
+      "rms_z",
+      "rms_r"
+    ],
+    "pysr_equation": "exp(-0.0389953289123508*centroid_z/(0.0502828703162231*centroid_r + 2.3149228))",
+    "pysr_r2": 0.6892303050721516
+  },
+  {
+    "model": "angle_local",
+    "tree_r2": 0.37159941801800267,
+    "tree_mae": 0.09197139413938149,
+    "tree_on_truth_mae": 0.09206931557693218,
+    "network_mae": 0.0008916254005571023,
+    "top_features": [
+      "z_first",
+      "early_frac",
+      "rms_z"
+    ],
+    "pysr_equation": "1.156*max_hit_frac**0.5",
+    "pysr_r2": 0.1406719569577184
+  },
+  {
+    "model": "energy_absolute",
+    "tree_r2": 0.9247411959437097,
+    "tree_mae": 0.7864430620700248,
+    "tree_on_truth_mae": 1.103324739289868,
+    "network_mae": 0.7539164554372499,
+    "top_features": [
+      "E_sum",
+      "rms_z",
+      "centroid_z"
+    ],
+    "pysr_equation": "25.97*E_sum + 17.19*max_hit_frac",
+    "pysr_r2": 0.9044558010515156
+  },
+  {
+    "model": "energy_trans",
+    "tree_r2": 0.9158518318875872,
+    "tree_mae": 0.8578836117718337,
+    "tree_on_truth_mae": 1.1033247392898675,
+    "network_mae": 0.6707768866182501,
+    "top_features": [
+      "E_sum",
+      "rms_z",
+      "centroid_z"
+    ],
+    "pysr_equation": "25.74*E_sum + 17.19*max_hit_frac",
+    "pysr_r2": 0.8930745590495867
+  },
+  {
+    "model": "energy_local",
+    "tree_r2": 0.9176140941726492,
+    "tree_mae": 0.8651301735397983,
+    "tree_on_truth_mae": 1.0854319684544744,
+    "network_mae": 0.6803460261840001,
+    "top_features": [
+      "E_sum",
+      "rms_z"
+    ],
+    "pysr_equation": "28.0*E_sum + 11.16*centroid_theta",
+    "pysr_r2": 0.8919436567671144
+  }
+]

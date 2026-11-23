@@ -1,0 +1,186 @@
+{
+  "max_depth": 4,
+  "fidelity": {
+    "r2": 0.3836186498209897,
+    "mae": 0.07973060128601347
+  },
+  "surrogate_vs_truth": {
+    "r2": 0.259535905675337,
+    "mae": 0.09594768678193842
+  },
+  "network_vs_truth": {
+    "r2": 0.696858598997903,
+    "mae": 0.05299500020530126
+  },
+  "tree_on_truth_vs_truth": {
+    "r2": 0.2684021496101642,
+    "mae": 0.09649721783341723
+  },
+  "feature_importance": [
+    [
+      "rms_z",
+      0.3905146949036733
+    ],
+    [
+      "centroid_theta",
+      0.30399973373963646
+    ],
+    [
+      "rms_r",
+      0.09156226750247393
+    ],
+    [
+      "early_frac",
+      0.08005181972746683
+    ],
+    [
+      "shower_depth",
+      0.07602911729986575
+    ],
+    [
+      "n_voxels",
+      0.02675805365627184
+    ],
+    [
+      "centroid_r",
+      0.02125662492371957
+    ],
+    [
+      "centroid_z",
+      0.009827688246892362
+    ],
+    [
+      "E_sum",
+      0.0
+    ],
+    [
+      "n_hits",
+      0.0
+    ],
+    [
+      "centroid_x",
+      0.0
+    ],
+    [
+      "centroid_y",
+      0.0
+    ],
+    [
+      "z_first",
+      0.0
+    ],
+    [
+      "max_hit_frac",
+      0.0
+    ]
+  ],
+  "model": "angle_trans",
+  "target": "predikált beesési szög θ",
+  "unit": "rad",
+  "description": "Részecskénkénti szurrogát a háló θ-becslésére, a zápor fizikai jellemzőiből (a modell saját koordináta-keretében).",
+  "features": [
+    "E_sum",
+    "n_hits",
+    "n_voxels",
+    "centroid_x",
+    "centroid_y",
+    "centroid_z",
+    "centroid_r",
+    "centroid_theta",
+    "z_first",
+    "shower_depth",
+    "rms_z",
+    "rms_r",
+    "max_hit_frac",
+    "early_frac"
+  ],
+  "n_train": 32000,
+  "n_val": 8000,
+  "rules": "|--- rms_z <= 129.4379\n|   |--- centroid_theta <= 0.3330\n|   |   |--- early_frac <= 0.7360\n|   |   |   |--- centroid_theta <= 0.2819\n|   |   |   |   |--- value: [0.2992]\n|   |   |   |--- centroid_theta >  0.2819\n|   |   |   |   |--- value: [0.4117]\n|   |   |--- early_frac >  0.7360\n|   |   |   |--- rms_r <= 45.6381\n|   |   |   |   |--- value: [0.4226]\n|   |   |   |--- rms_r >  45.6381\n|   |   |   |   |--- value: [0.5268]\n|   |--- centroid_theta >  0.3330\n|   |   |--- rms_r <= 116.8687\n|   |   |   |--- centroid_z <= 271.6398\n|   |   |   |   |--- value: [0.5736]\n|   |   |   |--- centroid_z >  271.6398\n|   |   |   |   |--- value: [0.5197]\n|   |   |--- rms_r >  116.8687\n|   |   |   |--- centroid_r <= 380.4913\n|   |   |   |   |--- value: [0.4948]\n|   |   |   |--- centroid_r >  380.4913\n|   |   |   |   |--- value: [0.3278]\n|--- rms_z >  129.4379\n|   |--- centroid_theta <= 0.3167\n|   |   |--- shower_depth <= 296.0532\n|   |   |   |--- n_voxels <= 368.5000\n|   |   |   |   |--- value: [0.4715]\n|   |   |   |--- n_voxels >  368.5000\n|   |   |   |   |--- value: [0.3528]\n|   |   |--- shower_depth >  296.0532\n|   |   |   |--- centroid_theta <= 0.2165\n|   |   |   |   |--- value: [0.2210]\n|   |   |   |--- centroid_theta >  0.2165\n|   |   |   |   |--- value: [0.3004]\n|   |--- centroid_theta >  0.3167\n|   |   |--- rms_r <= 140.7472\n|   |   |   |--- centroid_theta <= 0.4143\n|   |   |   |   |--- value: [0.4532]\n|   |   |   |--- centroid_theta >  0.4143\n|   |   |   |   |--- value: [0.5235]\n|   |   |--- rms_r >  140.7472\n|   |   |   |--- centroid_r <= 587.8644\n|   |   |   |   |--- value: [0.4300]\n|   |   |   |--- centroid_r >  587.8644\n|   |   |   |   |--- value: [0.1807]\n",
+  "pysr": {
+    "equation": "log((centroid_theta + early_frac + 2.5293722)**(1/4))",
+    "equation_physical": "0.25*log(5.3424177579842*centroid_theta + 3.17453663405661*early_frac + 2.5293722)",
+    "note": "equation: features divided by their training std (feature_scale); equation_physical: the same formula in the features' own units",
+    "feature_scale": {
+      "E_sum": 0.16430709187013862,
+      "n_hits": 310.6674872657258,
+      "n_voxels": 223.49867275346477,
+      "centroid_x": 79.33425827070475,
+      "centroid_y": 80.43048600937288,
+      "centroid_z": 164.49572760042946,
+      "centroid_r": 101.28003402665472,
+      "centroid_theta": 0.1871811687705457,
+      "z_first": 1e-12,
+      "shower_depth": 164.49572760042946,
+      "rms_z": 65.6535463379299,
+      "rms_r": 55.61655675459348,
+      "max_hit_frac": 0.0897117217731051,
+      "early_frac": 0.31500660262412566
+    },
+    "fidelity": {
+      "r2": 0.23478850495082393,
+      "mae": 0.09540654486977913
+    },
+    "surrogate_vs_truth": {
+      "r2": 0.1246660207161352,
+      "mae": 0.11049832348865504
+    },
+    "hall_of_fame": [
+      {
+        "complexity": 1,
+        "loss": 0.018539788,
+        "equation": "0.47620952"
+      },
+      {
+        "complexity": 5,
+        "loss": 0.014525306,
+        "equation": "(early_frac * 0.06335975) + 0.35043305"
+      },
+      {
+        "complexity": 6,
+        "loss": 0.014420816,
+        "equation": "(square(early_frac) * 0.018866139) + 0.38299927"
+      },
+      {
+        "complexity": 7,
+        "loss": 0.014145302,
+        "equation": "-0.58484715 - (-15.54108 / (centroid_z - -13.150513))"
+      },
+      {
+        "complexity": 8,
+        "loss": 0.012793938,
+        "equation": "log(sqrt(sqrt(early_frac + (centroid_theta + 2.5293722))))"
+      },
+      {
+        "complexity": 9,
+        "loss": 0.012782537,
+        "equation": "log(sqrt(sqrt(sqrt((centroid_theta + early_frac) / 0.08702966))))"
+      },
+      {
+        "complexity": 10,
+        "loss": 0.012351267,
+        "equation": "log(sqrt(0.81361294 + sqrt(early_frac + (centroid_theta / 1.433142))))"
+      },
+      {
+        "complexity": 12,
+        "loss": 0.012028112,
+        "equation": "log(sqrt(((early_frac * 0.30589038) + sqrt(centroid_theta / 1.433142)) + 0.81361294))"
+      },
+      {
+        "complexity": 13,
+        "loss": 0.011580824,
+        "equation": "log((early_frac * 0.23907779) + sqrt(sqrt(centroid_theta / exp(early_frac)) + 0.70579535))"
+      },
+      {
+        "complexity": 15,
+        "loss": 0.011485759,
+        "equation": "sqrt(sqrt(sqrt((centroid_theta + 0.029357672) * exp((rms_r * -0.585871) + early_frac)))) * 0.3942248"
+      },
+      {
+        "complexity": 17,
+        "loss": 0.010969534,
+        "equation": "sqrt(sqrt(sqrt(exp((rms_r + centroid_z) * -0.44721663) * (centroid_theta + 0.14306594)) * 0.59822595)) + -0.31326738"
+      }
+    ]
+  }
+}

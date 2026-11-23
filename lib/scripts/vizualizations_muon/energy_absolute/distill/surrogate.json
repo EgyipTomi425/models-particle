@@ -1,0 +1,186 @@
+{
+  "max_depth": 4,
+  "fidelity": {
+    "r2": 0.7291826016034374,
+    "mae": 0.43163973291165486
+  },
+  "surrogate_vs_truth": {
+    "r2": 0.023903848633173297,
+    "mae": 4.60749750772381
+  },
+  "network_vs_truth": {
+    "r2": 0.01762098527117184,
+    "mae": 4.621378369184375
+  },
+  "tree_on_truth_vs_truth": {
+    "r2": 0.033275551401812375,
+    "mae": 4.586769402061251
+  },
+  "feature_importance": [
+    [
+      "E_sum",
+      0.912160544936964
+    ],
+    [
+      "max_hit_frac",
+      0.08783945506303613
+    ],
+    [
+      "n_hits",
+      0.0
+    ],
+    [
+      "n_voxels",
+      0.0
+    ],
+    [
+      "centroid_x",
+      0.0
+    ],
+    [
+      "centroid_y",
+      0.0
+    ],
+    [
+      "centroid_z",
+      0.0
+    ],
+    [
+      "centroid_r",
+      0.0
+    ],
+    [
+      "centroid_theta",
+      0.0
+    ],
+    [
+      "z_first",
+      0.0
+    ],
+    [
+      "shower_depth",
+      0.0
+    ],
+    [
+      "rms_z",
+      0.0
+    ],
+    [
+      "rms_r",
+      0.0
+    ],
+    [
+      "early_frac",
+      0.0
+    ]
+  ],
+  "model": "energy_absolute",
+  "target": "predikált impulzus",
+  "unit": "GeV",
+  "description": "Részecskénkénti szurrogát a háló impulzusbecslésére, a zápor fizikai jellemzőiből (a modell saját koordináta-keretében).",
+  "features": [
+    "E_sum",
+    "n_hits",
+    "n_voxels",
+    "centroid_x",
+    "centroid_y",
+    "centroid_z",
+    "centroid_r",
+    "centroid_theta",
+    "z_first",
+    "shower_depth",
+    "rms_z",
+    "rms_r",
+    "max_hit_frac",
+    "early_frac"
+  ],
+  "n_train": 32000,
+  "n_val": 8000,
+  "rules": "|--- E_sum <= 0.0565\n|   |--- E_sum <= 0.0517\n|   |   |--- max_hit_frac <= 0.0549\n|   |   |   |--- E_sum <= 0.0488\n|   |   |   |   |--- value: [9.6104]\n|   |   |   |--- E_sum >  0.0488\n|   |   |   |   |--- value: [9.8475]\n|   |   |--- max_hit_frac >  0.0549\n|   |   |   |--- E_sum <= 0.0249\n|   |   |   |   |--- value: [9.7424]\n|   |   |   |--- E_sum >  0.0249\n|   |   |   |   |--- value: [10.4121]\n|   |--- E_sum >  0.0517\n|   |   |--- max_hit_frac <= 0.0618\n|   |   |   |--- max_hit_frac <= 0.0465\n|   |   |   |   |--- value: [10.0052]\n|   |   |   |--- max_hit_frac >  0.0465\n|   |   |   |   |--- value: [10.5134]\n|   |   |--- max_hit_frac >  0.0618\n|   |   |   |--- max_hit_frac <= 0.0791\n|   |   |   |   |--- value: [10.9531]\n|   |   |   |--- max_hit_frac >  0.0791\n|   |   |   |   |--- value: [11.4458]\n|--- E_sum >  0.0565\n|   |--- E_sum <= 0.0631\n|   |   |--- max_hit_frac <= 0.0628\n|   |   |   |--- max_hit_frac <= 0.0496\n|   |   |   |   |--- value: [10.7818]\n|   |   |   |--- max_hit_frac >  0.0496\n|   |   |   |   |--- value: [11.3160]\n|   |   |--- max_hit_frac >  0.0628\n|   |   |   |--- E_sum <= 0.0598\n|   |   |   |   |--- value: [11.6819]\n|   |   |   |--- E_sum >  0.0598\n|   |   |   |   |--- value: [12.0781]\n|   |--- E_sum >  0.0631\n|   |   |--- E_sum <= 0.0707\n|   |   |   |--- max_hit_frac <= 0.0568\n|   |   |   |   |--- value: [11.8815]\n|   |   |   |--- max_hit_frac >  0.0568\n|   |   |   |   |--- value: [12.4303]\n|   |   |--- E_sum >  0.0707\n|   |   |   |--- E_sum <= 0.0821\n|   |   |   |   |--- value: [12.7313]\n|   |   |   |--- E_sum >  0.0821\n|   |   |   |   |--- value: [13.0453]\n",
+  "pysr": {
+    "equation": "2.8374736*sqrt(E_sum*max_hit_frac) + 7.1143103",
+    "equation_physical": "61.67*(E_sum*max_hit_frac)**0.5 + 7.114",
+    "note": "equation: features divided by their training std (feature_scale); equation_physical: the same formula in the features' own units",
+    "feature_scale": {
+      "E_sum": 0.020474685450623673,
+      "n_hits": 21.071278936030346,
+      "n_voxels": 6.86743554756787,
+      "centroid_x": 733.3982297987765,
+      "centroid_y": 751.5284489016286,
+      "centroid_z": 205.1410284764178,
+      "centroid_r": 663.6339501979669,
+      "centroid_theta": 0.14968981479763113,
+      "z_first": 62.25710865748692,
+      "shower_depth": 201.72314605616995,
+      "rms_z": 113.99519182918446,
+      "rms_r": 49.828985850897304,
+      "max_hit_frac": 0.10339880311731797,
+      "early_frac": 0.26842181963808254
+    },
+    "fidelity": {
+      "r2": 0.6528365886601386,
+      "mae": 0.49331957090840434
+    },
+    "surrogate_vs_truth": {
+      "r2": 0.015998643597402218,
+      "mae": 4.629365142163618
+    },
+    "hall_of_fame": [
+      {
+        "complexity": 1,
+        "loss": 1.2168199,
+        "equation": "10.569184"
+      },
+      {
+        "complexity": 3,
+        "loss": 0.743047,
+        "equation": "E_sum + 8.390651"
+      },
+      {
+        "complexity": 5,
+        "loss": 0.50170267,
+        "equation": "(max_hit_frac * E_sum) + 8.984321"
+      },
+      {
+        "complexity": 7,
+        "loss": 0.44620147,
+        "equation": "sqrt(max_hit_frac * square(E_sum)) + 8.7547455"
+      },
+      {
+        "complexity": 8,
+        "loss": 0.39278638,
+        "equation": "(sqrt(E_sum * max_hit_frac) * 2.8374736) + 7.1143103"
+      },
+      {
+        "complexity": 10,
+        "loss": 0.38762465,
+        "equation": "sqrt((E_sum * (centroid_z * 0.38940957)) * max_hit_frac) + 7.114131"
+      },
+      {
+        "complexity": 12,
+        "loss": 0.3700904,
+        "equation": "log((max_hit_frac * (E_sum * (max_hit_frac * E_sum))) + 0.24691561) + 9.7354"
+      },
+      {
+        "complexity": 14,
+        "loss": 0.31675285,
+        "equation": "log((E_sum * (E_sum * ((max_hit_frac * E_sum) - 0.801492))) + 1.9034841) + 8.947734"
+      },
+      {
+        "complexity": 15,
+        "loss": 0.3045161,
+        "equation": "log((max_hit_frac * ((max_hit_frac * E_sum) * (E_sum * E_sum))) + sqrt(early_frac)) + 8.774764"
+      },
+      {
+        "complexity": 16,
+        "loss": 0.30141133,
+        "equation": "log(((((E_sum * (E_sum * max_hit_frac)) * max_hit_frac) - 0.7629542) * E_sum) + 1.8188868) + 8.953215"
+      },
+      {
+        "complexity": 17,
+        "loss": 0.29715785,
+        "equation": "log(((((max_hit_frac * (max_hit_frac * E_sum)) * E_sum) + -0.30771294) * E_sum) + sqrt(early_frac)) + 8.901535"
+      }
+    ]
+  }
+}

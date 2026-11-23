@@ -1,0 +1,128 @@
+{
+  "electron": {
+    "n_events": 20000,
+    "mismatched_overlap_labels": 0,
+    "n_duplicate_event_cell_rows": 1311263,
+    "n_shared_AB_rows": 10,
+    "n_shared_cell_memberships": 1311273,
+    "groups": {
+      "all": {
+        "n_val_events": 4000,
+        "mean_cell_iou": 0.3204403301333746,
+        "max_cell_iou": 1.0,
+        "n_events_with_shared_cells": 3946,
+        "sum_shared_cells": 264259,
+        "sum_AB_rows": 2,
+        "sum_duplicate_event_cell_rows": 264257
+      },
+      "0%": {
+        "n_val_events": 54,
+        "mean_cell_iou": 0.0,
+        "max_cell_iou": 0.0,
+        "n_events_with_shared_cells": 0,
+        "sum_shared_cells": 0,
+        "sum_AB_rows": 0,
+        "sum_duplicate_event_cell_rows": 0
+      },
+      "10%": {
+        "n_val_events": 55,
+        "mean_cell_iou": 0.023943611375929295,
+        "max_cell_iou": 0.09844559585492228,
+        "n_events_with_shared_cells": 55,
+        "sum_shared_cells": 311,
+        "sum_AB_rows": 0,
+        "sum_duplicate_event_cell_rows": 311
+      },
+      "20%": {
+        "n_val_events": 51,
+        "mean_cell_iou": 0.14641963451815218,
+        "max_cell_iou": 0.1992619926199262,
+        "n_events_with_shared_cells": 51,
+        "sum_shared_cells": 1635,
+        "sum_AB_rows": 0,
+        "sum_duplicate_event_cell_rows": 1635
+      },
+      "30%": {
+        "n_val_events": 50,
+        "mean_cell_iou": 0.25028190938677514,
+        "max_cell_iou": 0.2992957746478873,
+        "n_events_with_shared_cells": 50,
+        "sum_shared_cells": 2631,
+        "sum_AB_rows": 0,
+        "sum_duplicate_event_cell_rows": 2631
+      },
+      "40-100%": {
+        "n_val_events": 3790,
+        "mean_cell_iou": 0.3325759696775878,
+        "max_cell_iou": 1.0,
+        "n_events_with_shared_cells": 3790,
+        "sum_shared_cells": 259682,
+        "sum_AB_rows": 2,
+        "sum_duplicate_event_cell_rows": 259680
+      }
+    }
+  },
+  "muon": {
+    "n_events": 20000,
+    "mismatched_overlap_labels": 0,
+    "n_duplicate_event_cell_rows": 568342,
+    "n_shared_AB_rows": 6653,
+    "n_shared_cell_memberships": 574995,
+    "groups": {
+      "all": {
+        "n_val_events": 4000,
+        "mean_cell_iou": 0.41794827497986425,
+        "max_cell_iou": 1.0,
+        "n_events_with_shared_cells": 3931,
+        "sum_shared_cells": 116508,
+        "sum_AB_rows": 1288,
+        "sum_duplicate_event_cell_rows": 115220
+      },
+      "0%": {
+        "n_val_events": 69,
+        "mean_cell_iou": 0.0,
+        "max_cell_iou": 0.0,
+        "n_events_with_shared_cells": 0,
+        "sum_shared_cells": 0,
+        "sum_AB_rows": 0,
+        "sum_duplicate_event_cell_rows": 0
+      },
+      "10%": {
+        "n_val_events": 68,
+        "mean_cell_iou": 0.025467824782447794,
+        "max_cell_iou": 0.0975609756097561,
+        "n_events_with_shared_cells": 68,
+        "sum_shared_cells": 190,
+        "sum_AB_rows": 3,
+        "sum_duplicate_event_cell_rows": 187
+      },
+      "20%": {
+        "n_val_events": 71,
+        "mean_cell_iou": 0.1498232954854671,
+        "max_cell_iou": 0.2,
+        "n_events_with_shared_cells": 71,
+        "sum_shared_cells": 1047,
+        "sum_AB_rows": 14,
+        "sum_duplicate_event_cell_rows": 1033
+      },
+      "30%": {
+        "n_val_events": 76,
+        "mean_cell_iou": 0.2483715980679756,
+        "max_cell_iou": 0.2976190476190476,
+        "n_events_with_shared_cells": 76,
+        "sum_shared_cells": 1624,
+        "sum_AB_rows": 16,
+        "sum_duplicate_event_cell_rows": 1608
+      },
+      "40-100%": {
+        "n_val_events": 3716,
+        "mean_cell_iou": 0.44148212927922936,
+        "max_cell_iou": 1.0,
+        "n_events_with_shared_cells": 3716,
+        "sum_shared_cells": 113647,
+        "sum_AB_rows": 1255,
+        "sum_duplicate_event_cell_rows": 112392
+      }
+    }
+  }
+}

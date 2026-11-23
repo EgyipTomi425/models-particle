@@ -1,0 +1,186 @@
+{
+  "max_depth": 4,
+  "fidelity": {
+    "r2": 0.21828185420991786,
+    "mae": 2.5310775298232637
+  },
+  "surrogate_vs_truth": {
+    "r2": 0.09511751818225866,
+    "mae": 4.384285950940492
+  },
+  "network_vs_truth": {
+    "r2": 0.3390328992709425,
+    "mae": 3.511490642122875
+  },
+  "tree_on_truth_vs_truth": {
+    "r2": 0.09473072164414875,
+    "mae": 4.388064205115927
+  },
+  "feature_importance": [
+    [
+      "E_sum",
+      0.37260384995811807
+    ],
+    [
+      "centroid_r",
+      0.30273018356472703
+    ],
+    [
+      "rms_r",
+      0.2705398972213903
+    ],
+    [
+      "max_hit_frac",
+      0.02119180292483881
+    ],
+    [
+      "centroid_theta",
+      0.013876062979869007
+    ],
+    [
+      "centroid_x",
+      0.012097148297075436
+    ],
+    [
+      "rms_z",
+      0.005545486153992785
+    ],
+    [
+      "n_hits",
+      0.0014155688999886408
+    ],
+    [
+      "n_voxels",
+      0.0
+    ],
+    [
+      "centroid_y",
+      0.0
+    ],
+    [
+      "centroid_z",
+      0.0
+    ],
+    [
+      "z_first",
+      0.0
+    ],
+    [
+      "shower_depth",
+      0.0
+    ],
+    [
+      "early_frac",
+      0.0
+    ]
+  ],
+  "model": "energy_local",
+  "target": "predikált impulzus",
+  "unit": "GeV",
+  "description": "Részecskénkénti szurrogát a háló impulzusbecslésére, a zápor fizikai jellemzőiből (a modell saját koordináta-keretében).",
+  "features": [
+    "E_sum",
+    "n_hits",
+    "n_voxels",
+    "centroid_x",
+    "centroid_y",
+    "centroid_z",
+    "centroid_r",
+    "centroid_theta",
+    "z_first",
+    "shower_depth",
+    "rms_z",
+    "rms_r",
+    "max_hit_frac",
+    "early_frac"
+  ],
+  "n_train": 32000,
+  "n_val": 8000,
+  "rules": "|--- centroid_r <= 31.5400\n|   |--- E_sum <= 0.0511\n|   |   |--- rms_r <= 21.6178\n|   |   |   |--- E_sum <= 0.0299\n|   |   |   |   |--- value: [9.9457]\n|   |   |   |--- E_sum >  0.0299\n|   |   |   |   |--- value: [11.3589]\n|   |   |--- rms_r >  21.6178\n|   |   |   |--- max_hit_frac <= 0.1034\n|   |   |   |   |--- value: [7.8181]\n|   |   |   |--- max_hit_frac >  0.1034\n|   |   |   |   |--- value: [9.7875]\n|   |--- E_sum >  0.0511\n|   |   |--- rms_r <= 20.5356\n|   |   |   |--- E_sum <= 0.0589\n|   |   |   |   |--- value: [12.4149]\n|   |   |   |--- E_sum >  0.0589\n|   |   |   |   |--- value: [13.2592]\n|   |   |--- rms_r >  20.5356\n|   |   |   |--- E_sum <= 0.0609\n|   |   |   |   |--- value: [10.4677]\n|   |   |   |--- E_sum >  0.0609\n|   |   |   |   |--- value: [12.4795]\n|--- centroid_r >  31.5400\n|   |--- rms_r <= 21.8052\n|   |   |--- centroid_x <= -18.9002\n|   |   |   |--- n_hits <= 61.5000\n|   |   |   |   |--- value: [6.4246]\n|   |   |   |--- n_hits >  61.5000\n|   |   |   |   |--- value: [8.4487]\n|   |   |--- centroid_x >  -18.9002\n|   |   |   |--- centroid_x <= 24.3871\n|   |   |   |   |--- value: [9.9895]\n|   |   |   |--- centroid_x >  24.3871\n|   |   |   |   |--- value: [7.5131]\n|   |--- rms_r >  21.8052\n|   |   |--- E_sum <= 0.0594\n|   |   |   |--- centroid_theta <= 0.1899\n|   |   |   |   |--- value: [4.1024]\n|   |   |   |--- centroid_theta >  0.1899\n|   |   |   |   |--- value: [9.6104]\n|   |   |--- E_sum >  0.0594\n|   |   |   |--- rms_z <= 336.5737\n|   |   |   |   |--- value: [12.9102]\n|   |   |   |--- rms_z >  336.5737\n|   |   |   |   |--- value: [9.1128]\n",
+  "pysr": {
+    "equation": "E_sum - (rms_r - 10.605171) + 1.1794662",
+    "equation_physical": "48.84*E_sum - 0.1586*rms_r + 11.78",
+    "note": "equation: features divided by their training std (feature_scale); equation_physical: the same formula in the features' own units",
+    "feature_scale": {
+      "E_sum": 0.020474685450623673,
+      "n_hits": 21.071278936030346,
+      "n_voxels": 20.5540113447474,
+      "centroid_x": 14.623352291250187,
+      "centroid_y": 9.674146232417648,
+      "centroid_z": 209.87317999132625,
+      "centroid_r": 15.490325774490175,
+      "centroid_theta": 0.12506771184097062,
+      "z_first": 5.604905371508986,
+      "shower_depth": 209.66393001133548,
+      "rms_z": 118.49225793543802,
+      "rms_r": 6.304806635250026,
+      "max_hit_frac": 0.10339880311731797,
+      "early_frac": 0.2543007589198318
+    },
+    "fidelity": {
+      "r2": 0.10433305056306985,
+      "mae": 2.7741077236554323
+    },
+    "surrogate_vs_truth": {
+      "r2": 0.04479544587758988,
+      "mae": 4.557466619344184
+    },
+    "hall_of_fame": [
+      {
+        "complexity": 1,
+        "loss": 12.971617,
+        "equation": "10.676877"
+      },
+      {
+        "complexity": 3,
+        "loss": 12.156937,
+        "equation": "E_sum + 8.497971"
+      },
+      {
+        "complexity": 5,
+        "loss": 12.148352,
+        "equation": "8.700627 - (E_sum / -1.1022923)"
+      },
+      {
+        "complexity": 6,
+        "loss": 11.978055,
+        "equation": "(sqrt(max_hit_frac) + 7.5765557) + E_sum"
+      },
+      {
+        "complexity": 7,
+        "loss": 11.515775,
+        "equation": "(E_sum + 1.1794662) - (rms_r + -10.605171)"
+      },
+      {
+        "complexity": 9,
+        "loss": 11.438164,
+        "equation": "((0.41592976 - (E_sum * -1.2785829)) - rms_r) + 10.761835"
+      },
+      {
+        "complexity": 10,
+        "loss": 11.417183,
+        "equation": "(exp((rms_r * -0.6642705) + 2.2344677) * n_voxels) + 8.27368"
+      },
+      {
+        "complexity": 11,
+        "loss": 11.135929,
+        "equation": "(9.295559 - (E_sum * -1.9706358)) - ((rms_z * rms_r) * 0.3383427)"
+      },
+      {
+        "complexity": 13,
+        "loss": 11.04739,
+        "equation": "(9.520012 - (E_sum * -1.9792553)) - ((rms_z * 0.33817884) * (rms_r + centroid_theta))"
+      },
+      {
+        "complexity": 15,
+        "loss": 10.993292,
+        "equation": "((9.49042 - (E_sum * -1.8923678)) + 0.41374573) - ((centroid_theta + (rms_r * 0.30516288)) * rms_z)"
+      },
+      {
+        "complexity": 17,
+        "loss": 10.989143,
+        "equation": "(20.925997 - square((E_sum * -0.45552492) + 3.2964056)) - (((rms_z * rms_r) * 0.34200466) + sqrt(rms_r))"
+      }
+    ]
+  }
+}

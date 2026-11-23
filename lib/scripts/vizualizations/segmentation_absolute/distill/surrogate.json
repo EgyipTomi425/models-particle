@@ -1,0 +1,164 @@
+{
+  "max_depth": 4,
+  "fidelity": {
+    "r2": 0.1609361000841426,
+    "mae": 0.22463462998860415
+  },
+  "surrogate_vs_truth": {
+    "r2": -3.12670182534261,
+    "mae": 0.25399328802394633
+  },
+  "network_vs_truth": {
+    "r2": -4.78348970413208,
+    "mae": 0.21873758733272552
+  },
+  "tree_on_truth_vs_truth": {
+    "r2": 0.21271127345720764,
+    "mae": 0.058545411364051544
+  },
+  "feature_importance": [
+    [
+      "r_to_centroid",
+      0.47121415874082123
+    ],
+    [
+      "event_n_voxels",
+      0.244462340226725
+    ],
+    [
+      "z",
+      0.14402574501735352
+    ],
+    [
+      "neighbour_E_frac",
+      0.09723309546920691
+    ],
+    [
+      "depth_from_first",
+      0.043064660545893314
+    ],
+    [
+      "E_voxel",
+      0.0
+    ],
+    [
+      "E_voxel_frac",
+      0.0
+    ],
+    [
+      "n_hits",
+      0.0
+    ],
+    [
+      "spread",
+      0.0
+    ],
+    [
+      "max_hit_frac",
+      0.0
+    ],
+    [
+      "dist_to_centroid",
+      0.0
+    ],
+    [
+      "n_neighbours",
+      0.0
+    ]
+  ],
+  "model": "segmentation_absolute",
+  "target": "döntöttség |2·f_A − 1| voxelenként",
+  "unit": "",
+  "description": "Voxelenkénti szurrogát: mennyire határozottan sorolja a háló a voxelt az egyik részecskéhez (0 = 50/50, 1 = tiszta). A koordináta-jellemzők a modell saját, standardizált keretében értendők.",
+  "features": [
+    "E_voxel",
+    "E_voxel_frac",
+    "n_hits",
+    "spread",
+    "max_hit_frac",
+    "dist_to_centroid",
+    "r_to_centroid",
+    "depth_from_first",
+    "z",
+    "neighbour_E_frac",
+    "n_neighbours",
+    "event_n_voxels"
+  ],
+  "n_train": 682420,
+  "n_val": 807063,
+  "rules": "|--- r_to_centroid <= 0.4331\n|   |--- event_n_voxels <= 177.5000\n|   |   |--- z <= 0.0000\n|   |   |   |--- neighbour_E_frac <= 0.2566\n|   |   |   |   |--- value: [0.3890]\n|   |   |   |--- neighbour_E_frac >  0.2566\n|   |   |   |   |--- value: [0.2460]\n|   |   |--- z >  0.0000\n|   |   |   |--- z <= 0.9375\n|   |   |   |   |--- value: [0.5438]\n|   |   |   |--- z >  0.9375\n|   |   |   |   |--- value: [0.6925]\n|   |--- event_n_voxels >  177.5000\n|   |   |--- event_n_voxels <= 283.5000\n|   |   |   |--- depth_from_first <= 1.9688\n|   |   |   |   |--- value: [0.5965]\n|   |   |   |--- depth_from_first >  1.9688\n|   |   |   |   |--- value: [0.7292]\n|   |   |--- event_n_voxels >  283.5000\n|   |   |   |--- r_to_centroid <= 0.2559\n|   |   |   |   |--- value: [0.7312]\n|   |   |   |--- r_to_centroid >  0.2559\n|   |   |   |   |--- value: [0.8286]\n|--- r_to_centroid >  0.4331\n|   |--- neighbour_E_frac <= 0.0065\n|   |   |--- r_to_centroid <= 0.6701\n|   |   |   |--- depth_from_first <= 1.7812\n|   |   |   |   |--- value: [0.5697]\n|   |   |   |--- depth_from_first >  1.7812\n|   |   |   |   |--- value: [0.7640]\n|   |   |--- r_to_centroid >  0.6701\n|   |   |   |--- neighbour_E_frac <= 0.0003\n|   |   |   |   |--- value: [0.7621]\n|   |   |   |--- neighbour_E_frac >  0.0003\n|   |   |   |   |--- value: [0.9041]\n|   |--- neighbour_E_frac >  0.0065\n|   |   |--- r_to_centroid <= 0.5310\n|   |   |   |--- neighbour_E_frac <= 0.0307\n|   |   |   |   |--- value: [0.8085]\n|   |   |   |--- neighbour_E_frac >  0.0307\n|   |   |   |   |--- value: [0.9667]\n|   |   |--- r_to_centroid >  0.5310\n|   |   |   |--- neighbour_E_frac <= 0.0178\n|   |   |   |   |--- value: [0.9575]\n|   |   |   |--- neighbour_E_frac >  0.0178\n|   |   |   |   |--- value: [0.9913]\n",
+  "pysr": {
+    "equation": "0.429870724753384*sqrt(event_n_voxels)",
+    "equation_physical": "0.04674*event_n_voxels**0.5",
+    "note": "equation: features divided by their training std (feature_scale); equation_physical: the same formula in the features' own units",
+    "feature_scale": {
+      "E_voxel": 0.01111449693566183,
+      "E_voxel_frac": 0.022229071701535347,
+      "n_hits": 10.093892757504241,
+      "spread": 0.11187866032471819,
+      "max_hit_frac": 0.2578251687907024,
+      "dist_to_centroid": 0.7229046930254567,
+      "r_to_centroid": 0.3823380410857561,
+      "depth_from_first": 1.1220804460214446,
+      "z": 0.6756638391935545,
+      "neighbour_E_frac": 0.1284657667326243,
+      "n_neighbours": 5.178472361613973,
+      "event_n_voxels": 84.58244192242262
+    },
+    "fidelity": {
+      "r2": -0.009103313058805407,
+      "mae": 0.2700667763757435
+    },
+    "surrogate_vs_truth": {
+      "r2": -2.963614521754892,
+      "mae": 0.2752135725029621
+    },
+    "hall_of_fame": [
+      {
+        "complexity": 1,
+        "loss": 0.1186251,
+        "equation": "0.6727779"
+      },
+      {
+        "complexity": 3,
+        "loss": 0.10991527,
+        "equation": "event_n_voxels * 0.24696071"
+      },
+      {
+        "complexity": 4,
+        "loss": 0.097859666,
+        "equation": "sqrt(event_n_voxels * 0.18478884)"
+      },
+      {
+        "complexity": 5,
+        "loss": 0.0880435,
+        "equation": "log(sqrt(event_n_voxels + dist_to_centroid))"
+      },
+      {
+        "complexity": 8,
+        "loss": 0.08215692,
+        "equation": "log((r_to_centroid + depth_from_first) + event_n_voxels) / 2.320692"
+      },
+      {
+        "complexity": 10,
+        "loss": 0.08163091,
+        "equation": "sqrt(square(log((r_to_centroid + event_n_voxels) + depth_from_first) / 2.3287373))"
+      },
+      {
+        "complexity": 12,
+        "loss": 0.0809173,
+        "equation": "log((event_n_voxels + (E_voxel_frac / n_hits)) + (r_to_centroid + depth_from_first)) / 2.3287373"
+      },
+      {
+        "complexity": 13,
+        "loss": 0.08029663,
+        "equation": "log((event_n_voxels + (E_voxel_frac / exp(n_hits))) + (r_to_centroid + depth_from_first)) / 2.3287373"
+      },
+      {
+        "complexity": 14,
+        "loss": 0.07375912,
+        "equation": "sqrt((r_to_centroid + event_n_voxels) * (event_n_voxels * ((E_voxel_frac / E_voxel) + -0.04450651))) / 4.2660103"
+      }
+    ]
+  }
+}

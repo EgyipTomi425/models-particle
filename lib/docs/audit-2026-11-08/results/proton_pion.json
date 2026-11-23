@@ -1,0 +1,4054 @@
+{
+  "method": "Grouped train-only least squares, held-out grouped validation, same formula p=a*E_sum+b and p=a*E_sum for proton/pion; momentum p (GeV/c) and detected energy E_sum (GeV). Comparisons also reweighted to uniform 1 GeV p bins and deduplicated by original source_event. No neural model modification or training.",
+  "particles": {
+    "proton": {
+      "scan": {
+        "source": "/home/user/tamas/models/lib/scripts/csv/hits_with_model_outputs.csv",
+        "rows": 24161893,
+        "particle_slots": 40650,
+        "combined_events": 20325,
+        "validation_events": 4065,
+        "validation_slots": 8130,
+        "n_missing_export_predictions": 57,
+        "n_missing_val_export_predictions": 19,
+        "shared_rows": 422,
+        "E_sum_method": "standalone aggregate matched by unique p/theta rounded to 8 decimals; all matches validated by hit counts and combined-event energy conservation",
+        "aggregate_source": "/tmp/lib_audit_proton_source_exact.parquet",
+        "max_abs_combined_E_discrepancy_GeV": 2.220446049250313e-16,
+        "max_abs_unshared_slot_E_discrepancy_GeV": 1.1102230246251565e-16,
+        "max_abs_n_hits_discrepancy": 0,
+        "source_train_val_overlap": 0,
+        "n_source_showers": 28035,
+        "segchunks": "/tmp/lib_audit_proton_segchunks",
+        "seconds": 21.62069344520569
+      },
+      "fits": {
+        "truth_p|p0-20|unique=False|uniform=False|intercept=False": {
+          "a": 43.611950652173526,
+          "b": 0.0,
+          "n_train": 32520,
+          "n_val": 8130,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8130,
+            "mae": 2.371838590225088,
+            "rmse": 3.7102425927813867,
+            "bias": -0.1938750939891104,
+            "r2": 0.5901928831008656
+          }
+        },
+        "truth_p|p0-20|unique=False|uniform=False|intercept=True": {
+          "a": 28.077201115468473,
+          "b": 5.38668070481032,
+          "n_train": 32520,
+          "n_val": 8130,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8130,
+            "mae": 2.5548103845944965,
+            "rmse": 3.224080815197066,
+            "bias": 1.3168328080436373,
+            "r2": 0.6905526830296389
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=False|uniform=False|intercept=False": {
+          "a": 43.48917206927389,
+          "b": 0.0,
+          "n_train": 32482,
+          "n_val": 8111,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8111,
+            "mae": 2.1855109688718706,
+            "rmse": 3.266591706731428,
+            "bias": -0.19348116431665463,
+            "r2": 0.6577577796292302
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=False|uniform=False|intercept=True": {
+          "a": 28.590209371024333,
+          "b": 5.166317240835448,
+          "n_train": 32482,
+          "n_val": 8111,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8111,
+            "mae": 2.1912638580409207,
+            "rmse": 2.7204490378865467,
+            "bias": 1.2468921574260334,
+            "r2": 0.7626304185995545
+          }
+        },
+        "energy_trans_pred|p0-20|unique=False|uniform=False|intercept=False": {
+          "a": 43.564502315883765,
+          "b": 0.0,
+          "n_train": 32482,
+          "n_val": 8111,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8111,
+            "mae": 2.087029524274184,
+            "rmse": 3.037627310642782,
+            "bias": -0.025486065513448,
+            "r2": 0.7175374899859748
+          }
+        },
+        "energy_trans_pred|p0-20|unique=False|uniform=False|intercept=True": {
+          "a": 29.058626320831795,
+          "b": 5.030011737358253,
+          "n_train": 32482,
+          "n_val": 8111,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8111,
+            "mae": 2.191334975325981,
+            "rmse": 2.687942606313242,
+            "bias": 1.3768851743471169,
+            "r2": 0.7788271475521082
+          }
+        },
+        "energy_local_pred|p0-20|unique=False|uniform=False|intercept=False": {
+          "a": 43.75373937958202,
+          "b": 0.0,
+          "n_train": 32482,
+          "n_val": 8111,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8111,
+            "mae": 2.194783689391244,
+            "rmse": 3.223165709005162,
+            "bias": -0.10744965655910152,
+            "r2": 0.6753049826414532
+          }
+        },
+        "energy_local_pred|p0-20|unique=False|uniform=False|intercept=True": {
+          "a": 28.718495780448,
+          "b": 5.2135735755277075,
+          "n_train": 32482,
+          "n_val": 8111,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8111,
+            "mae": 2.256299297364865,
+            "rmse": 2.762346241824157,
+            "bias": 1.3460987685698158,
+            "r2": 0.7615119715221249
+          }
+        },
+        "truth_p|p0-20|unique=False|uniform=True|intercept=False": {
+          "a": 43.70831014605757,
+          "b": 0.0,
+          "n_train": 32520,
+          "n_val": 8130,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8130,
+            "mae": 2.189444928694053,
+            "rmse": 3.457596308587731,
+            "bias": -0.2745319514975607,
+            "r2": 0.6388817744086959
+          }
+        },
+        "truth_p|p0-20|unique=False|uniform=True|intercept=True": {
+          "a": 32.72200619344939,
+          "b": 3.3897955106146322,
+          "n_train": 32520,
+          "n_val": 8130,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8130,
+            "mae": 2.0808233680585966,
+            "rmse": 2.8525337427418886,
+            "bias": 0.6658363603092705,
+            "r2": 0.7542110146074443
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=False|uniform=True|intercept=False": {
+          "a": 44.23572418845176,
+          "b": 0.0,
+          "n_train": 32482,
+          "n_val": 8111,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8111,
+            "mae": 2.153592625885774,
+            "rmse": 3.236292123548425,
+            "bias": -0.2510579479607165,
+            "r2": 0.6605763743517921
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=False|uniform=True|intercept=True": {
+          "a": 32.25677125681978,
+          "b": 3.6959694195004698,
+          "n_train": 32482,
+          "n_val": 8111,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8111,
+            "mae": 1.9354082100234806,
+            "rmse": 2.512897788220095,
+            "bias": 0.7740243555249855,
+            "r2": 0.7953572874140269
+          }
+        },
+        "energy_trans_pred|p0-20|unique=False|uniform=True|intercept=False": {
+          "a": 44.156287287188,
+          "b": 0.0,
+          "n_train": 32482,
+          "n_val": 8111,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8111,
+            "mae": 2.0046798260547405,
+            "rmse": 2.9330515910714934,
+            "bias": -0.082630779088103,
+            "r2": 0.7331102136375491
+          }
+        },
+        "energy_trans_pred|p0-20|unique=False|uniform=True|intercept=True": {
+          "a": 33.02836467990366,
+          "b": 3.4333937109382773,
+          "n_train": 32482,
+          "n_val": 8111,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8111,
+            "mae": 1.8304852443216557,
+            "rmse": 2.361533541615845,
+            "bias": 0.8696257832666845,
+            "r2": 0.8269861833805028
+          }
+        },
+        "energy_local_pred|p0-20|unique=False|uniform=True|intercept=False": {
+          "a": 44.26448109157309,
+          "b": 0.0,
+          "n_train": 32482,
+          "n_val": 8111,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8111,
+            "mae": 2.115382048664991,
+            "rmse": 3.134412181253836,
+            "bias": -0.19398324208417123,
+            "r2": 0.6889890295901158
+          }
+        },
+        "energy_local_pred|p0-20|unique=False|uniform=True|intercept=True": {
+          "a": 32.725375411830704,
+          "b": 3.5602595622605695,
+          "n_train": 32482,
+          "n_val": 8111,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8111,
+            "mae": 1.9288459765708135,
+            "rmse": 2.4699460401588476,
+            "bias": 0.7934597421119265,
+            "r2": 0.8068750312602139
+          }
+        },
+        "truth_p|p0-20|unique=True|uniform=False|intercept=False": {
+          "a": 41.42228648470846,
+          "b": 0.0,
+          "n_train": 21189,
+          "n_val": 6846,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6846,
+            "mae": 2.1641780148025678,
+            "rmse": 3.530369278826613,
+            "bias": -0.7054384297284929,
+            "r2": 0.626173167609521
+          }
+        },
+        "truth_p|p0-20|unique=True|uniform=False|intercept=True": {
+          "a": 28.985677643231224,
+          "b": 4.370747373049426,
+          "n_train": 21189,
+          "n_val": 6846,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6846,
+            "mae": 2.186533957997021,
+            "rmse": 2.9671272073086814,
+            "bias": 0.6031833459841398,
+            "r2": 0.7359400528272565
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=True|uniform=False|intercept=False": {
+          "a": 41.45345468961589,
+          "b": 0.0,
+          "n_train": 21159,
+          "n_val": 6832,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6832,
+            "mae": 1.9732586988253762,
+            "rmse": 3.069065602133154,
+            "bias": -0.6771351943574405,
+            "r2": 0.6971375215723108
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=True|uniform=False|intercept=True": {
+          "a": 29.379270613495166,
+          "b": 4.243475314493189,
+          "n_train": 21159,
+          "n_val": 6832,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6832,
+            "mae": 1.8296817762911672,
+            "rmse": 2.448030860971165,
+            "bias": 0.5874301525907222,
+            "r2": 0.8073065708523195
+          }
+        },
+        "energy_trans_pred|p0-20|unique=True|uniform=False|intercept=False": {
+          "a": 41.374998328165724,
+          "b": 0.0,
+          "n_train": 21159,
+          "n_val": 6832,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6832,
+            "mae": 1.919230945722183,
+            "rmse": 2.886991313852073,
+            "bias": -0.5803328884437164,
+            "r2": 0.7399028405419099
+          }
+        },
+        "energy_trans_pred|p0-20|unique=True|uniform=False|intercept=True": {
+          "a": 29.887726636783086,
+          "b": 4.037204795449836,
+          "n_train": 21159,
+          "n_val": 6832,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6832,
+            "mae": 1.7956524974362824,
+            "rmse": 2.3694435160548375,
+            "bias": 0.6227633721665673,
+            "r2": 0.8247986794339822
+          }
+        },
+        "energy_local_pred|p0-20|unique=True|uniform=False|intercept=False": {
+          "a": 41.574670264312175,
+          "b": 0.0,
+          "n_train": 21159,
+          "n_val": 6832,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6832,
+            "mae": 2.0069682319906605,
+            "rmse": 3.0562433875934563,
+            "bias": -0.6435482798541985,
+            "r2": 0.7054808161702777
+          }
+        },
+        "energy_local_pred|p0-20|unique=True|uniform=False|intercept=True": {
+          "a": 29.592610928246202,
+          "b": 4.211098049262524,
+          "n_train": 21159,
+          "n_val": 6832,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6832,
+            "mae": 1.8912576620502235,
+            "rmse": 2.4719543103338815,
+            "bias": 0.6113685680206191,
+            "r2": 0.8073280054359594
+          }
+        },
+        "truth_p|p0-20|unique=True|uniform=True|intercept=False": {
+          "a": 41.60840583837617,
+          "b": 0.0,
+          "n_train": 21189,
+          "n_val": 6846,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6846,
+            "mae": 2.041139157965997,
+            "rmse": 3.3322449674953813,
+            "bias": -0.6986500413889032,
+            "r2": 0.6643669713497815
+          }
+        },
+        "truth_p|p0-20|unique=True|uniform=True|intercept=True": {
+          "a": 31.25398109181393,
+          "b": 3.3845066221281295,
+          "n_train": 21189,
+          "n_val": 6846,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6846,
+            "mae": 1.963058185058112,
+            "rmse": 2.7851551617963373,
+            "bias": 0.3664626362540335,
+            "r2": 0.7655287276554421
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=True|uniform=True|intercept=False": {
+          "a": 41.9266476922268,
+          "b": 0.0,
+          "n_train": 21159,
+          "n_val": 6832,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6832,
+            "mae": 1.9427206716240408,
+            "rmse": 3.0179829544116026,
+            "bias": -0.7008626235783632,
+            "r2": 0.7058494987821043
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=True|uniform=True|intercept=True": {
+          "a": 31.050392161645753,
+          "b": 3.554994155221226,
+          "n_train": 21159,
+          "n_val": 6832,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6832,
+            "mae": 1.724179804945714,
+            "rmse": 2.373273244465064,
+            "bias": 0.41771914380917574,
+            "r2": 0.8181004963657494
+          }
+        },
+        "energy_trans_pred|p0-20|unique=True|uniform=True|intercept=False": {
+          "a": 41.778865096500695,
+          "b": 0.0,
+          "n_train": 21159,
+          "n_val": 6832,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6832,
+            "mae": 1.8627308075273548,
+            "rmse": 2.797420460939386,
+            "bias": -0.5976642820080045,
+            "r2": 0.7541104302722494
+          }
+        },
+        "energy_trans_pred|p0-20|unique=True|uniform=True|intercept=True": {
+          "a": 31.65609775140469,
+          "b": 3.3087103043227275,
+          "n_train": 21159,
+          "n_val": 6832,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6832,
+            "mae": 1.6511517485976024,
+            "rmse": 2.2512600817805786,
+            "bias": 0.4434240738045971,
+            "r2": 0.8407512785276223
+          }
+        },
+        "energy_local_pred|p0-20|unique=True|uniform=True|intercept=False": {
+          "a": 41.95894013109227,
+          "b": 0.0,
+          "n_train": 21159,
+          "n_val": 6832,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6832,
+            "mae": 1.952390613795607,
+            "rmse": 2.978919049960773,
+            "bias": -0.6700868734806588,
+            "r2": 0.7185246882398486
+          }
+        },
+        "energy_local_pred|p0-20|unique=True|uniform=True|intercept=True": {
+          "a": 31.429630670640083,
+          "b": 3.44159196013514,
+          "n_train": 21159,
+          "n_val": 6832,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6832,
+            "mae": 1.7599025757128186,
+            "rmse": 2.369829021026963,
+            "bias": 0.41281280210408083,
+            "r2": 0.8218618521628744
+          }
+        },
+        "truth_p|p1-20|unique=False|uniform=False|intercept=False": {
+          "a": 43.61042943933115,
+          "b": 0.0,
+          "n_train": 31080,
+          "n_val": 7621,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7621,
+            "mae": 2.499106207518927,
+            "rmse": 3.8298682677036084,
+            "bias": -0.17650044811458906,
+            "r2": 0.48208726418747916
+          }
+        },
+        "truth_p|p1-20|unique=False|uniform=False|intercept=True": {
+          "a": 25.314928538696165,
+          "b": 6.352451010280165,
+          "n_train": 31080,
+          "n_val": 7621,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7621,
+            "mae": 2.5414455306260444,
+            "rmse": 3.206338756400123,
+            "bias": 1.315994129927231,
+            "r2": 0.6369990785766466
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=False|uniform=False|intercept=False": {
+          "a": 43.48730989225924,
+          "b": 0.0,
+          "n_train": 31079,
+          "n_val": 7620,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7620,
+            "mae": 2.2891803574556624,
+            "rmse": 3.36559437974964,
+            "bias": -0.16950013116590018,
+            "r2": 0.566434771031385
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=False|uniform=False|intercept=True": {
+          "a": 26.098419512634173,
+          "b": 6.037664389001297,
+          "n_train": 31079,
+          "n_val": 7620,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7620,
+            "mae": 2.1490276522303104,
+            "rmse": 2.6828968359567154,
+            "bias": 1.2484308581137717,
+            "r2": 0.7244890625816962
+          }
+        },
+        "energy_trans_pred|p1-20|unique=False|uniform=False|intercept=False": {
+          "a": 43.56212663812298,
+          "b": 0.0,
+          "n_train": 31079,
+          "n_val": 7620,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7620,
+            "mae": 2.1777156497726877,
+            "rmse": 3.127878479363039,
+            "bias": 0.015745076186257943,
+            "r2": 0.6512810977241226
+          }
+        },
+        "energy_trans_pred|p1-20|unique=False|uniform=False|intercept=True": {
+          "a": 26.684996969248296,
+          "b": 5.859973958414192,
+          "n_train": 31079,
+          "n_val": 7620,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7620,
+            "mae": 2.186463024456291,
+            "rmse": 2.701928554017832,
+            "bias": 1.3919458943608778,
+            "r2": 0.7397903091023823
+          }
+        },
+        "energy_local_pred|p1-20|unique=False|uniform=False|intercept=False": {
+          "a": 43.75188884893414,
+          "b": 0.0,
+          "n_train": 31079,
+          "n_val": 7620,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7620,
+            "mae": 2.294794976729783,
+            "rmse": 3.316309932877133,
+            "bias": -0.0737264947380961,
+            "r2": 0.594082075259827
+          }
+        },
+        "energy_local_pred|p1-20|unique=False|uniform=False|intercept=True": {
+          "a": 26.205818212003628,
+          "b": 6.0922395586336915,
+          "n_train": 31079,
+          "n_val": 7620,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7620,
+            "mae": 2.2270123933414143,
+            "rmse": 2.7477966201284825,
+            "bias": 1.3570213421305095,
+            "r2": 0.7213255349293447
+          }
+        },
+        "truth_p|p1-20|unique=False|uniform=True|intercept=False": {
+          "a": 43.705861126232165,
+          "b": 0.0,
+          "n_train": 31080,
+          "n_val": 7621,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7621,
+            "mae": 2.2800803389068642,
+            "rmse": 3.5454071090506147,
+            "bias": -0.26538097822066586,
+            "r2": 0.5830187314610646
+          }
+        },
+        "truth_p|p1-20|unique=False|uniform=True|intercept=True": {
+          "a": 31.232653920395336,
+          "b": 3.8559388636729413,
+          "n_train": 31080,
+          "n_val": 7621,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7621,
+            "mae": 2.09740020143533,
+            "rmse": 2.8494820702016583,
+            "bias": 0.6684738888263431,
+            "r2": 0.7306504954339075
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=False|uniform=True|intercept=False": {
+          "a": 44.23269195946753,
+          "b": 0.0,
+          "n_train": 31079,
+          "n_val": 7620,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7620,
+            "mae": 2.2367756277646853,
+            "rmse": 3.316466221216883,
+            "bias": -0.23512580885369772,
+            "r2": 0.6043510257074425
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=False|uniform=True|intercept=True": {
+          "a": 30.681662205361913,
+          "b": 4.1891124586991095,
+          "n_train": 31079,
+          "n_val": 7620,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7620,
+            "mae": 1.9302060340165466,
+            "rmse": 2.487943150696384,
+            "bias": 0.7793527653130783,
+            "r2": 0.7773412366501702
+          }
+        },
+        "energy_trans_pred|p1-20|unique=False|uniform=True|intercept=False": {
+          "a": 44.152393242267586,
+          "b": 0.0,
+          "n_train": 31079,
+          "n_val": 7620,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7620,
+            "mae": 2.074502204178999,
+            "rmse": 3.0039377936373532,
+            "bias": -0.05261018675195474,
+            "r2": 0.6945076601254834
+          }
+        },
+        "energy_trans_pred|p1-20|unique=False|uniform=True|intercept=True": {
+          "a": 31.628674752160816,
+          "b": 3.8715334633703136,
+          "n_train": 31079,
+          "n_val": 7620,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7620,
+            "mae": 1.8484569353347844,
+            "rmse": 2.365620497109131,
+            "bias": 0.884960190381954,
+            "r2": 0.8105438951722613
+          }
+        },
+        "energy_local_pred|p1-20|unique=False|uniform=True|intercept=False": {
+          "a": 44.2614513738713,
+          "b": 0.0,
+          "n_train": 31079,
+          "n_val": 7620,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7620,
+            "mae": 2.1929809429385143,
+            "rmse": 3.208076952653624,
+            "bias": -0.171518835692279,
+            "r2": 0.6410460294740931
+          }
+        },
+        "energy_local_pred|p1-20|unique=False|uniform=True|intercept=True": {
+          "a": 31.22543578850434,
+          "b": 4.029902988288494,
+          "n_train": 31079,
+          "n_val": 7620,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7620,
+            "mae": 1.9307722240675158,
+            "rmse": 2.4549355257708707,
+            "bias": 0.8044039350368003,
+            "r2": 0.7898016084253651
+          }
+        },
+        "truth_p|p1-20|unique=True|uniform=False|intercept=False": {
+          "a": 41.42030720651275,
+          "b": 0.0,
+          "n_train": 20058,
+          "n_val": 6433,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6433,
+            "mae": 2.2718887347638086,
+            "rmse": 3.6395329385092983,
+            "bias": -0.720319575670165,
+            "r2": 0.5354853846078704
+          }
+        },
+        "truth_p|p1-20|unique=True|uniform=False|intercept=True": {
+          "a": 26.707499636156314,
+          "b": 5.179245328544571,
+          "n_train": 20058,
+          "n_val": 6433,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6433,
+            "mae": 2.196781151994675,
+            "rmse": 2.9496310115206037,
+            "bias": 0.6112399403935789,
+            "r2": 0.6948991229712914
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=True|uniform=False|intercept=False": {
+          "a": 41.451022300485434,
+          "b": 0.0,
+          "n_train": 20058,
+          "n_val": 6432,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6432,
+            "mae": 2.0583618036974585,
+            "rmse": 3.1578913276916394,
+            "bias": -0.6824127348050162,
+            "r2": 0.6231718467017826
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=True|uniform=False|intercept=True": {
+          "a": 27.32131109394756,
+          "b": 4.973982050005987,
+          "n_train": 20058,
+          "n_val": 6432,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6432,
+            "mae": 1.8197807441981708,
+            "rmse": 2.4106518042637006,
+            "bias": 0.595800245586429,
+            "r2": 0.780407273385673
+          }
+        },
+        "energy_trans_pred|p1-20|unique=True|uniform=False|intercept=False": {
+          "a": 41.3719649813893,
+          "b": 0.0,
+          "n_train": 20058,
+          "n_val": 6432,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6432,
+            "mae": 1.9944561834664944,
+            "rmse": 2.968751410719116,
+            "bias": -0.5732590397949943,
+            "r2": 0.6824374939078763
+          }
+        },
+        "energy_trans_pred|p1-20|unique=True|uniform=False|intercept=True": {
+          "a": 27.992302383303894,
+          "b": 4.709947756555722,
+          "n_train": 20058,
+          "n_val": 6432,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6432,
+            "mae": 1.8057836842869488,
+            "rmse": 2.3632247086293323,
+            "bias": 0.6371024570640166,
+            "r2": 0.7987705262717049
+          }
+        },
+        "energy_local_pred|p1-20|unique=True|uniform=False|intercept=False": {
+          "a": 41.572282312563544,
+          "b": 0.0,
+          "n_train": 20058,
+          "n_val": 6432,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6432,
+            "mae": 2.0903363504669956,
+            "rmse": 3.1403692654315605,
+            "bias": -0.6428815231489329,
+            "r2": 0.6372024784646234
+          }
+        },
+        "energy_local_pred|p1-20|unique=True|uniform=False|intercept=True": {
+          "a": 27.556448600647993,
+          "b": 4.933894563016943,
+          "n_train": 20058,
+          "n_val": 6432,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6432,
+            "mae": 1.8864366207715295,
+            "rmse": 2.446014991713484,
+            "bias": 0.6250297823057085,
+            "r2": 0.7798994620945582
+          }
+        },
+        "truth_p|p1-20|unique=True|uniform=True|intercept=False": {
+          "a": 41.60609056865784,
+          "b": 0.0,
+          "n_train": 20058,
+          "n_val": 6433,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6433,
+            "mae": 2.1230209240762306,
+            "rmse": 3.416706241695748,
+            "bias": -0.710690269321536,
+            "r2": 0.6124737242490255
+          }
+        },
+        "truth_p|p1-20|unique=True|uniform=True|intercept=True": {
+          "a": 29.88639357358551,
+          "b": 3.837674206769434,
+          "n_train": 20058,
+          "n_val": 6433,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6433,
+            "mae": 1.9844582417296204,
+            "rmse": 2.7876281904276587,
+            "bias": 0.3684658557564547,
+            "r2": 0.7420380993888016
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=True|uniform=True|intercept=False": {
+          "a": 41.923740094734114,
+          "b": 0.0,
+          "n_train": 20058,
+          "n_val": 6432,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6432,
+            "mae": 2.0133019535338015,
+            "rmse": 3.0919154232340946,
+            "bias": -0.7069241946628803,
+            "r2": 0.6578771745977674
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=True|uniform=True|intercept=True": {
+          "a": 29.672854066953764,
+          "b": 4.0116147489694125,
+          "n_train": 20058,
+          "n_val": 6432,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6432,
+            "mae": 1.7292242724187101,
+            "rmse": 2.3552378017329523,
+            "bias": 0.421092013126902,
+            "r2": 0.8014836118187054
+          }
+        },
+        "energy_trans_pred|p1-20|unique=True|uniform=True|intercept=False": {
+          "a": 41.775227445615755,
+          "b": 0.0,
+          "n_train": 20058,
+          "n_val": 6432,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6432,
+            "mae": 1.9235573355299518,
+            "rmse": 2.8642474695627627,
+            "bias": -0.5929455014561927,
+            "r2": 0.7179831169714742
+          }
+        },
+        "energy_trans_pred|p1-20|unique=True|uniform=True|intercept=True": {
+          "a": 30.43220619194559,
+          "b": 3.7143298252805055,
+          "n_train": 20058,
+          "n_val": 6432,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6432,
+            "mae": 1.6690459198427297,
+            "rmse": 2.253595140240956,
+            "bias": 0.4514778806917999,
+            "r2": 0.825415442296896
+          }
+        },
+        "energy_local_pred|p1-20|unique=True|uniform=True|intercept=False": {
+          "a": 41.95608061415001,
+          "b": 0.0,
+          "n_train": 20058,
+          "n_val": 6432,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6432,
+            "mae": 2.020206632234528,
+            "rmse": 3.0480404535217867,
+            "bias": -0.6712265183318737,
+            "r2": 0.6752064648955001
+          }
+        },
+        "energy_local_pred|p1-20|unique=True|uniform=True|intercept=True": {
+          "a": 30.108910992539904,
+          "b": 3.8794157646901586,
+          "n_train": 20058,
+          "n_val": 6432,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6432,
+            "mae": 1.7689372570991586,
+            "rmse": 2.3582423859447283,
+            "bias": 0.41961697815539534,
+            "r2": 0.805579164693865
+          }
+        },
+        "truth_p|p5-15|unique=False|uniform=False|intercept=False": {
+          "a": 43.79635783365054,
+          "b": 0.0,
+          "n_train": 14606,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 2.1566717266411546,
+            "rmse": 3.1743321920393086,
+            "bias": -0.37251572856025106,
+            "r2": -0.24207638388536812
+          }
+        },
+        "truth_p|p5-15|unique=False|uniform=False|intercept=True": {
+          "a": 17.402003725427868,
+          "b": 7.0016915760905105,
+          "n_train": 14606,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 1.6580423578979884,
+            "rmse": 2.0833813010740228,
+            "bias": 0.5993388044921815,
+            "r2": 0.46496636934087887
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=False|uniform=False|intercept=False": {
+          "a": 46.04116015268993,
+          "b": 0.0,
+          "n_train": 14605,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 2.1939463745741596,
+            "rmse": 3.263604973357459,
+            "bias": -0.14938283777482841,
+            "r2": -0.06062593101301883
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=False|uniform=False|intercept=True": {
+          "a": 19.880631949249914,
+          "b": 6.939667272244967,
+          "n_train": 14605,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 1.851155836994817,
+            "rmse": 2.3364327208767897,
+            "bias": 0.8138653343943811,
+            "r2": 0.4564072850521643
+          }
+        },
+        "energy_trans_pred|p5-15|unique=False|uniform=False|intercept=False": {
+          "a": 45.70598215921551,
+          "b": 0.0,
+          "n_train": 14605,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 2.0331349791477997,
+            "rmse": 2.9507005448201524,
+            "bias": -0.020755648107808805,
+            "r2": 0.20956426389255467
+          }
+        },
+        "energy_trans_pred|p5-15|unique=False|uniform=False|intercept=True": {
+          "a": 21.050934934766058,
+          "b": 6.540304652436916,
+          "n_train": 14605,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 1.8086425520507556,
+            "rmse": 2.291476392234496,
+            "bias": 0.8870597059634262,
+            "r2": 0.5232978972162896
+          }
+        },
+        "energy_local_pred|p5-15|unique=False|uniform=False|intercept=False": {
+          "a": 45.50997933443549,
+          "b": 0.0,
+          "n_train": 14605,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 2.105035812575895,
+            "rmse": 3.0721452045035975,
+            "bias": -0.15364769802296344,
+            "r2": 0.05799843730461496
+          }
+        },
+        "energy_local_pred|p5-15|unique=False|uniform=False|intercept=True": {
+          "a": 19.746713889501446,
+          "b": 6.834284409091493,
+          "n_train": 14605,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 1.7745467371935366,
+            "rmse": 2.2382474178010114,
+            "bias": 0.7949729932702483,
+            "r2": 0.49998350659206003
+          }
+        },
+        "truth_p|p5-15|unique=False|uniform=True|intercept=False": {
+          "a": 43.88387324406925,
+          "b": 0.0,
+          "n_train": 14606,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 2.1037002773254656,
+            "rmse": 3.0950452497960734,
+            "bias": -0.3950476474449109,
+            "r2": -0.15141193513122508
+          }
+        },
+        "truth_p|p5-15|unique=False|uniform=True|intercept=True": {
+          "a": 19.819808792677662,
+          "b": 5.971456894847387,
+          "n_train": 14606,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 1.5569122974447969,
+            "rmse": 1.9919740561585568,
+            "bias": 0.3052469539955609,
+            "r2": 0.5230596381865487
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=False|uniform=True|intercept=False": {
+          "a": 46.41398355483974,
+          "b": 0.0,
+          "n_train": 14605,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 2.1810991101157393,
+            "rmse": 3.2484234304769033,
+            "bias": -0.1572835337740458,
+            "r2": -0.03227839213893935
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=False|uniform=True|intercept=True": {
+          "a": 21.399232880600593,
+          "b": 6.207395341620647,
+          "n_train": 14605,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 1.7593373378244141,
+            "rmse": 2.267303911765937,
+            "bias": 0.5707045032588878,
+            "r2": 0.4971122662128966
+          }
+        },
+        "energy_trans_pred|p5-15|unique=False|uniform=True|intercept=False": {
+          "a": 45.94500039589936,
+          "b": 0.0,
+          "n_train": 14605,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 2.00263531335188,
+            "rmse": 2.91270699847582,
+            "bias": -0.044638196267019904,
+            "r2": 0.23612470840046473
+          }
+        },
+        "energy_trans_pred|p5-15|unique=False|uniform=True|intercept=True": {
+          "a": 22.996911808835165,
+          "b": 5.694554387109555,
+          "n_train": 14605,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 1.682398114514317,
+            "rmse": 2.1705785265165285,
+            "bias": 0.6232051167330545,
+            "r2": 0.5757910096575052
+          }
+        },
+        "energy_local_pred|p5-15|unique=False|uniform=True|intercept=False": {
+          "a": 45.736619314276,
+          "b": 0.0,
+          "n_train": 14605,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 2.072986189618634,
+            "rmse": 3.03508125298886,
+            "bias": -0.18082460549329546,
+            "r2": 0.09062021398104492
+          }
+        },
+        "energy_local_pred|p5-15|unique=False|uniform=True|intercept=True": {
+          "a": 21.63116197697375,
+          "b": 5.981754746702328,
+          "n_train": 14605,
+          "n_val": 3971,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3971,
+            "mae": 1.6638544833541924,
+            "rmse": 2.1323375213507054,
+            "bias": 0.5207008583137744,
+            "r2": 0.5511341658469403
+          }
+        },
+        "truth_p|p5-15|unique=True|uniform=False|intercept=False": {
+          "a": 42.3504075779649,
+          "b": 0.0,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 2.057624526774025,
+            "rmse": 3.0770324389589225,
+            "bias": -0.6477541331463447,
+            "r2": -0.15330895752668505
+          }
+        },
+        "truth_p|p5-15|unique=True|uniform=False|intercept=True": {
+          "a": 18.28855539801606,
+          "b": 6.462249944624368,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 1.5811178340015264,
+            "rmse": 2.0072699228890745,
+            "bias": 0.3274790529633447,
+            "r2": 0.5092129781202976
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=True|uniform=False|intercept=False": {
+          "a": 44.089470409056474,
+          "b": 0.0,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 1.9972705790430034,
+            "rmse": 3.114232408526922,
+            "bias": -0.5401465598243024,
+            "r2": 0.045752532811434765
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=True|uniform=False|intercept=True": {
+          "a": 20.671316397360886,
+          "b": 6.289373043002648,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 1.6821852573674239,
+            "rmse": 2.204706436586752,
+            "bias": 0.40899737052802226,
+            "r2": 0.5217439021160708
+          }
+        },
+        "energy_trans_pred|p5-15|unique=True|uniform=False|intercept=False": {
+          "a": 43.714379483769335,
+          "b": 0.0,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 1.898209133141995,
+            "rmse": 2.864039059239337,
+            "bias": -0.45409574085471405,
+            "r2": 0.23757307760069657
+          }
+        },
+        "energy_trans_pred|p5-15|unique=True|uniform=False|intercept=True": {
+          "a": 21.90060462756026,
+          "b": 5.858487713346315,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 1.6243012245112178,
+            "rmse": 2.124072691995498,
+            "bias": 0.4300222811081914,
+            "r2": 0.5806476303467615
+          }
+        },
+        "energy_local_pred|p5-15|unique=True|uniform=False|intercept=False": {
+          "a": 43.79343777367424,
+          "b": 0.0,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 1.98614377146529,
+            "rmse": 2.9917221296258165,
+            "bias": -0.5189559848869612,
+            "r2": 0.10820550775090987
+          }
+        },
+        "energy_local_pred|p5-15|unique=True|uniform=False|intercept=True": {
+          "a": 20.825891727098693,
+          "b": 6.16835404264195,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 1.6396810979890653,
+            "rmse": 2.1230367641087846,
+            "bias": 0.4119246863353521,
+            "r2": 0.5509059433633716
+          }
+        },
+        "truth_p|p5-15|unique=True|uniform=True|intercept=False": {
+          "a": 42.494307339242845,
+          "b": 0.0,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 2.022488038452768,
+            "rmse": 3.016200395438957,
+            "bias": -0.6414723513650029,
+            "r2": -0.09455164034085528
+          }
+        },
+        "truth_p|p5-15|unique=True|uniform=True|intercept=True": {
+          "a": 19.65201962601958,
+          "b": 5.8769422870913,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 1.5326688686230352,
+            "rmse": 1.9689075869514483,
+            "bias": 0.20087311031944283,
+            "r2": 0.5335914146648517
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=True|uniform=True|intercept=False": {
+          "a": 44.3968664566032,
+          "b": 0.0,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 1.9907784353207045,
+            "rmse": 3.097950602824519,
+            "bias": -0.5306677284646756,
+            "r2": 0.06318370168441767
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=True|uniform=True|intercept=True": {
+          "a": 21.444688394043627,
+          "b": 5.905215253839018,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 1.6503731390978382,
+            "rmse": 2.1905869662677917,
+            "bias": 0.31573011353335745,
+            "r2": 0.5315896752535207
+          }
+        },
+        "energy_trans_pred|p5-15|unique=True|uniform=True|intercept=False": {
+          "a": 43.95045567653858,
+          "b": 0.0,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 1.8823584419524115,
+            "rmse": 2.8384288007648144,
+            "bias": -0.45187305050273874,
+            "r2": 0.2535770684455003
+          }
+        },
+        "energy_trans_pred|p5-15|unique=True|uniform=True|intercept=True": {
+          "a": 22.858224182411156,
+          "b": 5.426681808459926,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 1.580806725854907,
+            "rmse": 2.092274952473515,
+            "bias": 0.32593632213688506,
+            "r2": 0.5944293903979239
+          }
+        },
+        "energy_local_pred|p5-15|unique=True|uniform=True|intercept=False": {
+          "a": 44.01902095745566,
+          "b": 0.0,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 1.9678232267780722,
+            "rmse": 2.9649434056095956,
+            "bias": -0.5205441045974322,
+            "r2": 0.1273815226348911
+          }
+        },
+        "energy_local_pred|p5-15|unique=True|uniform=True|intercept=True": {
+          "a": 21.797383226397514,
+          "b": 5.717259326633837,
+          "n_train": 10288,
+          "n_val": 3397,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3397,
+            "mae": 1.5995506329043616,
+            "rmse": 2.0923722019292628,
+            "bias": 0.2989139080567378,
+            "r2": 0.5654202638459492
+          }
+        }
+      },
+      "truth_p_spectrum": {
+        "min": 0.3800127256838729,
+        "max": 19.99919826025578,
+        "mean": 12.31093657740928,
+        "hist_1GeV_slots": [
+          1949,
+          984,
+          916,
+          909,
+          1028,
+          1088,
+          1329,
+          1421,
+          1550,
+          1816,
+          1961,
+          2014,
+          2239,
+          2371,
+          2788,
+          2789,
+          3028,
+          3243,
+          3598,
+          3629
+        ],
+        "hist_1GeV_unique": [
+          1544,
+          860,
+          835,
+          817,
+          928,
+          978,
+          1137,
+          1156,
+          1262,
+          1357,
+          1431,
+          1436,
+          1591,
+          1596,
+          1741,
+          1770,
+          1832,
+          1905,
+          1886,
+          1973
+        ]
+      },
+      "network_validation": {
+        "absolute": {
+          "n": 8111,
+          "mae": 1.1811979813285884,
+          "rmse": 2.023229027420141,
+          "bias": -0.030158544152302215,
+          "r2": 0.8775089521678656,
+          "saved": {
+            "n": 8130,
+            "mae_gev": 1.1765724395277597,
+            "rmse_gev": 2.0195385069170335,
+            "bias_gev": -0.04739326153289513,
+            "median_abs_gev": 0.7001940875274588,
+            "q68_abs_gev": 1.145718617200947,
+            "q95_abs_gev": 3.91718844078175,
+            "r2": 0.8785830946224717,
+            "mape_pct": 14.5236317489031,
+            "within_0p5gev": 0.38290282902829026,
+            "within_1gev": 0.6318573185731857,
+            "bin_acc_1gev": 0.3750307503075031,
+            "round_acc_1gev": 0.3750307503075031,
+            "bin_acc_2gev": 0.5469864698646987,
+            "round_acc_2gev": 0.5469864698646987,
+            "bin_acc_5gev": 0.7726937269372693,
+            "round_acc_5gev": 0.7726937269372693,
+            "bin_acc_10gev": 0.8722017220172201,
+            "round_acc_10gev": 0.8722017220172201,
+            "bin_acc_20gev": 0.9302583025830258,
+            "round_acc_20gev": 0.9302583025830258,
+            "val_loss": 0.8177679153159261
+          }
+        },
+        "trans": {
+          "n": 8111,
+          "mae": 1.135273891121353,
+          "rmse": 2.1098395367334377,
+          "bias": -0.17931499761056877,
+          "r2": 0.8667972754338858,
+          "saved": {
+            "n": 8130,
+            "mae_gev": 1.1301551200668094,
+            "rmse_gev": 2.1113525751325226,
+            "bias_gev": -0.2577902287838177,
+            "median_abs_gev": 0.6554649559254593,
+            "q68_abs_gev": 1.062049768052356,
+            "q95_abs_gev": 3.4385174348534866,
+            "r2": 0.8672922128953195,
+            "mape_pct": 13.248184777647174,
+            "within_0p5gev": 0.40381303813038133,
+            "within_1gev": 0.6587945879458794,
+            "bin_acc_1gev": 0.380319803198032,
+            "round_acc_1gev": 0.380319803198032,
+            "bin_acc_2gev": 0.5742927429274293,
+            "round_acc_2gev": 0.5742927429274293,
+            "bin_acc_5gev": 0.7857318573185732,
+            "round_acc_5gev": 0.7857318573185732,
+            "bin_acc_10gev": 0.8859778597785978,
+            "round_acc_10gev": 0.8859778597785978,
+            "bin_acc_20gev": 0.9357933579335793,
+            "round_acc_20gev": 0.9357933579335793,
+            "val_loss": 0.7757922126911581
+          }
+        },
+        "local": {
+          "n": 8111,
+          "mae": 1.0799251488976334,
+          "rmse": 1.8948461216978367,
+          "bias": -0.050026857800434386,
+          "r2": 0.89256095245057,
+          "saved": {
+            "n": 8130,
+            "mae_gev": 1.0743913875695117,
+            "rmse_gev": 1.8930454635053247,
+            "bias_gev": -0.1296142985870157,
+            "median_abs_gev": 0.6418544275189628,
+            "q68_abs_gev": 1.0246273632688598,
+            "q95_abs_gev": 3.5390861739095607,
+            "r2": 0.8933165698070019,
+            "mape_pct": 13.453623470053452,
+            "within_0p5gev": 0.40811808118081183,
+            "within_1gev": 0.669249692496925,
+            "bin_acc_1gev": 0.3980319803198032,
+            "round_acc_1gev": 0.3980319803198032,
+            "bin_acc_2gev": 0.5881918819188192,
+            "round_acc_2gev": 0.5881918819188192,
+            "bin_acc_5gev": 0.7904059040590405,
+            "round_acc_5gev": 0.7904059040590405,
+            "bin_acc_10gev": 0.8895448954489545,
+            "round_acc_10gev": 0.8895448954489545,
+            "bin_acc_20gev": 0.9387453874538746,
+            "round_acc_20gev": 0.9387453874538746,
+            "val_loss": 0.723032244015485
+          }
+        }
+      },
+      "detected_energy_by_true_p_bin": {
+        "1-5": {
+          "n": 959,
+          "mean_p": 3.0042714745920267,
+          "mean_E_sum": 0.052199276021021236,
+          "mean_E_over_p": 0.016488148382298975,
+          "median_E_over_p": 0.016860851041221928
+        },
+        "5-10": {
+          "n": 1560,
+          "mean_p": 7.617128473845927,
+          "mean_E_sum": 0.157433452545088,
+          "mean_E_over_p": 0.020591183943118752,
+          "median_E_over_p": 0.021578038709171805
+        },
+        "10-15": {
+          "n": 1837,
+          "mean_p": 12.58804363404855,
+          "mean_E_sum": 0.2879961435574383,
+          "mean_E_over_p": 0.022807982236925796,
+          "median_E_over_p": 0.02404278872591795
+        },
+        "15-20": {
+          "n": 2077,
+          "mean_p": 17.539439897639436,
+          "mean_E_sum": 0.412927597209957,
+          "mean_E_over_p": 0.023512981560959684,
+          "median_E_over_p": 0.02506246953104896
+        }
+      }
+    },
+    "pion": {
+      "scan": {
+        "source": "/home/user/tamas/models/lib/scripts/csv_pion/pion_hits_with_model_outputs.csv",
+        "rows": 21278865,
+        "particle_slots": 40000,
+        "combined_events": 20000,
+        "validation_events": 4000,
+        "validation_slots": 8000,
+        "n_missing_export_predictions": 4,
+        "n_missing_val_export_predictions": 2,
+        "shared_rows": 315,
+        "E_sum_method": "Complete standalone hit aggregation; unique nearest p/theta match bounded by CSV rounding (5.1e-9 GeV/c, 5.1e-10 rad), second nearest >1e-6; all matches validated by hit counts and combined-event energy conservation; fits use per-hit float32 E_sum",
+        "aggregate_source": "/tmp/lib_audit_pion_source_exact.parquet",
+        "source_match_max_p_theta_abs_difference": [
+          4.999744618316981e-09,
+          4.999927694093742e-10
+        ],
+        "source_match_second_nearest_min_distance": 3.151824486812173e-05,
+        "max_abs_combined_E_discrepancy_GeV": 2.2115865361271858e-08,
+        "max_abs_unshared_slot_E_discrepancy_GeV": 1.736230614834966e-08,
+        "max_abs_n_hits_discrepancy": 0,
+        "source_train_val_overlap": 0,
+        "n_source_showers": 28018,
+        "segchunks": "/tmp/lib_audit_pion_segchunks",
+        "seconds": 22.742989778518677
+      },
+      "fits": {
+        "truth_p|p0-20|unique=False|uniform=False|intercept=False": {
+          "a": 37.69607753337655,
+          "b": 0.0,
+          "n_train": 32000,
+          "n_val": 8000,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8000,
+            "mae": 2.4260567198536998,
+            "rmse": 4.081738386149129,
+            "bias": -0.5282216518435633,
+            "r2": 0.4735511847950853
+          }
+        },
+        "truth_p|p0-20|unique=False|uniform=False|intercept=True": {
+          "a": 24.317026596239817,
+          "b": 5.216012532022191,
+          "n_train": 32000,
+          "n_val": 8000,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8000,
+            "mae": 2.580093340645202,
+            "rmse": 3.4203614302167282,
+            "bias": 0.8883542465788786,
+            "r2": 0.6303337328150811
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=False|uniform=False|intercept=False": {
+          "a": 37.55936510993666,
+          "b": 0.0,
+          "n_train": 31998,
+          "n_val": 7998,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 7998,
+            "mae": 2.220374444227468,
+            "rmse": 3.5221306225892497,
+            "bias": -0.5641786256011886,
+            "r2": 0.5439331775067903
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=False|uniform=False|intercept=True": {
+          "a": 24.77980111602029,
+          "b": 4.982295031825326,
+          "n_train": 31998,
+          "n_val": 7998,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 7998,
+            "mae": 2.1006603054628843,
+            "rmse": 2.6933848560188722,
+            "bias": 0.7880194470799554,
+            "r2": 0.7333052963635978
+          }
+        },
+        "energy_trans_pred|p0-20|unique=False|uniform=False|intercept=False": {
+          "a": 37.150864523973084,
+          "b": 0.0,
+          "n_train": 31998,
+          "n_val": 7998,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 7998,
+            "mae": 2.157968454388678,
+            "rmse": 3.2832042534149934,
+            "bias": -0.4787711426907326,
+            "r2": 0.6103035958781735
+          }
+        },
+        "energy_trans_pred|p0-20|unique=False|uniform=False|intercept=True": {
+          "a": 25.01131265858824,
+          "b": 4.73277718835206,
+          "n_train": 31998,
+          "n_val": 7998,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 7998,
+            "mae": 2.045913729504237,
+            "rmse": 2.575075085924982,
+            "bias": 0.8057076269605954,
+            "r2": 0.7602766218814724
+          }
+        },
+        "energy_local_pred|p0-20|unique=False|uniform=False|intercept=False": {
+          "a": 37.64782742488737,
+          "b": 0.0,
+          "n_train": 31998,
+          "n_val": 7998,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 7998,
+            "mae": 2.201013484867568,
+            "rmse": 3.3710353804193542,
+            "bias": -0.44216137992882604,
+            "r2": 0.6017663278942972
+          }
+        },
+        "energy_local_pred|p0-20|unique=False|uniform=False|intercept=True": {
+          "a": 25.210993000005995,
+          "b": 4.84867702812226,
+          "n_train": 31998,
+          "n_val": 7998,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 7998,
+            "mae": 2.130702340818078,
+            "rmse": 2.679108628785821,
+            "bias": 0.8737726806999059,
+            "r2": 0.7484687185331327
+          }
+        },
+        "truth_p|p0-20|unique=False|uniform=True|intercept=False": {
+          "a": 37.59982026551731,
+          "b": 0.0,
+          "n_train": 32000,
+          "n_val": 8000,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8000,
+            "mae": 2.1888103711553906,
+            "rmse": 3.76341669549743,
+            "bias": -0.5476104642530307,
+            "r2": 0.5748089560732732
+          }
+        },
+        "truth_p|p0-20|unique=False|uniform=True|intercept=True": {
+          "a": 28.8313151404196,
+          "b": 3.1108215530295324,
+          "n_train": 32000,
+          "n_val": 8000,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 8000,
+            "mae": 2.2056828625724334,
+            "rmse": 3.195513020846498,
+            "bias": 0.3580878264331341,
+            "r2": 0.6934504543904398
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=False|uniform=True|intercept=False": {
+          "a": 37.89645432652426,
+          "b": 0.0,
+          "n_train": 31998,
+          "n_val": 7998,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 7998,
+            "mae": 2.1975726042451837,
+            "rmse": 3.5115184305667544,
+            "bias": -0.6575704581600085,
+            "r2": 0.5661030308536332
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=False|uniform=True|intercept=True": {
+          "a": 27.613391620465308,
+          "b": 3.648159397334457,
+          "n_train": 31998,
+          "n_val": 7998,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 7998,
+            "mae": 2.0349342347841395,
+            "rmse": 2.684337684716005,
+            "bias": 0.4037983280270077,
+            "r2": 0.7464456832049637
+          }
+        },
+        "energy_trans_pred|p0-20|unique=False|uniform=True|intercept=False": {
+          "a": 37.37160173079735,
+          "b": 0.0,
+          "n_train": 31998,
+          "n_val": 7998,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 7998,
+            "mae": 2.1099745394878955,
+            "rmse": 3.2325086869624773,
+            "bias": -0.5822585955601207,
+            "r2": 0.6333311079625514
+          }
+        },
+        "energy_trans_pred|p0-20|unique=False|uniform=True|intercept=True": {
+          "a": 27.68107938451748,
+          "b": 3.437941707953424,
+          "n_train": 31998,
+          "n_val": 7998,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 7998,
+            "mae": 1.93994292996774,
+            "rmse": 2.4961388751220963,
+            "bias": 0.4179509951223327,
+            "r2": 0.7813587240897588
+          }
+        },
+        "energy_local_pred|p0-20|unique=False|uniform=True|intercept=False": {
+          "a": 37.828585660003164,
+          "b": 0.0,
+          "n_train": 31998,
+          "n_val": 7998,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 7998,
+            "mae": 2.134421454474441,
+            "rmse": 3.304810191146156,
+            "bias": -0.5495955944134362,
+            "r2": 0.6301593681717556
+          }
+        },
+        "energy_local_pred|p0-20|unique=False|uniform=True|intercept=True": {
+          "a": 28.187716840112248,
+          "b": 3.4203259465713667,
+          "n_train": 31998,
+          "n_val": 7998,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 7998,
+            "mae": 2.007208477887255,
+            "rmse": 2.588530101710223,
+            "bias": 0.4454889956208832,
+            "r2": 0.7731033836843463
+          }
+        },
+        "truth_p|p0-20|unique=True|uniform=False|intercept=False": {
+          "a": 36.2621931732978,
+          "b": 0.0,
+          "n_train": 21397,
+          "n_val": 6621,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6621,
+            "mae": 2.197169392543606,
+            "rmse": 3.8984648859613484,
+            "bias": -0.8592245679592283,
+            "r2": 0.5261196020272978
+          }
+        },
+        "truth_p|p0-20|unique=True|uniform=False|intercept=True": {
+          "a": 25.00327218173264,
+          "b": 4.398917469724154,
+          "n_train": 21397,
+          "n_val": 6621,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6621,
+            "mae": 2.337280009145137,
+            "rmse": 3.276036696321739,
+            "bias": 0.37464848118989913,
+            "r2": 0.6653591100482859
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=True|uniform=False|intercept=False": {
+          "a": 36.25052930762361,
+          "b": 0.0,
+          "n_train": 21396,
+          "n_val": 6619,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6619,
+            "mae": 1.9787795639270709,
+            "rmse": 3.303133011601377,
+            "bias": -0.8338654343054188,
+            "r2": 0.6106669321058967
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=True|uniform=False|intercept=True": {
+          "a": 25.29290139471152,
+          "b": 4.281201555814056,
+          "n_train": 21396,
+          "n_val": 6619,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6619,
+            "mae": 1.902683012366292,
+            "rmse": 2.5583140342196597,
+            "bias": 0.36606133298871296,
+            "r2": 0.766451612138257
+          }
+        },
+        "energy_trans_pred|p0-20|unique=True|uniform=False|intercept=False": {
+          "a": 35.76596956798752,
+          "b": 0.0,
+          "n_train": 21396,
+          "n_val": 6619,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6619,
+            "mae": 1.9454892544351208,
+            "rmse": 3.106931049907566,
+            "bias": -0.7821429166895206,
+            "r2": 0.6565945543023683
+          }
+        },
+        "energy_trans_pred|p0-20|unique=True|uniform=False|intercept=True": {
+          "a": 25.461799947039744,
+          "b": 4.0258920418890005,
+          "n_train": 21396,
+          "n_val": 6619,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6619,
+            "mae": 1.8547588990815471,
+            "rmse": 2.4407887966601205,
+            "bias": 0.34622620126023784,
+            "r2": 0.7880641872761056
+          }
+        },
+        "energy_local_pred|p0-20|unique=True|uniform=False|intercept=False": {
+          "a": 36.21062296891905,
+          "b": 0.0,
+          "n_train": 21396,
+          "n_val": 6619,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6619,
+            "mae": 1.9751737685797048,
+            "rmse": 3.192691430172773,
+            "bias": -0.7692718464984807,
+            "r2": 0.6487069662992686
+          }
+        },
+        "energy_local_pred|p0-20|unique=True|uniform=False|intercept=True": {
+          "a": 25.626956533884822,
+          "b": 4.13509288397107,
+          "n_train": 21396,
+          "n_val": 6619,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6619,
+            "mae": 1.9293693884515257,
+            "rmse": 2.537090127150642,
+            "bias": 0.38970386908912735,
+            "r2": 0.7781663448273555
+          }
+        },
+        "truth_p|p0-20|unique=True|uniform=True|intercept=False": {
+          "a": 36.264649344770035,
+          "b": 0.0,
+          "n_train": 21397,
+          "n_val": 6621,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6621,
+            "mae": 2.022489988865586,
+            "rmse": 3.6376556706519128,
+            "bias": -0.8126006852101546,
+            "r2": 0.6026949883969217
+          }
+        },
+        "truth_p|p0-20|unique=True|uniform=True|intercept=True": {
+          "a": 27.742664565788854,
+          "b": 3.1451178655564718,
+          "n_train": 21397,
+          "n_val": 6621,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6621,
+            "mae": 2.1146804224780724,
+            "rmse": 3.1271400370783615,
+            "bias": 0.1729142639821446,
+            "r2": 0.7063868328508449
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=True|uniform=True|intercept=False": {
+          "a": 36.45426037389325,
+          "b": 0.0,
+          "n_train": 21396,
+          "n_val": 6619,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6619,
+            "mae": 1.9459247827407014,
+            "rmse": 3.2665787469917227,
+            "bias": -0.8804824659763739,
+            "r2": 0.6314016133731606
+          }
+        },
+        "energy_absolute_pred|p0-20|unique=True|uniform=True|intercept=True": {
+          "a": 27.02506470839572,
+          "b": 3.480017868002241,
+          "n_train": 21396,
+          "n_val": 6619,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6619,
+            "mae": 1.8698570121524911,
+            "rmse": 2.5641021037615164,
+            "bias": 0.20912601849670479,
+            "r2": 0.7728891955023447
+          }
+        },
+        "energy_trans_pred|p0-20|unique=True|uniform=True|intercept=False": {
+          "a": 35.9201227475023,
+          "b": 0.0,
+          "n_train": 21396,
+          "n_val": 6619,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6619,
+            "mae": 1.9050431026168695,
+            "rmse": 3.053736809660346,
+            "bias": -0.8306933964219345,
+            "r2": 0.6753977012443466
+          }
+        },
+        "energy_trans_pred|p0-20|unique=True|uniform=True|intercept=True": {
+          "a": 26.98909482911523,
+          "b": 3.296159909942214,
+          "n_train": 21396,
+          "n_val": 6619,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6619,
+            "mae": 1.8061446202456861,
+            "rmse": 2.4140152075554266,
+            "bias": 0.2013483747069085,
+            "r2": 0.7971530947349126
+          }
+        },
+        "energy_local_pred|p0-20|unique=True|uniform=True|intercept=False": {
+          "a": 36.35057030119297,
+          "b": 0.0,
+          "n_train": 21396,
+          "n_val": 6619,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6619,
+            "mae": 1.9219247563921376,
+            "rmse": 3.1273808365616564,
+            "bias": -0.8128158299000103,
+            "r2": 0.6715450139288389
+          }
+        },
+        "energy_local_pred|p0-20|unique=True|uniform=True|intercept=True": {
+          "a": 27.379614452851648,
+          "b": 3.310896045939645,
+          "n_train": 21396,
+          "n_val": 6619,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            0,
+            20
+          ],
+          "validation": {
+            "n": 6619,
+            "mae": 1.8676541415133192,
+            "rmse": 2.5049392571029947,
+            "bias": 0.22383988846134292,
+            "r2": 0.7892785647028155
+          }
+        },
+        "truth_p|p1-20|unique=False|uniform=False|intercept=False": {
+          "a": 37.6963413689316,
+          "b": 0.0,
+          "n_train": 31313,
+          "n_val": 7727,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7727,
+            "mae": 2.5042123898604705,
+            "rmse": 4.152907895994697,
+            "bias": -0.5428955346792996,
+            "r2": 0.3968039819691608
+          }
+        },
+        "truth_p|p1-20|unique=False|uniform=False|intercept=True": {
+          "a": 23.10813088300877,
+          "b": 5.692345806739816,
+          "n_train": 31313,
+          "n_val": 7727,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7727,
+            "mae": 2.5581444216676066,
+            "rmse": 3.3821767319681113,
+            "bias": 0.8663356445407574,
+            "r2": 0.5999203495635652
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=False|uniform=False|intercept=False": {
+          "a": 37.55686905405845,
+          "b": 0.0,
+          "n_train": 31311,
+          "n_val": 7725,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7725,
+            "mae": 2.2325211892060044,
+            "rmse": 3.5276397231915158,
+            "bias": -0.5212009737707098,
+            "r2": 0.5008411819760642
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=False|uniform=False|intercept=True": {
+          "a": 23.941462961273917,
+          "b": 5.312756836274997,
+          "n_train": 31311,
+          "n_val": 7725,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7725,
+            "mae": 2.063754917527796,
+            "rmse": 2.6492878998248117,
+            "bias": 0.7930254680097284,
+            "r2": 0.7184674520736425
+          }
+        },
+        "energy_trans_pred|p1-20|unique=False|uniform=False|intercept=False": {
+          "a": 37.14701258020952,
+          "b": 0.0,
+          "n_train": 31311,
+          "n_val": 7725,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7725,
+            "mae": 2.1534976190514667,
+            "rmse": 3.2741318754923214,
+            "bias": -0.417349405112001,
+            "r2": 0.5851054016055752
+          }
+        },
+        "energy_trans_pred|p1-20|unique=False|uniform=False|intercept=True": {
+          "a": 24.369378377767163,
+          "b": 4.985856683071842,
+          "n_train": 31311,
+          "n_val": 7725,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7725,
+            "mae": 2.022248749904541,
+            "rmse": 2.5553266807505595,
+            "bias": 0.8160111437993618,
+            "r2": 0.7472807617140201
+          }
+        },
+        "energy_local_pred|p1-20|unique=False|uniform=False|intercept=False": {
+          "a": 37.64544071368896,
+          "b": 0.0,
+          "n_train": 31311,
+          "n_val": 7725,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7725,
+            "mae": 2.2058987235732608,
+            "rmse": 3.37048674842481,
+            "bias": -0.38763164164911806,
+            "r2": 0.5718090475610293
+          }
+        },
+        "energy_local_pred|p1-20|unique=False|uniform=False|intercept=True": {
+          "a": 24.449894452581344,
+          "b": 5.1489267473435385,
+          "n_train": 31311,
+          "n_val": 7725,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7725,
+            "mae": 2.1053681809048848,
+            "rmse": 2.657856113393002,
+            "bias": 0.8860678493469648,
+            "r2": 0.7337343330928745
+          }
+        },
+        "truth_p|p1-20|unique=False|uniform=True|intercept=False": {
+          "a": 37.6006461213923,
+          "b": 0.0,
+          "n_train": 31313,
+          "n_val": 7727,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7727,
+            "mae": 2.2927870645948216,
+            "rmse": 3.860708263634269,
+            "bias": -0.5703280010410556,
+            "r2": 0.5050565808428766
+          }
+        },
+        "truth_p|p1-20|unique=False|uniform=True|intercept=True": {
+          "a": 27.45021871437248,
+          "b": 3.6101002302008074,
+          "n_train": 31313,
+          "n_val": 7727,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7727,
+            "mae": 2.224158228029081,
+            "rmse": 3.1848154239714965,
+            "bias": 0.3590642101136417,
+            "r2": 0.6631860120541793
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=False|uniform=True|intercept=False": {
+          "a": 37.88855022533592,
+          "b": 0.0,
+          "n_train": 31311,
+          "n_val": 7725,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7725,
+            "mae": 2.2140767847949627,
+            "rmse": 3.5189950084056543,
+            "bias": -0.5996846054001278,
+            "r2": 0.5238265621370215
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=False|uniform=True|intercept=True": {
+          "a": 26.598205547615667,
+          "b": 4.0155389364514855,
+          "n_train": 31311,
+          "n_val": 7725,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7725,
+            "mae": 2.004066162224681,
+            "rmse": 2.6342777754778903,
+            "bias": 0.43319141684754353,
+            "r2": 0.7331599582692836
+          }
+        },
+        "energy_trans_pred|p1-20|unique=False|uniform=True|intercept=False": {
+          "a": 37.3593562446689,
+          "b": 0.0,
+          "n_train": 31311,
+          "n_val": 7725,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7725,
+            "mae": 2.1002762491342954,
+            "rmse": 3.2157352709568636,
+            "bias": -0.49791703187248354,
+            "r2": 0.6122762434065806
+          }
+        },
+        "energy_trans_pred|p1-20|unique=False|uniform=True|intercept=True": {
+          "a": 27.031730920014237,
+          "b": 3.673136896703409,
+          "n_train": 31311,
+          "n_val": 7725,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7725,
+            "mae": 1.917795304993471,
+            "rmse": 2.4700510803597435,
+            "bias": 0.4468864147081689,
+            "r2": 0.7712433633045671
+          }
+        },
+        "energy_local_pred|p1-20|unique=False|uniform=True|intercept=False": {
+          "a": 37.8210052262395,
+          "b": 0.0,
+          "n_train": 31311,
+          "n_val": 7725,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7725,
+            "mae": 2.137858729442777,
+            "rmse": 3.3002460662399167,
+            "bias": -0.4751096680312151,
+            "r2": 0.6038772449380738
+          }
+        },
+        "energy_local_pred|p1-20|unique=False|uniform=True|intercept=True": {
+          "a": 27.36873172569522,
+          "b": 3.7174694319740222,
+          "n_train": 31311,
+          "n_val": 7725,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 7725,
+            "mae": 1.9868893339283602,
+            "rmse": 2.56074853821319,
+            "bias": 0.48109698330255435,
+            "r2": 0.7615095386256716
+          }
+        },
+        "truth_p|p1-20|unique=True|uniform=False|intercept=False": {
+          "a": 36.26244013179946,
+          "b": 0.0,
+          "n_train": 20796,
+          "n_val": 6377,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6377,
+            "mae": 2.2732009133014177,
+            "rmse": 3.9719931821306607,
+            "bias": -0.8875426900943088,
+            "r2": 0.45440306229116545
+          }
+        },
+        "truth_p|p1-20|unique=True|uniform=False|intercept=True": {
+          "a": 23.8222316226965,
+          "b": 4.866264195663849,
+          "n_train": 20796,
+          "n_val": 6377,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6377,
+            "mae": 2.334783226053056,
+            "rmse": 3.2466955306425374,
+            "bias": 0.353511441765739,
+            "r2": 0.6354659827112471
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=True|uniform=False|intercept=False": {
+          "a": 36.247408416790776,
+          "b": 0.0,
+          "n_train": 20795,
+          "n_val": 6375,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6375,
+            "mae": 1.9951084114455804,
+            "rmse": 3.3166911972103046,
+            "bias": -0.8098721182907666,
+            "r2": 0.5697165398567035
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=True|uniform=False|intercept=True": {
+          "a": 24.460480530766727,
+          "b": 4.61071983510057,
+          "n_train": 20795,
+          "n_val": 6375,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6375,
+            "mae": 1.877991018692146,
+            "rmse": 2.516915290185406,
+            "bias": 0.36493591083292426,
+            "r2": 0.752211141893586
+          }
+        },
+        "energy_trans_pred|p1-20|unique=True|uniform=False|intercept=False": {
+          "a": 35.76073268469203,
+          "b": 0.0,
+          "n_train": 20795,
+          "n_val": 6375,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6375,
+            "mae": 1.939739467815419,
+            "rmse": 3.098778416558813,
+            "bias": -0.7346002472910101,
+            "r2": 0.6330409237158358
+          }
+        },
+        "energy_trans_pred|p1-20|unique=True|uniform=False|intercept=True": {
+          "a": 24.874843296114232,
+          "b": 4.258258522658791,
+          "n_train": 20795,
+          "n_val": 6375,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6375,
+            "mae": 1.8372320351621974,
+            "rmse": 2.4192553733305657,
+            "bias": 0.3504008981743412,
+            "r2": 0.77633397589096
+          }
+        },
+        "energy_local_pred|p1-20|unique=True|uniform=False|intercept=False": {
+          "a": 36.20745132559139,
+          "b": 0.0,
+          "n_train": 20795,
+          "n_val": 6375,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6375,
+            "mae": 1.980751121684005,
+            "rmse": 3.1959747398394276,
+            "bias": -0.7316637966517073,
+            "r2": 0.6196160180211974
+          }
+        },
+        "energy_local_pred|p1-20|unique=True|uniform=False|intercept=True": {
+          "a": 24.897968624779992,
+          "b": 4.423956498044488,
+          "n_train": 20795,
+          "n_val": 6375,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6375,
+            "mae": 1.9126284608287838,
+            "rmse": 2.513846313688688,
+            "bias": 0.3955570712983448,
+            "r2": 0.7646614948207339
+          }
+        },
+        "truth_p|p1-20|unique=True|uniform=True|intercept=False": {
+          "a": 36.26518864391298,
+          "b": 0.0,
+          "n_train": 20796,
+          "n_val": 6377,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6377,
+            "mae": 2.117890068441608,
+            "rmse": 3.7316414231132455,
+            "bias": -0.8490565126655918,
+            "r2": 0.5375010209640616
+          }
+        },
+        "truth_p|p1-20|unique=True|uniform=True|intercept=True": {
+          "a": 26.418705532866444,
+          "b": 3.6428744422805743,
+          "n_train": 20796,
+          "n_val": 6377,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6377,
+            "mae": 2.144385735610739,
+            "rmse": 3.122839861138928,
+            "bias": 0.17346509398194668,
+            "r2": 0.6761004115464322
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=True|uniform=True|intercept=False": {
+          "a": 36.44748076586568,
+          "b": 0.0,
+          "n_train": 20795,
+          "n_val": 6375,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6375,
+            "mae": 1.9665593121155165,
+            "rmse": 3.283463936203917,
+            "bias": -0.8506253287476209,
+            "r2": 0.5919721895727619
+          }
+        },
+        "energy_absolute_pred|p1-20|unique=True|uniform=True|intercept=True": {
+          "a": 26.056056700949078,
+          "b": 3.8445783741414146,
+          "n_train": 20795,
+          "n_val": 6375,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6375,
+            "mae": 1.855056059063712,
+            "rmse": 2.5250364969423,
+            "bias": 0.2275300960927174,
+            "r2": 0.7586981879558437
+          }
+        },
+        "energy_trans_pred|p1-20|unique=True|uniform=True|intercept=False": {
+          "a": 35.908718456208774,
+          "b": 0.0,
+          "n_train": 20795,
+          "n_val": 6375,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6375,
+            "mae": 1.894898286377521,
+            "rmse": 3.0394344804316193,
+            "bias": -0.7689067658958735,
+            "r2": 0.655642879165842
+          }
+        },
+        "energy_trans_pred|p1-20|unique=True|uniform=True|intercept=True": {
+          "a": 26.37890853760161,
+          "b": 3.525801747082244,
+          "n_train": 20795,
+          "n_val": 6375,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6375,
+            "mae": 1.7903934892619757,
+            "rmse": 2.39203819179614,
+            "bias": 0.21985244528217607,
+            "r2": 0.7867152938418689
+          }
+        },
+        "energy_local_pred|p1-20|unique=True|uniform=True|intercept=False": {
+          "a": 36.34367041647077,
+          "b": 0.0,
+          "n_train": 20795,
+          "n_val": 6375,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6375,
+            "mae": 1.926721400188014,
+            "rmse": 3.1284903722926565,
+            "bias": -0.7640465616831962,
+            "r2": 0.6457818602657464
+          }
+        },
+        "energy_local_pred|p1-20|unique=True|uniform=True|intercept=True": {
+          "a": 26.585926763043673,
+          "b": 3.6101317775142245,
+          "n_train": 20795,
+          "n_val": 6375,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            1,
+            20
+          ],
+          "validation": {
+            "n": 6375,
+            "mae": 1.8569049350397806,
+            "rmse": 2.483018397739441,
+            "bias": 0.24836176545480623,
+            "r2": 0.7768684269418081
+          }
+        },
+        "truth_p|p5-15|unique=False|uniform=False|intercept=False": {
+          "a": 37.23894158750662,
+          "b": 0.0,
+          "n_train": 15717,
+          "n_val": 4018,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4018,
+            "mae": 2.2133909128869402,
+            "rmse": 3.5016025462793223,
+            "bias": -0.6728447723857023,
+            "r2": -0.5337080774613274
+          }
+        },
+        "truth_p|p5-15|unique=False|uniform=False|intercept=True": {
+          "a": 15.415453983587494,
+          "b": 6.703633681772476,
+          "n_train": 15717,
+          "n_val": 4018,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4018,
+            "mae": 1.7062511695071247,
+            "rmse": 2.1867994208205515,
+            "bias": 0.3065408000606915,
+            "r2": 0.40182686196924344
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=False|uniform=False|intercept=False": {
+          "a": 38.90636272858818,
+          "b": 0.0,
+          "n_train": 15716,
+          "n_val": 4017,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4017,
+            "mae": 2.116273508721445,
+            "rmse": 3.3134997248183216,
+            "bias": -0.3510503000534957,
+            "r2": -0.1514119080480989
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=False|uniform=False|intercept=True": {
+          "a": 18.070051690479353,
+          "b": 6.4003986439172795,
+          "n_train": 15716,
+          "n_val": 4017,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4017,
+            "mae": 1.7584621725441136,
+            "rmse": 2.241862484132457,
+            "bias": 0.5826782165021154,
+            "r2": 0.47292213530631433
+          }
+        },
+        "energy_trans_pred|p5-15|unique=False|uniform=False|intercept=False": {
+          "a": 37.99974969855455,
+          "b": 0.0,
+          "n_train": 15716,
+          "n_val": 4017,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4017,
+            "mae": 1.9936941031563324,
+            "rmse": 3.008649518593239,
+            "bias": -0.33189240803671277,
+            "r2": 0.08411313977897361
+          }
+        },
+        "energy_trans_pred|p5-15|unique=False|uniform=False|intercept=True": {
+          "a": 18.798669889501074,
+          "b": 5.898096114367069,
+          "n_train": 15716,
+          "n_val": 4017,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4017,
+            "mae": 1.6643810249466822,
+            "rmse": 2.1119281665675502,
+            "bias": 0.5285572048329875,
+            "r2": 0.5487087482327138
+          }
+        },
+        "energy_local_pred|p5-15|unique=False|uniform=False|intercept=False": {
+          "a": 38.35664261713539,
+          "b": 0.0,
+          "n_train": 15716,
+          "n_val": 4017,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4017,
+            "mae": 2.037231937727154,
+            "rmse": 3.0989662886719933,
+            "bias": -0.3636378945315931,
+            "r2": 0.03732224440693577
+          }
+        },
+        "energy_local_pred|p5-15|unique=False|uniform=False|intercept=True": {
+          "a": 18.322712525201986,
+          "b": 6.1539270919034195,
+          "n_train": 15716,
+          "n_val": 4017,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4017,
+            "mae": 1.6968383953279695,
+            "rmse": 2.1667294768049516,
+            "bias": 0.5341338747276956,
+            "r2": 0.5293949142275953
+          }
+        },
+        "truth_p|p5-15|unique=False|uniform=True|intercept=False": {
+          "a": 37.16883181121255,
+          "b": 0.0,
+          "n_train": 15717,
+          "n_val": 4018,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4018,
+            "mae": 2.1459266731908846,
+            "rmse": 3.397946909607701,
+            "bias": -0.7034511230503876,
+            "r2": -0.3826440650934242
+          }
+        },
+        "truth_p|p5-15|unique=False|uniform=True|intercept=True": {
+          "a": 16.856162010268868,
+          "b": 5.926822385924783,
+          "n_train": 15717,
+          "n_val": 4018,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4018,
+            "mae": 1.6756291123865816,
+            "rmse": 2.1680608569454543,
+            "bias": 0.1413493844211166,
+            "r2": 0.43711438138098746
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=False|uniform=True|intercept=False": {
+          "a": 39.02642012540866,
+          "b": 0.0,
+          "n_train": 15716,
+          "n_val": 4017,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4017,
+            "mae": 2.1066801345969544,
+            "rmse": 3.3187733316365966,
+            "bias": -0.4030642056611676,
+            "r2": -0.13508274352430627
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=False|uniform=True|intercept=True": {
+          "a": 18.573777915251434,
+          "b": 5.967618995095647,
+          "n_train": 15716,
+          "n_val": 4017,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4017,
+            "mae": 1.7577429276719192,
+            "rmse": 2.2413750418329292,
+            "bias": 0.44625194800945794,
+            "r2": 0.4822723004146042
+          }
+        },
+        "energy_trans_pred|p5-15|unique=False|uniform=True|intercept=False": {
+          "a": 38.0394853574854,
+          "b": 0.0,
+          "n_train": 15716,
+          "n_val": 4017,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4017,
+            "mae": 1.9657093407826594,
+            "rmse": 2.989830553197807,
+            "bias": -0.3836468481819276,
+            "r2": 0.10565443774376615
+          }
+        },
+        "energy_trans_pred|p5-15|unique=False|uniform=True|intercept=True": {
+          "a": 19.49173976156041,
+          "b": 5.411813192501583,
+          "n_train": 15716,
+          "n_val": 4017,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4017,
+            "mae": 1.641279729435535,
+            "rmse": 2.0892048820060536,
+            "bias": 0.38656659353022016,
+            "r2": 0.5633089721592988
+          }
+        },
+        "energy_local_pred|p5-15|unique=False|uniform=True|intercept=False": {
+          "a": 38.391220916632804,
+          "b": 0.0,
+          "n_train": 15716,
+          "n_val": 4017,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4017,
+            "mae": 2.0080763755041224,
+            "rmse": 3.076705059237096,
+            "bias": -0.4191574903782007,
+            "r2": 0.06128669739924153
+          }
+        },
+        "energy_local_pred|p5-15|unique=False|uniform=True|intercept=True": {
+          "a": 19.0518045175916,
+          "b": 5.642804849911633,
+          "n_train": 15716,
+          "n_val": 4017,
+          "unit": "event_particle_slot",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 4017,
+            "mae": 1.6775787655834997,
+            "rmse": 2.139053101574711,
+            "bias": 0.3839308627789861,
+            "r2": 0.5462628143532264
+          }
+        },
+        "truth_p|p5-15|unique=True|uniform=False|intercept=False": {
+          "a": 36.20979851464077,
+          "b": 0.0,
+          "n_train": 11086,
+          "n_val": 3315,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3315,
+            "mae": 2.090348641352381,
+            "rmse": 3.400198430443556,
+            "bias": -0.8761196676725227,
+            "r2": -0.4415768610610755
+          }
+        },
+        "truth_p|p5-15|unique=True|uniform=False|intercept=True": {
+          "a": 15.883369709655943,
+          "b": 6.291063517822424,
+          "n_train": 11086,
+          "n_val": 3315,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3315,
+            "mae": 1.6766588349188865,
+            "rmse": 2.17468156080383,
+            "bias": 0.06950110077507476,
+            "r2": 0.410314265136943
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=True|uniform=False|intercept=False": {
+          "a": 37.56039113545914,
+          "b": 0.0,
+          "n_train": 11086,
+          "n_val": 3314,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3314,
+            "mae": 1.9002036082461073,
+            "rmse": 3.1401944588229966,
+            "bias": -0.6163358378123105,
+            "r2": -0.034362027639378345
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=True|uniform=False|intercept=True": {
+          "a": 18.36909462670297,
+          "b": 5.9397381844242245,
+          "n_train": 11086,
+          "n_val": 3314,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3314,
+            "mae": 1.6431790666386372,
+            "rmse": 2.1591886230453317,
+            "bias": 0.2749587163323232,
+            "r2": 0.5109642039270197
+          }
+        },
+        "energy_trans_pred|p5-15|unique=True|uniform=False|intercept=False": {
+          "a": 36.67914018741198,
+          "b": 0.0,
+          "n_train": 11086,
+          "n_val": 3314,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3314,
+            "mae": 1.828507489910967,
+            "rmse": 2.881144890328222,
+            "bias": -0.5975969145651749,
+            "r2": 0.14754670510669077
+          }
+        },
+        "energy_trans_pred|p5-15|unique=True|uniform=False|intercept=True": {
+          "a": 19.129646416170218,
+          "b": 5.431597506859415,
+          "n_train": 11086,
+          "n_val": 3314,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3314,
+            "mae": 1.5658089764171026,
+            "rmse": 2.040335666430169,
+            "bias": 0.21744797930983234,
+            "r2": 0.5724925983833375
+          }
+        },
+        "energy_local_pred|p5-15|unique=True|uniform=False|intercept=False": {
+          "a": 37.12751639831876,
+          "b": 0.0,
+          "n_train": 11086,
+          "n_val": 3314,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3314,
+            "mae": 1.8865551000861775,
+            "rmse": 3.001747698682511,
+            "bias": -0.6229365380145737,
+            "r2": 0.0782077516848575
+          }
+        },
+        "energy_local_pred|p5-15|unique=True|uniform=False|intercept=True": {
+          "a": 18.56233503492226,
+          "b": 5.745954505711202,
+          "n_train": 11086,
+          "n_val": 3314,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": false,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3314,
+            "mae": 1.6213001375445093,
+            "rmse": 2.1083879180091007,
+            "bias": 0.23927957324987534,
+            "r2": 0.5452363781362446
+          }
+        },
+        "truth_p|p5-15|unique=True|uniform=True|intercept=False": {
+          "a": 36.21289407745711,
+          "b": 0.0,
+          "n_train": 11086,
+          "n_val": 3315,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3315,
+            "mae": 2.032536275358087,
+            "rmse": 3.3008805961545837,
+            "bias": -0.8662187276408797,
+            "r2": -0.30545681615846987
+          }
+        },
+        "truth_p|p5-15|unique=True|uniform=True|intercept=True": {
+          "a": 16.717441655561505,
+          "b": 5.846872270367624,
+          "n_train": 11086,
+          "n_val": 3315,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3315,
+            "mae": 1.6726420236606059,
+            "rmse": 2.1687021802854196,
+            "bias": 0.06251858551769024,
+            "r2": 0.43648859160267717
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=True|uniform=True|intercept=False": {
+          "a": 37.66794756603754,
+          "b": 0.0,
+          "n_train": 11086,
+          "n_val": 3314,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3314,
+            "mae": 1.8882491673715112,
+            "rmse": 3.1291213363731627,
+            "bias": -0.6376745312231337,
+            "r2": -0.010891264132347755
+          }
+        },
+        "energy_absolute_pred|p5-15|unique=True|uniform=True|intercept=True": {
+          "a": 18.682207810257776,
+          "b": 5.694004576462726,
+          "n_train": 11086,
+          "n_val": 3314,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3314,
+            "mae": 1.667345170641669,
+            "rmse": 2.177219116415106,
+            "bias": 0.2653625513639033,
+            "r2": 0.5106000581442269
+          }
+        },
+        "energy_trans_pred|p5-15|unique=True|uniform=True|intercept=False": {
+          "a": 36.74925058940626,
+          "b": 0.0,
+          "n_train": 11086,
+          "n_val": 3314,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3314,
+            "mae": 1.807282201948809,
+            "rmse": 2.85928158845056,
+            "bias": -0.6146286521423482,
+            "r2": 0.1691290433353404
+          }
+        },
+        "energy_trans_pred|p5-15|unique=True|uniform=True|intercept=True": {
+          "a": 19.486782815764485,
+          "b": 5.177178859951121,
+          "n_train": 11086,
+          "n_val": 3314,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3314,
+            "mae": 1.5762449322136938,
+            "rmse": 2.0454815193841513,
+            "bias": 0.2064427802634697,
+            "r2": 0.5747827808257933
+          }
+        },
+        "energy_local_pred|p5-15|unique=True|uniform=True|intercept=False": {
+          "a": 37.193026984893734,
+          "b": 0.0,
+          "n_train": 11086,
+          "n_val": 3314,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3314,
+            "mae": 1.8640081486372178,
+            "rmse": 2.9774360174444943,
+            "bias": -0.6434764139129796,
+            "r2": 0.10255971676000841
+          }
+        },
+        "energy_local_pred|p5-15|unique=True|uniform=True|intercept=True": {
+          "a": 18.95007902248719,
+          "b": 5.471234227493915,
+          "n_train": 11086,
+          "n_val": 3314,
+          "unit": "unique_source",
+          "uniform_1GeV_bins": true,
+          "p_range": [
+            5,
+            15
+          ],
+          "validation": {
+            "n": 3314,
+            "mae": 1.6324471833761143,
+            "rmse": 2.111403843123497,
+            "bias": 0.2242305449767096,
+            "r2": 0.5487021132661813
+          }
+        }
+      },
+      "truth_p_spectrum": {
+        "min": 0.005869742,
+        "max": 19.99999456,
+        "mean": 12.218023245332748,
+        "hist_1GeV_slots": [
+          960,
+          919,
+          990,
+          1165,
+          1166,
+          1363,
+          1434,
+          1530,
+          1760,
+          1900,
+          1965,
+          2139,
+          2494,
+          2512,
+          2638,
+          2738,
+          2869,
+          3028,
+          3214,
+          3216
+        ],
+        "hist_1GeV_unique": [
+          845,
+          813,
+          880,
+          996,
+          1035,
+          1123,
+          1180,
+          1254,
+          1359,
+          1429,
+          1474,
+          1517,
+          1664,
+          1670,
+          1731,
+          1752,
+          1766,
+          1796,
+          1875,
+          1859
+        ]
+      },
+      "network_validation": {
+        "absolute": {
+          "n": 7998,
+          "mae": 1.3789031708574644,
+          "rmse": 2.335095250894067,
+          "bias": 0.0005937751502875788,
+          "r2": 0.8276934003389274,
+          "saved": {
+            "n": 8000,
+            "mae_gev": 1.3821659036873748,
+            "rmse_gev": 2.343482815267188,
+            "bias_gev": -0.003956067413500012,
+            "median_abs_gev": 0.770955198,
+            "q68_abs_gev": 1.2464082199999993,
+            "q95_abs_gev": 5.407398480049994,
+            "r2": 0.8264640859826005,
+            "mape_pct": 30.213471264419045,
+            "within_0p5gev": 0.3545,
+            "within_1gev": 0.602625,
+            "bin_acc_1gev": 0.32775,
+            "round_acc_1gev": 0.32775,
+            "bin_acc_2gev": 0.524375,
+            "round_acc_2gev": 0.524375,
+            "bin_acc_5gev": 0.747125,
+            "round_acc_5gev": 0.747125,
+            "bin_acc_10gev": 0.847375,
+            "round_acc_10gev": 0.847375,
+            "bin_acc_20gev": 0.916,
+            "round_acc_20gev": 0.916,
+            "val_loss": 1.0279175544541979
+          }
+        },
+        "trans": {
+          "n": 7998,
+          "mae": 1.3553723706301577,
+          "rmse": 2.3581320611762737,
+          "bias": -0.20085027486221557,
+          "r2": 0.8242768592667203,
+          "saved": {
+            "n": 8000,
+            "mae_gev": 1.3578503474393127,
+            "rmse_gev": 2.3599892955738864,
+            "bias_gev": -0.17143812307756248,
+            "median_abs_gev": 0.7545617199999999,
+            "q68_abs_gev": 1.2035188912000006,
+            "q95_abs_gev": 5.3529822802999965,
+            "r2": 0.8240108525618856,
+            "mape_pct": 34.82946620759525,
+            "within_0p5gev": 0.360125,
+            "within_1gev": 0.615125,
+            "bin_acc_1gev": 0.337375,
+            "round_acc_1gev": 0.337375,
+            "bin_acc_2gev": 0.5315,
+            "round_acc_2gev": 0.5315,
+            "bin_acc_5gev": 0.7465,
+            "round_acc_5gev": 0.7465,
+            "bin_acc_10gev": 0.852625,
+            "round_acc_10gev": 0.852625,
+            "bin_acc_20gev": 0.91975,
+            "round_acc_20gev": 0.91975,
+            "val_loss": 1.0061759485138788
+          }
+        },
+        "local": {
+          "n": 7998,
+          "mae": 1.296475557964491,
+          "rmse": 2.306886353495584,
+          "bias": -0.09629532212403101,
+          "r2": 0.8318313217409716,
+          "saved": {
+            "n": 8000,
+            "mae_gev": 1.2993665322116248,
+            "rmse_gev": 2.317347481830416,
+            "bias_gev": -0.09370679983537501,
+            "median_abs_gev": 0.6856833999999994,
+            "q68_abs_gev": 1.1300701312800003,
+            "q95_abs_gev": 5.2361225000000005,
+            "r2": 0.830313167924841,
+            "mape_pct": 32.08049403493853,
+            "within_0p5gev": 0.386625,
+            "within_1gev": 0.639625,
+            "bin_acc_1gev": 0.354375,
+            "round_acc_1gev": 0.354375,
+            "bin_acc_2gev": 0.550625,
+            "round_acc_2gev": 0.550625,
+            "bin_acc_5gev": 0.763125,
+            "round_acc_5gev": 0.763125,
+            "bin_acc_10gev": 0.8605,
+            "round_acc_10gev": 0.8605,
+            "bin_acc_20gev": 0.922375,
+            "round_acc_20gev": 0.922375,
+            "val_loss": 0.957725084963299
+          }
+        }
+      },
+      "detected_energy_by_true_p_bin": {
+        "1-5": {
+          "n": 1046,
+          "mean_p": 3.0580357165936904,
+          "mean_E_sum": 0.06976857133447219,
+          "mean_E_over_p": 0.02272410206339243,
+          "median_E_over_p": 0.023824956909277325
+        },
+        "5-10": {
+          "n": 1460,
+          "mean_p": 7.646736225200685,
+          "mean_E_sum": 0.18882884517358872,
+          "mean_E_over_p": 0.024604906463669522,
+          "median_E_over_p": 0.02676799635161528
+        },
+        "10-15": {
+          "n": 1855,
+          "mean_p": 12.564433445304582,
+          "mean_E_sum": 0.3213414241399543,
+          "mean_E_over_p": 0.025572971644967867,
+          "median_E_over_p": 0.027737698314909676
+        },
+        "15-20": {
+          "n": 2016,
+          "mean_p": 17.548281548392858,
+          "mean_E_sum": 0.4531595992103882,
+          "mean_E_over_p": 0.025841401157007195,
+          "median_E_over_p": 0.028229708148249703
+        }
+      }
+    }
+  }
+}

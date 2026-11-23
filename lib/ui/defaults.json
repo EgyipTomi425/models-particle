@@ -1,0 +1,8 @@
+{
+  "default_dataset": "combined_20k_v3_coords",
+  "default_model": "segmentation_absolute",
+  "default_coordinate_system": "trans",
+  "default_explanation": "gradcam",
+  "updated_at": "2026-09-23T14:34:13",
+  "updated_by": "tamas"
+}
