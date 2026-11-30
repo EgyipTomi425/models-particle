@@ -1,0 +1,83 @@
+**English** | [Magyar](README.hu.md)
+
+# Readout channels (particle issue #3), step 1: the overlap oracle
+
+How much energy of two overlapping showers (A and B) a partition of the 60 tile layers into C contiguous readout
+channels mixes inside one readout cell, measured without a network on the combined A+B datasets of this library.
+
+## Definitions
+
+- **Column**: one tower, i.e. a transverse position (x, y). **Channel** c: the layers [a_c, a_{c+1}). **Readout cell**:
+  a column in a channel. The layer index is computed from z (60 layers from 3662.4 mm, pitch 20.5 mm); the cellID is
+  not used.
+- **Interval cost** of event m: W_m(i, j) = Σ over columns of min(E_A[i:j], E_B[i:j]) / E_tot,m.
+- **Oracle** of a partition P: O(P) = mean over events of Σ_c W_m(a_c, a_{c+1}). It is additive over the channels, so
+  the optimum over all 1 119 487 075 980 partitions into 13 channels is found exactly by dynamic programming.
+- **O60**: every layer is its own channel, i.e. the mixing already present in single cells. **O1**: all layers in one
+  channel. **η** = (O − O60) / (O1 − O60) ∈ [0, 1] is the share of the mixing between those two ends that the partition
+  causes.
+- O(P) measures how much a partition mixes. It is not a bound for a network that predicts energy fractions.
+
+## Data
+
+The library's datasets `combined_20k_v3_coords` (p + p), `_pion`, `_electron` and `_muon`:
+- 20 000 pairs of the same particle type, 0–20 GeV/c, built from the balanced s1 v3 files.
+- Pairing as built by Robert Lakatos: cell-Jaccard overlap classes with 5000 pairs each at 0, ≤ 10, 10–20 and 20–30 %,
+  plus all pairs above 40 %.
+- All deposits are used (no time cut), as the segmentation model receives them.
+- The rare A+B rows (A and B in a single row) are split with the source file. The cell energy of the combined file is
+  kept, and only the A:B ratio is taken from the source; the source energies agree with it to ≤ 1.1·10⁻⁶ relative.
+
+## Results (C = 13 unless noted; η, smaller = less mixing)
+
+| | p + p | π + π | e + e | μ + μ |
+|---|---|---|---|---|
+| O60 / O1 | 0.032 / 0.086 | 0.037 / 0.090 | 0.166 / 0.236 | 0.225 / 0.321 |
+| optimum (exact) | **0.143** | **0.160** | **0.053** | **0.447** |
+| its widths, front to back | 1 1 2 1 1 2 2 2 2 3 3 6 34 | 2 2 1 1 1 1 1 2 2 2 3 5 37 | 1 ×10, 2, 2, 46 | 2 3 3 4 4 4 5 5 5 6 7 6 6 |
+| optimum, widths ≤ 10 (constraint A) | 0.178 | 0.188 | 0.150 | 0.447 |
+| optimum, widths 2/3/8 (constraint B) | 0.205 | 0.206 | 0.228 | 0.464 |
+| equal energy quantiles | 0.158 | 0.172 | 0.073 | 0.450 |
+| near uniform | 0.358 | 0.347 | 0.508 | 0.472 |
+| ePIC `lfhcal.xml`, 8 segments (C = 8) | 0.399 | 0.396 | 0.536 | 0.621 |
+| ePIC readout, 7 segments (C = 7) | 0.466 | 0.467 | 0.562 | 0.665 |
+| bootstrap s.d. of the optimum's η (500 replicates) | 0.0014 | 0.0019 | 0.0005 | 0.0015 |
+| held-out half: η penalty of the other half's optimum | 0.0025 | 0.0016 | 0.0000 | 0.0006 |
+| partitions within the 95 % bootstrap gap of the optimum | 98 | 17 | 1 | 516 |
+| events without any column shared by A and B | 23.2 % | 23.3 % | 1.3 % | 1.8 % |
+
+- The constraint-B optimum is the ordering with the fine channels at the front (2,2,2,2,3,3,3,3,8,8,8,8,8) for p, e
+  and μ, and (3,2,2,2,2,3,3,3,8,8,8,8,8) for π.
+- **The optimum depends on the event mix.** Applied to the other three samples, the p + p optimum gives η = 0.168 (π),
+  0.130 (e) and 0.559 (μ), against their own optima 0.160, 0.053 and 0.447 (`results/comparison/cross_application.csv`).
+- **D > 1000 mm does not guarantee that no column is shared:** 689 of the 5262 such p + p events and 561 of the 5073
+  π + π events do share one. The control sample of the issue (ΔO = 0) is therefore defined here as "no shared column".
+
+Figures per dataset: `eta_vs_C.png` (optimum for every C), `layouts.png` (channels, mean longitudinal profile, O60 per
+layer), `landscape13.png` (η of all 1.1·10¹² partitions), `cut_stability.png` (bootstrap frequency of each cut).
+
+## Checks (all four datasets)
+
+- **Dynamic programme against full enumeration**: 1200 random cost vectors (L ≤ 14, also with width constraints), and
+  all 1 119 487 075 980 partitions into 13 channels evaluated on the GPU (`exhaustive.py`, numba CUDA, about 28 s per
+  dataset). The exhaustive minimum and maximum equal the dynamic programme's exactly.
+- **Constraint B**: all 90 090 orderings of the widths {2 ×4, 3 ×4, 8 ×5}. The best equals the constrained dynamic
+  programme to 7·10⁻¹⁸.
+- **Two independent paths**:
+  - O60 and O1 from the interval costs agree with the direct cell and column sums to ≤ 4·10⁻¹⁶;
+  - the GPU prefix sums agree with CPU interval sums on 300 events to ≤ 4·10⁻¹⁶.
+- **Per event, 4000 random partitions**: O60 ≤ O(P) ≤ O1, and refining a channel never increases O, both to within
+  2·10⁻¹⁶.
+- **Events without a shared column** have W_m = 0 exactly.
+
+## Files and running
+
+- `results/<dataset>/`: `summary.json` (numbers and checks), `partitions.csv`, `W.csv` (the 1830 interval costs with
+  standard errors), `cut_frequency.csv`, `landscape13.csv`, `overlap_classes.csv`, figures. `results/comparison/`: the
+  cross-application table.
+- `python lib/scripts/readout_study.py [--datasets ...]` runs everything. The per-event costs are cached in `lib/cache/`.
+  `python -m lib.readout.checks` runs the small checks of `partitions.py`. Run both from the repository root.
+- **Not covered yet:**
+  - the network evaluation of the issue (model in the loop);
+  - other event mixes (0–80 GeV/c, mixed particle types);
+  - hardware details (constraint B assumes the same partition for every tower).

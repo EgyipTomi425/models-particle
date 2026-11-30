@@ -782,6 +782,7 @@ common/            koordináták, adathalmazok, split, A+B-szétválasztás, ré
 models/<feladat>/  config, data, model, loss, training, metrics, explain, plots, pipeline
 distill/           szurrogát fák és PySR, fizikai jellemzők
 ui/                UI-szerződés: manifest.json, admin-alapértelmezések (lásd ui/README.md)
+readout/           a részecske-issue #3 kiolvasási csatornái: átfedési mérték, egzakt felosztások (readout/README.hu.md)
 docs/              irodalom
 scripts/           run_models.ipynb, run_all.py, smoke_test.py, ablations.py,
                    build_combined_coords.py; kimenetek: csv/ (CSV + manifest), vizualizations/

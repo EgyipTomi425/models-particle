@@ -22,14 +22,22 @@ KEY_COLUMNS = [
 ]
 
 
-def _cache_path(df, shared_rows, source_paths):
+def _pre_reorganisation_path(path):
+    """Where a data file was before the 2026-11-28 reorganisation: directly in its regression-<particle> folder."""
+    parts = os.path.abspath(path).split(os.sep)
+    i = next((k for k, part in enumerate(parts) if part.startswith("regression-")), None)
+    return path if i is None else os.sep.join(parts[: i + 1] + [parts[-1]])
+
+
+def _cache_path(df, shared_rows, source_paths, key_path=os.path.abspath):
+    """Cache file of the split; the key holds the A+B rows and every source file's path, size and modification time."""
     h = hashlib.sha1()
     sub = df.iloc[shared_rows][["event_number", "cellID", "energy"]]
     h.update(np.ascontiguousarray(shared_rows).tobytes())
     h.update(pd.util.hash_pandas_object(sub, index=False).to_numpy().tobytes())
     for path in source_paths:
         st = os.stat(path)
-        h.update(f"{os.path.abspath(path)}|{st.st_size}|{st.st_mtime_ns}".encode())
+        h.update(f"{key_path(path)}|{st.st_size}|{st.st_mtime_ns}".encode())
     return os.path.join(CACHE_DIR, f"shared_hits_{h.hexdigest()[:16]}.npz")
 
 
@@ -134,6 +142,11 @@ def shared_hit_energies(df, source_paths):
         raise KeyError(f"Splitting the A+B rows needs the columns {missing}")
     t0 = time.time()
     path = _cache_path(df, shared_rows, source_paths)
+    if not os.path.isfile(path):
+        # a split cached before the data files moved into subfolders (same file name, size and modification time)
+        old = _cache_path(df, shared_rows, source_paths, _pre_reorganisation_path)
+        if os.path.isfile(old):
+            path = old
     if os.path.isfile(path):
         cached = np.load(path)
         e_a, e_b = cached["e_a"], cached["e_b"]

@@ -786,6 +786,7 @@ common/            coordinates, datasets, split, A+B separation, layers, batches
 models/<task>/  config, data, model, loss, training, metrics, explain, plots, pipeline
 distill/           surrogate trees and PySR, physical features
 ui/                UI contract: manifest.json, admin defaults (see ui/README.md)
+readout/           readout channels of particle issue #3: overlap oracle, exact partitions (readout/README.md)
 docs/              literature
 scripts/           run_models.ipynb, run_all.py, smoke_test.py, ablations.py,
                    build_combined_coords.py; outputs: csv/ (CSV + manifest), vizualizations/

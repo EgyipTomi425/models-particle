@@ -1,0 +1,17 @@
+optimised_on,evaluated_on,eta,eta_own_optimum,cuts
+combined_20k_v3_coords,combined_20k_v3_coords,0.142612,0.142612,0 1 2 4 5 6 8 10 12 14 17 20 26 60
+combined_20k_v3_coords,combined_20k_v3_coords_pion,0.167837,0.160032,0 1 2 4 5 6 8 10 12 14 17 20 26 60
+combined_20k_v3_coords,combined_20k_v3_coords_electron,0.130221,0.0530998,0 1 2 4 5 6 8 10 12 14 17 20 26 60
+combined_20k_v3_coords,combined_20k_v3_coords_muon,0.558671,0.447121,0 1 2 4 5 6 8 10 12 14 17 20 26 60
+combined_20k_v3_coords_pion,combined_20k_v3_coords,0.151282,0.142612,0 2 4 5 6 7 8 9 11 13 15 18 23 60
+combined_20k_v3_coords_pion,combined_20k_v3_coords_pion,0.160032,0.160032,0 2 4 5 6 7 8 9 11 13 15 18 23 60
+combined_20k_v3_coords_pion,combined_20k_v3_coords_electron,0.121641,0.0530998,0 2 4 5 6 7 8 9 11 13 15 18 23 60
+combined_20k_v3_coords_pion,combined_20k_v3_coords_muon,0.58391,0.447121,0 2 4 5 6 7 8 9 11 13 15 18 23 60
+combined_20k_v3_coords_electron,combined_20k_v3_coords,0.199968,0.142612,0 1 2 3 4 5 6 7 8 9 10 12 14 60
+combined_20k_v3_coords_electron,combined_20k_v3_coords_pion,0.227489,0.160032,0 1 2 3 4 5 6 7 8 9 10 12 14 60
+combined_20k_v3_coords_electron,combined_20k_v3_coords_electron,0.0530998,0.0530998,0 1 2 3 4 5 6 7 8 9 10 12 14 60
+combined_20k_v3_coords_electron,combined_20k_v3_coords_muon,0.650387,0.447121,0 1 2 3 4 5 6 7 8 9 10 12 14 60
+combined_20k_v3_coords_muon,combined_20k_v3_coords,0.26626,0.142612,0 2 5 8 12 16 20 25 30 35 41 48 54 60
+combined_20k_v3_coords_muon,combined_20k_v3_coords_pion,0.272035,0.160032,0 2 5 8 12 16 20 25 30 35 41 48 54 60
+combined_20k_v3_coords_muon,combined_20k_v3_coords_electron,0.330071,0.0530998,0 2 5 8 12 16 20 25 30 35 41 48 54 60
+combined_20k_v3_coords_muon,combined_20k_v3_coords_muon,0.447121,0.447121,0 2 5 8 12 16 20 25 30 35 41 48 54 60
