@@ -85,3 +85,83 @@ bootstrap-gyakorisága).
   - az issue hálózatos kiértékelése (modell a hurokban);
   - más eseménykeverékek (0–80 GeV/c, vegyes részecsketípusok);
   - hardverrészletek (a B korlát minden toronyra ugyanazt a felosztást feltételezi).
+
+# 2. lépés: szegmentációs hálózatok a hurokban (folyamatban)
+
+## Adatok: felosztás közös záporok nélkül
+
+- **A kombinált fájlok újrahasznosítják a záporokat.** Lakatos Róbert párosítása ugyanazt az egyrészecskés eseményt több párban is felhasználja. A protonfájl 40 650 A/B helyén 28 035 különböző zápor van, a pionfájl 40 000 helyén 28 018. Egy záport az (impulzus, θ, φ) azonosít. Minden ismételt előfordulásról ellenőriztük, hogy ugyanazok a cellái (a legnagyobb relatív energiaeltérés 9·10⁻¹⁶).
+- **Az eseményszám szerinti felosztás ezért szivárog:** a held-out események 57 %-ában (proton) és 56 %-ában (pion) van olyan zápor, amely egy tanítóeseményben is szerepel. Az első hálózatos futások (`results/models_*`, `_gs` nélkül) ezzel a felosztással készültek.
+- **Csoportos felosztás (`showers.py`).** A kombinált eseményeket a „közös zápora van” gráf összefüggő komponensei szerint osztjuk fel, ahogy a `lib/common/splits.py` is, csak három részre. A legnagyobb komponens (protonnál 4879 esemény) a tanítóhalmazban marad. A komponenseket osztályonként helyezzük el, hogy a val_opt és a teszt a komponensek adta határon belül megtartsa az átfedési osztályokat:
+
+  | | események | átfedési osztályok 0 / 10 / 20 / 30 / 40+ % |
+  |---|---|---|
+  | val_opt, proton | 2 479 | 750 / 750 / 750 / 139 / 90 |
+  | teszt, proton | 2 478 | 750 / 750 / 750 / 138 / 90 |
+
+  Egyetlen zápor sem kerül két oldalra.
+- **Új A+B párok (`--synth`).** Minden epoch 15 000 új párt ad két tanító záporból, a szimulált helyükön egymásra téve, ahogy a kombinált események is készülnek. A párok 75 %-ában a partner az energiasúlypont szerinti 64 legközelebbi zápor egyike, 25 %-ában véletlen zápor. A záporokból visszaépített párok bitre ugyanazokat a tokeneket adják, mint a kombinált események.
+
+## Hálózatok és metrika
+
+- **Bemenet:** minden foglalt (torony, csatorna) cellára az energia és az egy rétegre jutó energia MeV-ben, a csatorna átlagos mélysége és szélessége, valamint a torony helye az abszolút tornyok rácsán. Nincs standardizálás és nincs időoszlop. Minden adat a GPU-n marad (DataLoader nincs).
+- **net1 (`net.py`):** egy torony celláit összevonja, majd 2D U-Net fut a toronyrácson.
+- **net3 (`net3.py`):** minden blokkban először attention egy torony csatornái között (a pozíció a mélységből és a szélességből jön, mélység menti kernel nincs), majd 3×3 konvolúció egy csatorna tornyai között, csak a foglalt cellákon. Ehhez jön a net1 2D U-Netje. 5,35 M paraméter.
+- **Metrika: rétegszintű MAE.** Eseményenként a cellákra vett összeg: (E_cella / E_össz) |p(a cella csatornája) − f_A(cella)|, a jobbik A/B irányítással; ennek az átlaga az eseményekre. Egy csatorna predikciója annak minden rétegére érvényes, így a metrika tartalmazza az összevonás árát. A tökéletes csatornaszintű predikció értéke a felosztás alsó határa.
+
+## Viszonyítás: a lib FractionResUNet3D modellje
+
+A `scripts/readout_lib_reference.py` a lib exportált, találatonkénti predikcióit (`segmentation_absolute`) a cellákhoz rendeli.
+
+- **Beolvasás ellenőrzése:** a lib saját metrikáját pontosan visszakapjuk, 0,1263 a 4 065 validációs eseményén.
+- **A két metrika eltér.** A lib metrikája a voxelszintű aránnyal vet össze: a találatsorok 45 %-ánál törtérték az igazság. A fenti cellaszintű metrikában ugyanezek a predikciók 0,172-t adnak.
+- **Összevetés:** azon a 742 eseményen, amely a lib modellje és ez a vizsgálat számára is held-out, a lib modelljének rétegszintű MAE-je 0,198. Az alábbi hálózatoké ugyanezeken az eseményeken 0,165–0,184; a net3 + új párok esetén a különbség −0,034 [−0,040, −0,028].
+
+## Eddigi eredmények (proton, val_opt, egy seed, 8 epoch)
+
+| hálózat | C = 60 | háttérmérték optimuma, C = 13 | különbség (95 %-os bootstrap-intervallum) | C = 60 konstans mélységbemenettel |
+|---|---|---|---|---|
+| net1 | 0,1775 | 0,1796 | +0,0021 [+0,0003, +0,0039] | 0,1907 |
+| net1 + új párok | 0,1639 | 0,1688 | +0,0049 [+0,0032, +0,0066] | 0,1738 |
+| net3 | 0,1748 | 0,1804 | +0,0056 [+0,0034, +0,0079] | 0,1925 |
+| net3 + új párok | 0,1605 | 0,1694 | +0,0088 [+0,0070, +0,0107] | 0,1798 |
+
+- Az új párok mindkét hálózat hibáját kb. 0,014-gyel csökkentik.
+- **A 60 réteg és a 13 csatornás optimum közötti különbség nő, ahogy a hálózat javul.** A gyengébb hálózatok kevésbé használják a mélységet: a mélységbemenet elvételére kevésbé nő a hibájuk.
+- Átfedési osztályonként a net3 + új párok C = 60 esetén 0,013, 0,087, 0,343, 0,310 és 0,251 a 0, 10, 20, 30 és 40+ %-os osztályban. A hiba nagy része a 20 és 30 %-os osztályból jön.
+- **Fut még:** további seedek, a maximális csatornaszélességgel korlátozott optimumok, egy felosztásra kondicionált keresés, valamint az egyes záporok impulzusa felosztásonként (`scripts/readout_energy.py`).
+
+## Más keresztirányú felbontás (csak háttérmérték)
+
+A `scripts/readout_transverse.py` a rács gx × gy szomszédos tornyát egy kiolvasási oszloppá vonja össze.
+
+| torony cellánként | O60 (p + p) | optimum C = 13-mal | csatornaszám (C) összesen 8752 × 13 kiolvasási csatornánál | O ennél a C-nél |
+|---|---|---|---|---|
+| 1 × 1 | 0,0321 | 0,0398 | 13 | 0,0398 |
+| 2 × 1 | 0,0426 | 0,0516 | 26 | 0,0439 |
+| 2 × 2 | 0,0559 | 0,0657 | 52 | 0,0559 |
+| 4 × 2 | 0,0691 | 0,0799 | 60 | 0,0691 |
+
+O az esemény energiájának a kiolvasási cellákon belül összekevert hányada. Azonos számú kiolvasási csatornánál az egytornyos cella O-ja a legkisebb. Még a 2 × 1 torony mind a 60 réteggel (0,0426) is többet kever, mint az egyedi torony 13 csatornával. O csak a keveredést méri.
+
+## A háttérmérték 0–80 GeV/c-n (egyedi záporokból épített párokon)
+
+A kombinált adathalmazok csak 0–20 GeV/c-t fednek le. A `scripts/readout_oracle_pairs.py` a 2M eseményes minta 100 296 egyedi protonzáporából épít párokat (egy determinisztikus 5 %, `scripts/readout_single_cells.py`; csak a tanító és a val_opt záporokból).
+
+- **A párok építése:** mindkét zápor a szimulált helyén marad, és a párokat cella-Jaccard (J) osztályonként húzzuk. A kombinált fájlok pontosan ezeket az osztályokat használják: az átfedési címkéjük 10 · ⌈10 J⌉, ezt mind a 20 325 proton eseményen ellenőriztük.
+- **A táblázat:** minden impulzustartományban ugyanazok az osztályok, J = 0, (0; 0,1] és (0,1; 0,2], 5000–5000 pár (mindkét zápor a tartományban).
+
+| | 0–20 GeV/c | 20–40 GeV/c | 40–80 GeV/c | 0–80 GeV/c |
+|---|---|---|---|---|
+| optimum, szélességek elölről hátra | 2 2 2 2 2 2 2 2 3 3 5 7 26 | 5 3 2 2 2 2 3 3 3 4 5 8 18 | 5 3 3 3 3 3 3 3 4 4 6 7 13 | 4 3 3 2 2 2 3 3 3 4 5 8 18 |
+| az optimum η-ja | 0,122 | 0,121 | 0,100 | 0,118 |
+| a kombinált halmaz optimumának η-ja (… 6 34) | 0,142 | 0,212 | 0,223 | 0,199 |
+| a legfeljebb 15 rétegű csatornákkal vett optimum η-ja | 0,127 | 0,122 | 0,100 | 0,118 |
+| közel egyenletes | 0,229 | 0,162 | 0,119 | 0,156 |
+| energiahányad a 26. réteg mögött | 17 % | 27 % | 32 % | 28 % |
+
+- Az optimális hátsó csatorna rövidül, ahogy nő az impulzus.
+- A kombinált halmaz optimuma a 34 rétegű hátsó csatornával 20 GeV/c fölött jelentősen többet kever.
+- **A legfeljebb 15 rétegű csatornákkal vett optimum minden tartományban legfeljebb 0,005-tel marad el az optimumtól.**
+- Mind az öt osztállyal (a 20 GeV/c alatt ritka J ∈ (0,2; 0,3] osztállyal együtt) a kép ugyanaz: a hátsó csatorna 26, 22, 16 és 19. A kombinált halmaz optimumának η-ja 0,142, 0,193, 0,241 és 0,220; a legfeljebb 15 rétegű optimumé 0,128, 0,146, 0,138 és 0,149 (`results/oracle_pairs_proton/`).
+- Az intervallumköltségekből számolt O60 és O1 7·10⁻¹⁶-on belül egyezik a közvetlen cellaösszegekkel.

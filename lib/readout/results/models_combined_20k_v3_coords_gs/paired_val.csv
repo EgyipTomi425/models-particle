@@ -1,0 +1,4 @@
+a,b,metric,mean_diff,ci_lo,ci_hi
+oracle optimum (DP),every layer (C = 60),mae_layer,0.0021253,0.000265418,0.00394361
+oracle optimum (DP),every layer (C = 60),mae_channel,-0.00404771,-0.00598405,-0.00218412
+oracle optimum (DP),every layer (C = 60),abs_ea_rel,-0.000215327,-0.0400873,0.0375882

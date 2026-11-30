@@ -98,6 +98,10 @@ def main():
                     help="showers: whole components of 'shares a source shower' (no shower on two sides); "
                          "events: by combined event number (the first runs; about 57 %% of the held-out events then share a "
                          "shower with training)")
+    ap.add_argument("--max-widths", type=int, nargs="*", default=[],
+                    help="add the oracle optimum with every channel at most W layers wide, for each W")
+    ap.add_argument("--test", action="store_true", help="evaluate the locked test split (only for the final comparison)")
+    ap.add_argument("--tag", default="", help="suffix of the results directory (runs that share checkpoints)")
     ap.add_argument("--synth", type=int, default=0,
                     help="new A+B pairs of training showers added to every epoch (0: only the combined training events)")
     a = ap.parse_args()
@@ -105,7 +109,7 @@ def main():
     sfx = (("" if a.epochs == 8 else f"_e{a.epochs}") + ("" if a.arch == "net1" else f"_{a.arch}")
            + ("" if a.split == "events" else "_gs") + (f"_synth{a.synth}" if a.synth else ""))
     make = {"net1": ReadoutSegNet, "net2": lambda: FactorisedSegNet(widths=(32, 64, 128)), "net3": SparseFactorisedSegNet}[a.arch]
-    out = RESULTS / f"models_{name}{sfx}"
+    out = RESULTS / f"models_{name}{sfx}{a.tag}"
     out.mkdir(parents=True, exist_ok=True)
     ckpt = CACHE / "readout_models" / name
     ckpt.mkdir(parents=True, exist_ok=True)
@@ -151,8 +155,11 @@ def main():
         "ePIC readout, 7 segments": pt.cuts_from_widths([5, 5, 10, 10, 10, 10, 10]),
     }
     short = dict(zip(["every", "dp", "A", "B", "quantile", "uniform", "epic7"], named))
-    if a.partitions:
+    if a.partitions is not None:                       # an empty list keeps only the --max-widths partitions
         named = {short[k]: named[short[k]] for k in a.partitions}
+    for W in a.max_widths:
+        label = "optimum, widths <= 10 (A)" if W == 10 else f"optimum, widths <= {W}"
+        named[label] = pt.optimal_partitions(W_tv, L, 13, allowed_widths=range(1, W + 1))[13][1]
     val_np = np.flatnonzero(split == 1)
     eta_val = {k: eta_of(Wm[val_np], o60[val_np], o1[val_np], v) for k, v in named.items()}
     for k, v in named.items():
@@ -269,6 +276,12 @@ def compare(a, named, per_event, rows, get_model, store, ids):
             comps.append(dict(a=label, b=ref, metric=key, mean_diff=d, ci_lo=lo, ci_hi=hi))
         d, lo, hi = paired(np.abs(avg(label, "ea_rel")), np.abs(avg(ref, "ea_rel")))
         comps.append(dict(a=label, b=ref, metric="abs_ea_rel", mean_diff=d, ci_lo=lo, ci_hi=hi))
+    dp = "oracle optimum (DP)"
+    if dp in named:
+        for label, cuts in named.items():
+            if label not in (dp, ref) and len(cuts) == 14:
+                d, lo, hi = paired(avg(label, "mae_layer"), avg(dp, "mae_layer"))
+                comps.append(dict(a=label, b=dp, metric="mae_layer", mean_diff=d, ci_lo=lo, ci_hi=hi))
     pairs = [(x, y) for x, y in (("oracle optimum (DP)", "near uniform"), ("oracle optimum (DP)", "optimum, widths 2/3/8 (B)"),
                  ("oracle optimum (DP)", "optimum, widths <= 10 (A)"), ("oracle optimum (DP)", "equal energy quantiles"),
                  ("optimum, widths 2/3/8 (B)", "near uniform")) if x in named and y in named]
@@ -282,7 +295,7 @@ def compare(a, named, per_event, rows, get_model, store, ids):
     spec = pd.DataFrame(rows)
     best13 = spec[spec.C == 13].groupby("partition").mae_layer.mean().idxmin() if (spec.C == 13).any() else ref
     test_rows = []
-    for label in dict.fromkeys([x for x in (ref, best13, "near uniform") if x in named]):
+    for label in (dict.fromkeys([x for x in (ref, best13, "near uniform") if x in named]) if a.test else []):
         tag = "spec_" + "".join(ch if ch.isalnum() else "_" for ch in label).strip("_").lower()
         for seed in range(a.seeds):
             model, _ = get_model(tag, None, seed)

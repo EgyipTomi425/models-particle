@@ -59,6 +59,30 @@ def partitions_from_oracle(name):
     }
 
 
+def split_of(event_number):
+    """70 / 15 / 15 % by a splitmix64 hash of the event number. It must not reuse the multiplicative hash with which
+    readout_single_cells.py keeps 5 % of the events: with the same hash every kept event fell into the first part."""
+    x = event_number.astype(np.uint64)
+    with np.errstate(over="ignore"):
+        x = x + np.uint64(0x9E3779B97F4A7C15)
+        x = (x ^ (x >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+        x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+        x = x ^ (x >> np.uint64(31))
+    u = (x >> np.uint64(11)).astype(np.float64) / 2 ** 53
+    return np.where(u < 0.70, 0, np.where(u < 0.85, 1, 2))
+
+
+def width_family(name, widths):
+    """The oracle optimum with every channel at most W layers wide (same W as the segmentation study)."""
+    z = np.load(CACHE / f"readout_{name}.npz")
+    c = np.load(CACHE / f"readout_cells_{name}.npz")
+    evn, sa, sb = sh.event_showers(name)
+    split, _ = sh.grouped_split(sa, sb, cls=np.minimum(c["overlap"], 40))
+    W = z["Wm"][np.searchsorted(z["event_number"], evn)][split < 2].mean(0)
+    return {("optimum, widths <= 10 (A)" if w == 10 else f"optimum, widths <= {w}"):
+            pt.optimal_partitions(W, L, 13, allowed_widths=range(1, w + 1))[13][1] for w in widths}
+
+
 def width68(r):
     q16, q84 = np.quantile(r, [0.16, 0.84])
     return 0.5 * (q84 - q16)
@@ -70,11 +94,18 @@ def main():
     ap.add_argument("--keep", default="0.05")
     ap.add_argument("--epochs", type=int, default=8)
     ap.add_argument("--partitions", nargs="*", default=["every", "dp", "B", "uniform", "epic7"])
+    ap.add_argument("--max-widths", type=int, nargs="*", default=[],
+                    help="add the oracle optimum with every channel at most W layers wide, for each W")
+    ap.add_argument("--tag", default="", help="suffix of the results directory")
+    ap.add_argument("--pairs-optima", action="store_true",
+                    help="add the oracle optima of 0-80 GeV pairs (results/oracle_pairs_<particle>/ranges.csv)")
     a = ap.parse_args()
     d = dict(np.load(CACHE / f"readout_single_{a.particle}_k{a.keep}.npz"))
     n = len(d["event_number"])
-    u = ((d["event_number"].astype(np.uint64) * np.uint64(0x9E3779B1)) % np.uint64(2 ** 32)).astype(np.float64) / 2 ** 32
-    split = np.where(u < 0.70, 0, np.where(u < 0.85, 1, 2))
+    split = split_of(d["event_number"])
+    frac = np.bincount(split, minlength=3) / n
+    if np.any(np.abs(frac - (0.70, 0.15, 0.15)) > 0.01):
+        raise ValueError(f"split fractions {frac} differ from 70/15/15")
     kin = pd.DataFrame({"p": d["momentum"], "t": d["theta"], "f": d["phi"]})
     dup = int(kin.duplicated().sum())
     log(f"{a.particle}: {n:,} showers, {len(d['e']):,} cells, p {d['momentum'].min():.2f}-{d['momentum'].max():.2f} GeV/c; "
@@ -84,7 +115,13 @@ def main():
     named = partitions_from_oracle(COMBINED[a.particle])
     short = dict(zip(["every", "dp", "A", "B", "uniform", "epic7", "epic8"], named))
     named = {short[k]: named[short[k]] for k in a.partitions}
-    out = RESULTS / (f"energy_{a.particle}" + ("" if a.epochs == 8 else f"_e{a.epochs}"))
+    if a.max_widths:
+        named.update(width_family(COMBINED[a.particle], a.max_widths))
+    if a.pairs_optima:
+        rp = pd.read_csv(RESULTS / f"oracle_pairs_{a.particle}" / "ranges.csv").set_index("range")
+        for lab, col in (("optimum of 0-80 GeV pairs", "opt13_widths"), ("optimum of 0-80 GeV pairs, widths <= 15", "widths W<=15")):
+            named[lab] = pt.cuts_from_widths([int(x) for x in rp.loc["0-80", col].split()])
+    out = RESULTS / (f"energy_{a.particle}" + ("" if a.epochs == 8 else f"_e{a.epochs}") + a.tag)
     out.mkdir(parents=True, exist_ok=True)
     ckpt = CACHE / "readout_energy" / a.particle
     ckpt.mkdir(parents=True, exist_ok=True)

@@ -81,3 +81,83 @@ layer), `landscape13.png` (η of all 1.1·10¹² partitions), `cut_stability.png
   - the network evaluation of the issue (model in the loop);
   - other event mixes (0–80 GeV/c, mixed particle types);
   - hardware details (constraint B assumes the same partition for every tower).
+
+# Step 2: segmentation networks in the loop (in progress)
+
+## Data: a split without shared showers
+
+- **The combined files reuse showers.** Robert's pairing uses the same single-particle event in several pairs: the proton file holds 28 035 distinct showers in its 40 650 A/B slots, the pion file 28 018 in 40 000. A shower is identified by (momentum, θ, φ), and every repeated occurrence was checked to have the same cells (largest relative energy difference 9·10⁻¹⁶).
+- **A split by event number therefore leaks:** 57 % (proton) and 56 % (pion) of the held-out events contain a shower that is also in a training event. The first network runs (`results/models_*` without `_gs`) used that split.
+- **Grouped split (`showers.py`).** The combined events are split by the connected components of "shares a shower", as in `lib/common/splits.py`, extended to three parts. The largest component (proton: 4879 events) stays in training. Components are placed class by class, so that val_opt and test keep the overlap classes as far as the components allow:
+
+  | | events | overlap classes 0 / 10 / 20 / 30 / 40+ % |
+  |---|---|---|
+  | val_opt, proton | 2 479 | 750 / 750 / 750 / 139 / 90 |
+  | test, proton | 2 478 | 750 / 750 / 750 / 138 / 90 |
+
+  No shower is on two sides.
+- **New A+B pairs (`--synth`).** Every epoch adds 15 000 overlays of two training showers at their simulated positions, as the combined events are built: 75 % with one of the 64 nearest showers by energy centroid, 25 % with a random one. Pairs rebuilt from showers give bit-identical tokens to the combined events.
+
+## Networks and metric
+
+- **Input:** per occupied (tower, channel) cell, the energy and the energy per layer in MeV, the channel's mean depth and width, and the tower position on the absolute tower lattice. No standardisation, no time column. All data stay on the GPU (no DataLoader).
+- **net1 (`net.py`):** the cells of a tower are pooled, and a 2D U-Net runs on the tower lattice.
+- **net3 (`net3.py`):** in every block, attention among the channels of a tower (positions from depth and width, no kernel along the depth), then a 3×3 convolution among the towers of a channel, evaluated at occupied cells only; plus the 2D U-Net of net1. 5.35 M parameters.
+- **Metric: per-layer MAE.** Per event, the sum over cells of (E_cell / E_tot) |p(channel of the cell) − f_A(cell)|, with the better A/B orientation; the mean over events. The prediction of a channel is applied to all of its layers, so the metric includes what merging costs. Its value for a perfect channel-level prediction is the partition's floor.
+
+## Reference: the library's FractionResUNet3D
+
+`scripts/readout_lib_reference.py` attaches the library's exported per-hit predictions (`segmentation_absolute`) to the cells.
+
+- **Reading check:** the library's own metric is reproduced, 0.1263 on its 4 065 validation events.
+- **The two metrics differ.** That metric compares with the voxel-level fraction: 45 % of the hit rows carry a fractional truth. In the cell-level metric above, the same predictions give 0.172.
+- **Comparison:** on the 742 events that are held out for both the library model and this study, the library model has a per-layer MAE of 0.198. The networks below have 0.165–0.184 on the same events; for net3 with new pairs the difference is −0.034 [−0.040, −0.028].
+
+## Results so far (proton, val_opt, one seed, 8 epochs)
+
+| network | C = 60 | oracle optimum, C = 13 | difference (95 % bootstrap interval) | C = 60 with the depth input set to a constant |
+|---|---|---|---|---|
+| net1 | 0.1775 | 0.1796 | +0.0021 [+0.0003, +0.0039] | 0.1907 |
+| net1 + new pairs | 0.1639 | 0.1688 | +0.0049 [+0.0032, +0.0066] | 0.1738 |
+| net3 | 0.1748 | 0.1804 | +0.0056 [+0.0034, +0.0079] | 0.1925 |
+| net3 + new pairs | 0.1605 | 0.1694 | +0.0088 [+0.0070, +0.0107] | 0.1798 |
+
+- The new pairs lower the error of both networks by about 0.014.
+- **The difference between 60 layers and the 13-channel oracle optimum grows as the network gets better.** The weaker networks use the depth less: their error rises less when the depth input is removed.
+- By overlap class, net3 with new pairs at C = 60 gives 0.013, 0.087, 0.343, 0.310 and 0.251 for 0, 10, 20, 30 and 40+ %. The 20 % and 30 % classes carry most of the error.
+- **Running:** further seeds, the oracle optima with a maximum channel width, a partition-conditioned search, and the momentum of single showers per partition (`scripts/readout_energy.py`).
+
+## Other transverse granularities (oracle only)
+
+`scripts/readout_transverse.py` groups gx × gy neighbouring towers of the lattice into one readout column.
+
+| towers per cell | O60 (p + p) | optimum with C = 13 | channels C with 8752 × 13 readout channels in total | O at that C |
+|---|---|---|---|---|
+| 1 × 1 | 0.0321 | 0.0398 | 13 | 0.0398 |
+| 2 × 1 | 0.0426 | 0.0516 | 26 | 0.0439 |
+| 2 × 2 | 0.0559 | 0.0657 | 52 | 0.0559 |
+| 4 × 2 | 0.0691 | 0.0799 | 60 | 0.0691 |
+
+O is the share of the event energy mixed inside readout cells. At an equal number of readout channels, the single-tower cell has the lowest O; even 2 × 1 towers with all 60 layers (0.0426) mix more than single towers with 13 channels. O measures mixing only.
+
+## The oracle over 0–80 GeV/c (pairs built from single showers)
+
+The combined datasets cover 0–20 GeV/c. `scripts/readout_oracle_pairs.py` builds pairs from 100 296 single proton showers of the 2M-event sample (a deterministic 5 %, `scripts/readout_single_cells.py`, the train and val_opt showers only).
+
+- **How the pairs are built:** both showers stay at their simulated positions, and pairs are drawn per cell-Jaccard class J. The combined files use exactly these classes: their overlap label is 10 · ⌈10 J⌉, which was checked on all 20 325 proton events.
+- **The table:** the same classes J = 0, (0, 0.1] and (0.1, 0.2], 5000 pairs each, in every momentum range (both showers in the range).
+
+| | 0–20 GeV/c | 20–40 GeV/c | 40–80 GeV/c | 0–80 GeV/c |
+|---|---|---|---|---|
+| optimum, widths front to back | 2 2 2 2 2 2 2 2 3 3 5 7 26 | 5 3 2 2 2 2 3 3 3 4 5 8 18 | 5 3 3 3 3 3 3 3 4 4 6 7 13 | 4 3 3 2 2 2 3 3 3 4 5 8 18 |
+| η of the optimum | 0.122 | 0.121 | 0.100 | 0.118 |
+| η of the combined set's optimum (… 6 34) | 0.142 | 0.212 | 0.223 | 0.199 |
+| η of the optimum with widths ≤ 15 | 0.127 | 0.122 | 0.100 | 0.118 |
+| η of near uniform | 0.229 | 0.162 | 0.119 | 0.156 |
+| energy share behind layer 26 | 17 % | 27 % | 32 % | 28 % |
+
+- The optimal back channel shortens as the momentum grows.
+- The combined set's optimum, with its 34-layer back channel, mixes markedly more above 20 GeV/c.
+- **The optimum with channels of at most 15 layers is within 0.005 of the optimum in every range.**
+- With all five classes (including J in (0.2, 0.3], scarce below 20 GeV/c), the picture is the same: back channels 26, 22, 16 and 19. The η of the combined set's optimum is 0.142, 0.193, 0.241 and 0.220; that of the widths ≤ 15 optimum is 0.128, 0.146, 0.138 and 0.149 (`results/oracle_pairs_proton/`).
+- O60 and O1 from the interval costs agree with direct cell sums to 7·10⁻¹⁶.
