@@ -61,7 +61,8 @@ bootstrap-gyakorisága).
 ## Ellenőrzések (mind a négy adathalmazon)
 
 - **Dinamikus programozás a teljes felsorolással szemben**: 1200 véletlen költségvektor (L ≤ 14, szélességkorláttal is),
-  és mind az 1 119 487 075 980 13 csatornás felosztás a GPU-n (`exhaustive.py`, numba CUDA, kb. 28 s adathalmazonként).
+  és mind az 1 119 487 075 980 13 csatornás felosztás a GPU-n (`cuda/exhaustive.cu`, C++/CUDA program, amelyet az
+  `exhaustive.py` CMake-kel fordít le; kb. 26 s adathalmazonként).
   A felsorolás minimuma és maximuma pontosan egyezik a dinamikus programozáséval.
 - **B korlát**: a {2 ×4, 3 ×4, 8 ×5} szélességek mind a 90 090 sorrendje. A legjobb 7·10⁻¹⁸-on belül egyezik a
   korlátozott dinamikus programozással.

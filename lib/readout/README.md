@@ -59,8 +59,8 @@ layer), `landscape13.png` (η of all 1.1·10¹² partitions), `cut_stability.png
 ## Checks (all four datasets)
 
 - **Dynamic programme against full enumeration**: 1200 random cost vectors (L ≤ 14, also with width constraints), and
-  all 1 119 487 075 980 partitions into 13 channels evaluated on the GPU (`exhaustive.py`, numba CUDA, about 28 s per
-  dataset). The exhaustive minimum and maximum equal the dynamic programme's exactly.
+  all 1 119 487 075 980 partitions into 13 channels evaluated on the GPU (`cuda/exhaustive.cu`, a C++/CUDA program built
+  with CMake by `exhaustive.py`, about 26 s per dataset). The exhaustive minimum and maximum equal the dynamic programme's exactly.
 - **Constraint B**: all 90 090 orderings of the widths {2 ×4, 3 ×4, 8 ×5}. The best equals the constrained dynamic
   programme to 7·10⁻¹⁸.
 - **Two independent paths**:
