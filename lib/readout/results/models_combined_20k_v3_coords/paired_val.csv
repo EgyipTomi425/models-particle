@@ -1,0 +1,24 @@
+a,b,metric,mean_diff,ci_lo,ci_hi
+oracle optimum (DP),every layer (C = 60),mae_layer,0.000946597,-0.000294562,0.00222844
+oracle optimum (DP),every layer (C = 60),mae_channel,-0.00610904,-0.00738519,-0.00475273
+oracle optimum (DP),every layer (C = 60),abs_ea_rel,0.00805641,-0.0194907,0.0411582
+"optimum, widths <= 10 (A)",every layer (C = 60),mae_layer,0.0280618,0.0260489,0.0299934
+"optimum, widths <= 10 (A)",every layer (C = 60),mae_channel,0.0191727,0.017024,0.021317
+"optimum, widths <= 10 (A)",every layer (C = 60),abs_ea_rel,-0.0260431,-0.0999727,0.0249105
+"optimum, widths 2/3/8 (B)",every layer (C = 60),mae_layer,0.00153912,0.000285466,0.00278243
+"optimum, widths 2/3/8 (B)",every layer (C = 60),mae_channel,-0.00897252,-0.0103541,-0.00758
+"optimum, widths 2/3/8 (B)",every layer (C = 60),abs_ea_rel,0.0190237,-0.00262627,0.0452797
+equal energy quantiles,every layer (C = 60),mae_layer,0.00313044,0.00188347,0.00444649
+equal energy quantiles,every layer (C = 60),mae_channel,-0.00582136,-0.00727744,-0.00437377
+equal energy quantiles,every layer (C = 60),abs_ea_rel,-0.0229182,-0.0627668,0.00348906
+near uniform,every layer (C = 60),mae_layer,0.010385,0.00889202,0.0118948
+near uniform,every layer (C = 60),mae_channel,-0.0079883,-0.00986381,-0.00613652
+near uniform,every layer (C = 60),abs_ea_rel,0.0171814,-0.028624,0.0650477
+"ePIC readout, 7 segments",every layer (C = 60),mae_layer,0.00713587,0.00566475,0.00860962
+"ePIC readout, 7 segments",every layer (C = 60),mae_channel,-0.0167827,-0.0186437,-0.0148781
+"ePIC readout, 7 segments",every layer (C = 60),abs_ea_rel,-0.0086078,-0.046417,0.0200318
+oracle optimum (DP),near uniform,mae_layer,-0.00943837,-0.0111003,-0.0078448
+oracle optimum (DP),"optimum, widths 2/3/8 (B)",mae_layer,-0.000592518,-0.00171567,0.000537975
+oracle optimum (DP),"optimum, widths <= 10 (A)",mae_layer,-0.0271152,-0.0290624,-0.0250981
+oracle optimum (DP),equal energy quantiles,mae_layer,-0.00218384,-0.0036168,-0.000802608
+"optimum, widths 2/3/8 (B)",near uniform,mae_layer,-0.00884585,-0.010403,-0.00729818

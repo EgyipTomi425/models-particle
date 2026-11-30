@@ -1,0 +1,102 @@
+{
+ "rows": 24161893,
+ "share_of_rows_with_fractional_truth": 0.4516231406206459,
+ "max_rel_cell_energy_difference": 6.292524612714632e-14,
+ "max_prediction_spread_in_a_cell": 2.220446049250313e-16,
+ "lib validation": {
+  "events": 4065,
+  "lib_hit_metric": 0.12632701735596585,
+  "lib_per_layer_mae": 0.1717696480968586,
+  "by_class": {
+   "0": {
+    "events": 1297,
+    "lib_hit_metric": 0.0142215877065966,
+    "lib_per_layer_mae": 0.014237803872934744
+   },
+   "10": {
+    "events": 1384,
+    "lib_hit_metric": 0.1009650591377138,
+    "lib_per_layer_mae": 0.10930524798611027
+   },
+   "20": {
+    "events": 1002,
+    "lib_hit_metric": 0.2843129201231205,
+    "lib_per_layer_mae": 0.42200563653366924
+   },
+   "30": {
+    "events": 204,
+    "lib_hit_metric": 0.21124868669258998,
+    "lib_per_layer_mae": 0.3279740159940946
+   },
+   "40": {
+    "events": 178,
+    "lib_hit_metric": 0.1537191370859242,
+    "lib_per_layer_mae": 0.21765380678778232
+   }
+  }
+ },
+ "lib validation and readout val_opt": {
+  "events": 742,
+  "lib_hit_metric": 0.14761225333446248,
+  "lib_per_layer_mae": 0.19839078572364838,
+  "by_class": {
+   "0": {
+    "events": 209,
+    "lib_hit_metric": 0.01566868390239279,
+    "lib_per_layer_mae": 0.015680299685095062
+   },
+   "10": {
+    "events": 234,
+    "lib_hit_metric": 0.11189836345037657,
+    "lib_per_layer_mae": 0.12046927545570639
+   },
+   "20": {
+    "events": 236,
+    "lib_hit_metric": 0.2878927805268056,
+    "lib_per_layer_mae": 0.4202922752602507
+   },
+   "30": {
+    "events": 35,
+    "lib_hit_metric": 0.21432085646928062,
+    "lib_per_layer_mae": 0.29260624305682575
+   },
+   "40": {
+    "events": 28,
+    "lib_hit_metric": 0.16519263608685705,
+    "lib_per_layer_mae": 0.22531337313281513
+   }
+  }
+ },
+ "lib validation and readout test": {
+  "events": 741,
+  "lib_hit_metric": 0.12795594371985056,
+  "lib_per_layer_mae": 0.17689197518449093,
+  "by_class": {
+   "0": {
+    "events": 239,
+    "lib_hit_metric": 0.012075952966319225,
+    "lib_per_layer_mae": 0.012094739419661143
+   },
+   "10": {
+    "events": 232,
+    "lib_hit_metric": 0.10163386743222749,
+    "lib_per_layer_mae": 0.11284254596785073
+   },
+   "20": {
+    "events": 205,
+    "lib_hit_metric": 0.27795013624076537,
+    "lib_per_layer_mae": 0.4148421573315561
+   },
+   "30": {
+    "events": 35,
+    "lib_hit_metric": 0.21129387799608024,
+    "lib_per_layer_mae": 0.30985923481863775
+   },
+   "40": {
+    "events": 30,
+    "lib_hit_metric": 0.1325026877987501,
+    "lib_per_layer_mae": 0.20397082514153586
+   }
+  }
+ }
+}

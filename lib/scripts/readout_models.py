@@ -33,6 +33,8 @@ from lib.readout import towers  # noqa: E402
 from lib.readout import train as tr  # noqa: E402
 from lib.readout.net import ReadoutSegNet  # noqa: E402
 from lib.readout.net2 import FactorisedSegNet  # noqa: E402
+from lib.readout.net3 import SparseFactorisedSegNet  # noqa: E402
+from lib.readout import showers as sh  # noqa: E402
 
 L = 60
 CACHE = HERE.parents[1] / "cache"
@@ -89,12 +91,20 @@ def main():
     ap.add_argument("--epochs", type=int, default=8)
     ap.add_argument("--partitions", nargs="*", default=None, help="subset of: every dp A B quantile uniform epic7")
     ap.add_argument("--no-cond", action="store_true", help="skip the conditioned network and the ranking")
-    ap.add_argument("--arch", choices=("net1", "net2"), default="net1",
-                    help="net1: depth tokens pooled per tower + one 2D U-Net; net2: factorised (2+1)D, slices kept apart")
+    ap.add_argument("--arch", choices=("net1", "net2", "net3"), default="net1",
+                    help="net1: depth tokens pooled per tower + one 2D U-Net; net2: factorised (2+1)D with dense per-slice "
+                         "U-Nets; net3: sparse factorised (2+1)D (depth attention + x-y convolution on occupied cells + 2D U-Net)")
+    ap.add_argument("--split", choices=("showers", "events"), default="showers",
+                    help="showers: whole components of 'shares a source shower' (no shower on two sides); "
+                         "events: by combined event number (the first runs; about 57 %% of the held-out events then share a "
+                         "shower with training)")
+    ap.add_argument("--synth", type=int, default=0,
+                    help="new A+B pairs of training showers added to every epoch (0: only the combined training events)")
     a = ap.parse_args()
     name = a.dataset
-    sfx = ("" if a.epochs == 8 else f"_e{a.epochs}") + ("" if a.arch == "net1" else "_net2")
-    make = ReadoutSegNet if a.arch == "net1" else (lambda: FactorisedSegNet(widths=(32, 64, 128)))
+    sfx = (("" if a.epochs == 8 else f"_e{a.epochs}") + ("" if a.arch == "net1" else f"_{a.arch}")
+           + ("" if a.split == "events" else "_gs") + (f"_synth{a.synth}" if a.synth else ""))
+    make = {"net1": ReadoutSegNet, "net2": lambda: FactorisedSegNet(widths=(32, 64, 128)), "net3": SparseFactorisedSegNet}[a.arch]
     out = RESULTS / f"models_{name}{sfx}"
     out.mkdir(parents=True, exist_ok=True)
     ckpt = CACHE / "readout_models" / name
@@ -102,9 +112,28 @@ def main():
 
     c = load_cells(name)
     store = tr.CellStore(c)
-    split = towers.split_of(c["event_number"])
+    ov_class = np.minimum(c["overlap"], 40)
+    if a.split == "events":
+        split = towers.split_of(c["event_number"])
+    else:
+        evn, sa, sb = sh.event_showers(name)
+        if not np.array_equal(evn, c["event_number"]):
+            raise ValueError("event order of the shower table and the cells differ")
+        split, st = sh.grouped_split(sa, sb, cls=ov_class)
+        log(f"{name}: grouped split, {st}; held-out events sharing a training shower: "
+            f"val_opt {sh.shared_shower_fraction(split, sa, sb, 1):.3f}, test {sh.shared_shower_fraction(split, sa, sb, 2):.3f}")
     ids = {s: torch.as_tensor(np.flatnonzero(split == i), device="cuda") for i, s in enumerate(("train", "val", "test"))}
     log(f"{name}: events train {len(ids['train'])}, val_opt {len(ids['val'])}, test {len(ids['test'])}")
+    for i, s_ in enumerate(("train", "val_opt", "test")):
+        log(f"  {s_:7s} overlap classes 0/10/20/30/40+: {[int(((ov_class == v) & (split == i)).sum()) for v in (0, 10, 20, 30, 40)]}")
+    if a.synth:
+        train_store = sh.ShowerStore(c, sa, sb, split, n_synth=a.synth)
+        log(f"  showers: {train_store.check}; training pool {len(train_store.pool)} showers, "
+            f"{len(train_store.base)} combined + {a.synth} new pairs per epoch")
+        train_ids = torch.arange(len(train_store.base) + a.synth, device="cuda")
+    else:
+        train_store, train_ids = store, ids["train"]
+    class_w = np.array([(ov_class == v).mean() for v in (0, 10, 20, 30, 40)])
 
     # partitions chosen on train + val_opt with the oracle
     Wm, o60, o1 = oracle_events(name, c["event_number"])
@@ -136,14 +165,22 @@ def main():
             model.load_state_dict(torch.load(path, map_location="cuda"))
             model.eval()
             return model, json.loads(path.with_suffix(".json").read_text())
-        torch.manual_seed(1000 + seed)
-        model = make().cuda()
         t0 = time.time()
-        log(f"  training {tag}, seed {seed}")
-        hist = tr.train(model, store, ids["train"], sampler, epochs=a.epochs, seed=seed, log=log)
+        retried = []
+        for attempt in range(3):              # a run whose loss jumps by more than 0.05 is retrained with another seed
+            run_seed = seed + 100 * attempt
+            torch.manual_seed(1000 + run_seed)
+            model = make().cuda()
+            log(f"  training {tag}, seed {seed}" + (f" (retry with seed {run_seed})" if attempt else ""))
+            hist = tr.train(model, train_store, train_ids, sampler, epochs=a.epochs, seed=run_seed, log=log)
+            jump = float(max(np.diff(hist), default=0.0))
+            if jump <= 0.05:
+                break
+            retried.append({"seed": run_seed, "max_loss_increase": jump})
+            log(f"  {tag}: loss jumped by {jump:.3f} (unstable), retraining")
         torch.save(model.state_dict(), path)
-        info = {"loss_per_epoch": hist, "seconds": time.time() - t0, "lr": 3e-4,
-                "max_loss_increase": float(max(np.diff(hist), default=0.0))}
+        info = {"loss_per_epoch": hist, "seconds": time.time() - t0, "lr": 3e-4, "seed_used": run_seed,
+                "max_loss_increase": jump, "unstable_attempts": retried}
         path.with_suffix(".json").write_text(json.dumps(info))
         return model, info
 
@@ -155,10 +192,14 @@ def main():
             model, info = get_model(tag, lambda rng, cuts=cuts: cuts, seed)
             m = tr.evaluate(model, store, ids["val"], cuts)
             per_event[(label, seed)] = m
+            ov_val = ov_class[ids["val"].cpu().numpy()]
+            by_class = {f"mae_layer_ov{v}": m["mae_layer"][ov_val == v].mean() for v in (0, 10, 20, 30, 40)}
+            by_class["mae_layer_filemix"] = float(sum(w * by_class[f"mae_layer_ov{v}"] for w, v in zip(class_w, (0, 10, 20, 30, 40))))
             rows.append(dict(model="specialist", partition=label, seed=seed, C=len(cuts) - 1, widths=" ".join(map(str, np.diff(cuts))),
                              oracle_eta_val=eta_val[label], train_seconds=info["seconds"], final_loss=info["loss_per_epoch"][-1],
-                             unstable=bool(info.get("max_loss_increase", 0.0) > 0.05), **summarise(m)))
-            log(f"  {label:28s} seed {seed}: per-layer MAE {rows[-1]['mae_layer']:.4f}, channel MAE {rows[-1]['mae_channel']:.4f}, "
+                             unstable=bool(info.get("max_loss_increase", 0.0) > 0.05), **summarise(m), **by_class))
+            log(f"  {label:28s} seed {seed}: per-layer MAE {rows[-1]['mae_layer']:.4f} (file class mix {by_class['mae_layer_filemix']:.4f}; "
+                f"by overlap class {' '.join(f'{by_class[k]:.3f}' for k in list(by_class)[:5])}), channel MAE {rows[-1]['mae_channel']:.4f}, "
                 f"median |E_A error| {rows[-1]['ea_abs_median']:.4f}, floor {rows[-1]['floor_layer']:.4f}")
             del model
             torch.cuda.empty_cache()
@@ -253,12 +294,16 @@ def compare(a, named, per_event, rows, get_model, store, ids):
 
 
 def figure(out, name, rk, spec):
-    if rk is None:
-        rk = __import__("pandas").DataFrame({"partition": [], "oracle_eta_val": [], "mae_layer": [], "ea_abs_median": []})
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
+    if rk is not None and len(rk):
+        ranking_figure(out, name, rk, plt)
+    specialists_figure(out, name, spec, plt)
+
+
+def ranking_figure(out, name, rk, plt):
     fig, axs = plt.subplots(1, 2, figsize=(11, 4))
     r = rk[rk.partition.str.startswith("random")]
     n = rk[~rk.partition.str.startswith("random")]
@@ -272,6 +317,10 @@ def figure(out, name, rk, spec):
     fig.tight_layout()
     fig.savefig(out / "network_vs_oracle.png", dpi=150)
     plt.close(fig)
+
+
+def specialists_figure(out, name, spec, plt):
+    spec = spec[~spec.unstable] if "unstable" in spec else spec
     g = spec.groupby("partition").agg(mae=("mae_layer", "mean"), se=("mae_layer_se", "mean"), floor=("floor_layer", "mean"), C=("C", "first"))
     g = g.sort_values("mae")
     fig, ax = plt.subplots(figsize=(8, 3.6))

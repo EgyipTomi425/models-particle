@@ -1,0 +1,4 @@
+partition,seed,mae_layer,mae_layer_se,mae_channel,floor_layer,ea_abs_median,ea_bias,swapped
+every layer (C = 60),0,0.202073,0.00312017,0.202073,0,0.0565158,0.247442,0.44918
+oracle optimum (DP),0,0.204444,0.00311294,0.197438,0.016359,0.0612088,0.327877,0.438361
+near uniform,0,0.207675,0.00317035,0.188995,0.0393793,0.0593291,0.196995,0.491148

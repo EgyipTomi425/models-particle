@@ -1,0 +1,24 @@
+a,b,metric,mean_diff,ci_lo,ci_hi
+oracle optimum (DP),every layer (C = 60),mae_layer,-0.00114732,-0.00257436,0.000329491
+oracle optimum (DP),every layer (C = 60),mae_channel,-0.00907957,-0.0105773,-0.00746668
+oracle optimum (DP),every layer (C = 60),abs_ea_rel,-0.0027529,-0.0823295,0.0873976
+"optimum, widths <= 10 (A)",every layer (C = 60),mae_layer,-0.00180857,-0.00327977,-0.000407124
+"optimum, widths <= 10 (A)",every layer (C = 60),mae_channel,-0.0111622,-0.0126858,-0.00961855
+"optimum, widths <= 10 (A)",every layer (C = 60),abs_ea_rel,-0.0277241,-0.0922439,0.0157706
+"optimum, widths 2/3/8 (B)",every layer (C = 60),mae_layer,-0.000193041,-0.00153315,0.00116003
+"optimum, widths 2/3/8 (B)",every layer (C = 60),mae_channel,-0.0107535,-0.0121692,-0.00929283
+"optimum, widths 2/3/8 (B)",every layer (C = 60),abs_ea_rel,0.0305182,-0.0297499,0.10881
+equal energy quantiles,every layer (C = 60),mae_layer,-0.000666204,-0.0021596,0.000852815
+equal energy quantiles,every layer (C = 60),mae_channel,-0.00963019,-0.0112297,-0.00796386
+equal energy quantiles,every layer (C = 60),abs_ea_rel,0.00187365,-0.0357051,0.0353648
+near uniform,every layer (C = 60),mae_layer,0.00413809,0.00272693,0.0055796
+near uniform,every layer (C = 60),mae_channel,-0.0136412,-0.01525,-0.0119192
+near uniform,every layer (C = 60),abs_ea_rel,0.0591895,-0.014332,0.159423
+"ePIC readout, 7 segments",every layer (C = 60),mae_layer,0.000283695,-0.00106621,0.00167395
+"ePIC readout, 7 segments",every layer (C = 60),mae_channel,-0.0233103,-0.0248986,-0.021632
+"ePIC readout, 7 segments",every layer (C = 60),abs_ea_rel,-0.0161197,-0.0792943,0.0408936
+oracle optimum (DP),near uniform,mae_layer,-0.00528541,-0.00677875,-0.00388667
+oracle optimum (DP),"optimum, widths 2/3/8 (B)",mae_layer,-0.000954281,-0.00213417,0.000238602
+oracle optimum (DP),"optimum, widths <= 10 (A)",mae_layer,0.000661253,-0.000597648,0.00185544
+oracle optimum (DP),equal energy quantiles,mae_layer,-0.000481118,-0.00179249,0.000801665
+"optimum, widths 2/3/8 (B)",near uniform,mae_layer,-0.00433113,-0.0056669,-0.0030426

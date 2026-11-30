@@ -1,0 +1,51 @@
+{
+ "dataset": "combined_20k_v3_coords",
+ "epochs": 8,
+ "arch": "net2",
+ "events": {
+  "train": 14227,
+  "val": 3048,
+  "test": 3050
+ },
+ "partitions": {
+  "oracle optimum (DP)": [
+   1,
+   1,
+   2,
+   1,
+   1,
+   1,
+   2,
+   2,
+   2,
+   2,
+   3,
+   6,
+   36
+  ],
+  "near uniform": [
+   5,
+   4,
+   5,
+   4,
+   5,
+   5,
+   4,
+   5,
+   5,
+   4,
+   5,
+   4,
+   5
+  ]
+ },
+ "oracle_eta_val": {
+  "oracle optimum (DP)": 0.14352861672311698,
+  "near uniform": 0.3546919938405946
+ },
+ "spearman_conditioned": {},
+ "spearman_ci": {},
+ "seed_spread_mae_layer": {},
+ "best_13_on_val": "near uniform",
+ "conditioned_training": {}
+}

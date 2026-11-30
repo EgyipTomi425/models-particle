@@ -1,0 +1,5 @@
+a,b,metric,mean_diff,ci_lo,ci_hi
+near uniform,oracle optimum (DP),mae_layer,-0.0155682,-0.0195491,-0.0117281
+near uniform,oracle optimum (DP),mae_channel,-0.0270569,-0.0310725,-0.023058
+near uniform,oracle optimum (DP),abs_ea_rel,-0.0995035,-0.200241,-0.0275975
+oracle optimum (DP),near uniform,mae_layer,0.0155682,0.0117281,0.0195491

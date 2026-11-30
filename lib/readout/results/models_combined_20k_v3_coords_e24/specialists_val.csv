@@ -1,0 +1,5 @@
+model,partition,seed,C,widths,oracle_eta_val,train_seconds,final_loss,unstable,mae_layer,mae_layer_se,mae_channel,floor_layer,ea_abs_median,ea_bias,swapped
+specialist,every layer (C = 60),0,60,1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1,0,1517.11,0.33887,False,0.205831,0.00313758,0.205831,0,0.0600626,0.319004,0.419619
+specialist,oracle optimum (DP),0,13,1 1 2 1 1 1 2 2 2 2 3 6 36,0.143529,1319.49,0.341838,False,0.206409,0.00309846,0.19937,0.0164585,0.0618954,0.323594,0.443241
+specialist,"optimum, widths 2/3/8 (B)",0,13,2 2 2 2 3 3 3 3 8 8 8 8 8,0.204316,1019.75,0.342397,False,0.207574,0.00314589,0.196896,0.0249995,0.063744,0.323702,0.473097
+specialist,near uniform,0,13,5 4 5 4 5 5 4 5 5 4 5 4 5,0.354692,1001.48,0.345774,False,0.210031,0.00317303,0.191653,0.0388017,0.0570226,0.376832,0.455709

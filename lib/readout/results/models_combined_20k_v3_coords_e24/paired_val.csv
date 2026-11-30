@@ -1,0 +1,13 @@
+a,b,metric,mean_diff,ci_lo,ci_hi
+oracle optimum (DP),every layer (C = 60),mae_layer,0.000578073,-0.000947614,0.00222753
+oracle optimum (DP),every layer (C = 60),mae_channel,-0.00646092,-0.00800961,-0.00480183
+oracle optimum (DP),every layer (C = 60),abs_ea_rel,0.00744051,-0.013771,0.0347063
+"optimum, widths 2/3/8 (B)",every layer (C = 60),mae_layer,0.00174311,0.000215023,0.00335312
+"optimum, widths 2/3/8 (B)",every layer (C = 60),mae_channel,-0.00893514,-0.0106647,-0.00723644
+"optimum, widths 2/3/8 (B)",every layer (C = 60),abs_ea_rel,0.00508308,-0.0423212,0.0581496
+near uniform,every layer (C = 60),mae_layer,0.00419998,0.00254509,0.00581492
+near uniform,every layer (C = 60),mae_channel,-0.0141779,-0.0161982,-0.0122282
+near uniform,every layer (C = 60),abs_ea_rel,0.0567658,-0.00498068,0.162216
+oracle optimum (DP),near uniform,mae_layer,-0.00362191,-0.00539838,-0.00180153
+oracle optimum (DP),"optimum, widths 2/3/8 (B)",mae_layer,-0.00116504,-0.00263298,0.000356135
+"optimum, widths 2/3/8 (B)",near uniform,mae_layer,-0.00245687,-0.0040961,-0.000847724

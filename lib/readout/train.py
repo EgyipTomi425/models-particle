@@ -40,37 +40,52 @@ class CellStore:
 
     def batch(self, ids, cuts):
         """Tokens of the events `ids` (int64 tensor) for the partition `cuts` (array 0 = a_0 < ... < a_C = 60)."""
-        cuts = np.asarray(cuts)
-        C = len(cuts) - 1
-        lut = torch.as_tensor(np.repeat(np.arange(C), np.diff(cuts)), device=self.dev)
-        z_c = torch.as_tensor((cuts[:-1] + cuts[1:]) / 2.0 / N_LAYERS, device=self.dev, dtype=torch.float32)
-        w_c = torch.as_tensor(np.diff(cuts).astype(np.float32), device=self.dev)
-        B = len(ids)
-        start, stop = self.ptr[ids], self.ptr[ids + 1]
-        cnt = stop - start
-        b = torch.repeat_interleave(torch.arange(B, device=self.dev), cnt)
-        idx = torch.repeat_interleave(start, cnt) + torch.arange(int(cnt.sum()), device=self.dev) - torch.repeat_interleave(cnt.cumsum(0) - cnt, cnt)
-        ix, iy, c = self.ix[idx], self.iy[idx], lut[self.k[idx]]
-        key = ((b * LATTICE + ix) * LATTICE + iy) * C + c
-        ukey, inv = torch.unique(key, sorted=True, return_inverse=True)
-        n_tok = ukey.numel()
-        ea = torch.zeros(n_tok, dtype=torch.float64, device=self.dev).index_add_(0, inv, self.ea[idx])
-        eb = torch.zeros(n_tok, dtype=torch.float64, device=self.dev).index_add_(0, inv, self.eb[idx])
-        t_c = ukey % C
-        tower_key = ukey // C
-        ut, tower = torch.unique(tower_key, sorted=True, return_inverse=True)
-        t_b = ut // (LATTICE * LATTICE)
-        E = ea + eb
-        E_tot = torch.zeros(B, dtype=torch.float64, device=self.dev).index_add_(0, t_b[tower], E)
-        tok_b = t_b[tower]
-        cell_e = self.ea[idx] + self.eb[idx]
-        return dict(
-            B=B, C=C, n_towers=ut.numel(), tower=tower, tower_b=t_b, tower_ix=(ut // LATTICE) % LATTICE, tower_iy=ut % LATTICE,
-            E=(E * 1e3).float(), dens=(E * 1e3 / w_c[t_c]).float(), z=z_c[t_c], w=w_c[t_c] / N_LAYERS,
-            ea=ea, eb=eb, E64=E, tok_b=tok_b, tok_c=t_c, E_tot=E_tot, geo_c=torch.stack([z_c, w_c / N_LAYERS], 1),
-            target=(ea / E).float(), weight=(E / E_tot[tok_b]).float(),
-            cell_tok=inv, cell_b=b, cell_e=cell_e, cell_f=self.ea[idx] / cell_e,
-        )
+        b, idx = gather_rows(self.ptr, ids)
+        return tokens(b, self.ix[idx], self.iy[idx], self.k[idx], self.ea[idx], self.eb[idx], len(ids), cuts)
+
+
+def gather_rows(ptr, ids):
+    """(batch index, row index) of all CSR rows of the entries `ids`."""
+    start, stop = ptr[ids], ptr[ids + 1]
+    cnt = stop - start
+    dev = ptr.device
+    b = torch.repeat_interleave(torch.arange(len(ids), device=dev), cnt)
+    idx = (torch.repeat_interleave(start, cnt) + torch.arange(int(cnt.sum()), device=dev)
+           - torch.repeat_interleave(cnt.cumsum(0) - cnt, cnt))
+    return b, idx
+
+
+def tokens(b, ix, iy, k, ea_rows, eb_rows, B, cuts):
+    """Token batch from cell rows (batch index, lattice position, layer, E_A, E_B in GeV) for the partition `cuts`.
+
+    Rows of the same (event, tower, channel) are summed into one token. The cell-level fields (cell_*) keep the rows as
+    given: merged A+B cells for the combined datasets, separate A and B rows for pairs built from showers.
+    """
+    dev = b.device
+    cuts = np.asarray(cuts)
+    C = len(cuts) - 1
+    lut = torch.as_tensor(np.repeat(np.arange(C), np.diff(cuts)), device=dev)
+    z_c = torch.as_tensor((cuts[:-1] + cuts[1:]) / 2.0 / N_LAYERS, device=dev, dtype=torch.float32)
+    w_c = torch.as_tensor(np.diff(cuts).astype(np.float32), device=dev)
+    key = ((b * LATTICE + ix) * LATTICE + iy) * C + lut[k]
+    ukey, inv = torch.unique(key, sorted=True, return_inverse=True)
+    n_tok = ukey.numel()
+    ea = torch.zeros(n_tok, dtype=torch.float64, device=dev).index_add_(0, inv, ea_rows)
+    eb = torch.zeros(n_tok, dtype=torch.float64, device=dev).index_add_(0, inv, eb_rows)
+    t_c = ukey % C
+    ut, tower = torch.unique(ukey // C, sorted=True, return_inverse=True)
+    t_b = ut // (LATTICE * LATTICE)
+    E = ea + eb
+    tok_b = t_b[tower]
+    E_tot = torch.zeros(B, dtype=torch.float64, device=dev).index_add_(0, tok_b, E)
+    cell_e = ea_rows + eb_rows
+    return dict(
+        B=B, C=C, n_towers=ut.numel(), tower=tower, tower_b=t_b, tower_ix=(ut // LATTICE) % LATTICE, tower_iy=ut % LATTICE,
+        E=(E * 1e3).float(), dens=(E * 1e3 / w_c[t_c]).float(), z=z_c[t_c], w=w_c[t_c] / N_LAYERS,
+        ea=ea, eb=eb, E64=E, tok_b=tok_b, tok_c=t_c, E_tot=E_tot, geo_c=torch.stack([z_c, w_c / N_LAYERS], 1),
+        target=(ea / E).float(), weight=(E / E_tot[tok_b]).float(),
+        cell_tok=inv, cell_b=b, cell_e=cell_e, cell_f=ea_rows / cell_e,
+    )
 
 
 def loss_fn(logit, tb):
@@ -138,7 +153,10 @@ def train(model, store, train_ids, sampler, epochs=8, batch=32, lr=3e-4, seed=0,
     hist = []
     model.train()
     for ep in range(epochs):
-        t0, tot, nb = time.time(), 0.0, 0
+        if hasattr(store, "resample"):                             # new A+B pairs for every epoch
+            store.resample(rng)
+        t0, nb = time.time(), 0
+        tot = torch.zeros((), device=store.dev)                    # summed on the device: no host sync per step
         perm = train_ids[torch.randperm(n, generator=g, device=store.dev)]
         for s in range(0, n, batch):
             tb = store.batch(perm[s:s + batch], sampler(rng))
@@ -150,9 +168,9 @@ def train(model, store, train_ids, sampler, epochs=8, batch=32, lr=3e-4, seed=0,
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             sched.step()
-            tot += float(loss)
+            tot += loss.detach()
             nb += 1
-        hist.append(tot / nb)
+        hist.append(float(tot) / nb)
         log(f"    epoch {ep + 1}/{epochs}: loss {hist[-1]:.5f} ({time.time() - t0:.0f} s)")
     model.eval()
     return hist
