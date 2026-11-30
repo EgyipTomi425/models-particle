@@ -165,3 +165,62 @@ A kombinált adathalmazok csak 0–20 GeV/c-t fednek le. A `scripts/readout_orac
 - **A legfeljebb 15 rétegű csatornákkal vett optimum minden tartományban legfeljebb 0,005-tel marad el az optimumtól.**
 - Mind az öt osztállyal (a 20 GeV/c alatt ritka J ∈ (0,2; 0,3] osztállyal együtt) a kép ugyanaz: a hátsó csatorna 26, 22, 16 és 19. A kombinált halmaz optimumának η-ja 0,142, 0,193, 0,241 és 0,220; a legfeljebb 15 rétegű optimumé 0,128, 0,146, 0,138 és 0,149 (`results/oracle_pairs_proton/`).
 - Az intervallumköltségekből számolt O60 és O1 7·10⁻¹⁶-on belül egyezik a közvetlen cellaösszegekkel.
+
+## Mely eseményekre van hangolva a háttérmérték optimuma
+
+`scripts/readout_oracle_classes.py`: a háttérmérték átfedési osztályonként a kombinált p + p halmazon (`results/<adathalmaz>/overlap_class_optima.csv`).
+
+| átfedési osztály | események | részesedés a teljes Σ(O1 − O60) tartományból | az osztály saját optimuma | a teljes optimum η-ja az osztályon belül (saját optimum) |
+|---|---|---|---|---|
+| 0 % | 5000 | 0,0002 | 5 3 2 1 3 3 4 3 6 8 8 5 9 | 0,090 (0,004) |
+| 10 % | 5000 | 0,041 | 3 2 3 2 2 2 2 4 4 4 5 7 20 | 0,163 (0,097) |
+| 20 % | 5000 | 0,426 | 2 2 2 2 1 2 2 2 2 3 4 6 30 | 0,159 (0,142) |
+| 30 % | 4728 | 0,493 | 2 1 1 1 1 1 1 1 1 2 3 4 41 | 0,128 (0,105) |
+| 40 %+ | 597 | 0,039 | 1 1 1 1 1 1 1 1 2 47 1 1 1 | 0,128 (0,026) |
+
+- A felosztással befolyásolható tartomány 92 %-át a 20 és 30 %-os osztály adja. A teljes optimum (… 6 34) az ő optimumukhoz áll közel, amelyeknek 30, illetve 41 rétegű a hátsó csatornája.
+- A 0 és 10 %-os osztály a háttérmértékhez szinte semmit nem ad, egy hálózat átlagos hibájához viszont ugyanannyi eseménnyel járul. Ezek optimuma egyenletesebb.
+- A pion halmaznál ugyanez a minta: 42 % és 51 % a 20 és 30 %-os osztályra, 29 és 41 rétegű hátsó csatornával.
+
+## Kiolvasási küszöb (háttérmérték)
+
+A `scripts/readout_oracle_threshold.py` minden kiolvasási cellára (torony × csatorna) T küszöböt tesz: a T alatti cella nem olvasódik ki.
+
+- **Az adatokban nincs küszöb.** A CSV-k minden Geant4-lerakódást tartalmaznak: a proton cellák felében 16 keV alatt van az energia.
+- **A MIP-skála az adatokból jön:** 1 MIP a müonpárok legvalószínűbb cellaenergiája, 0,675 MeV. A legalább 0,5 MIP-es cellák a proton cellák 15,5 %-át teszik ki, és az energia 94 %-át hordozzák.
+- **Költség küszöbbel:** kiolvasási cellánként a keveredett energia min(E_A, E_B), ha a cella kiolvasódik, illetve a teljes energiája, ha nem; ez az esemény energiájához viszonyítva. T = 0-nál ez az 1. lépés háttérmértéke, ezt a szkript ellenőrzi. A költség csatornánként továbbra is összeadódik, így az optimum minden C-re egzakt.
+
+**Optimális csatornaszám (kombinált halmazok, 0–20 GeV/c):**
+
+| T (MIP) | 0 | 0,1 | 0,25 | 0,5 | 1 |
+|---|---|---|---|---|---|
+| p + p | 60 | 23 | 20 | 17 | 8 |
+| π + π | 60 | 32 | 27 | 22 | 9 |
+
+Ezeknél a küszöböknél a kombinált halmaz C = 13 optimumának még hosszabb a hátsó csatornája (39–45 réteg).
+
+**Párok 0–80 GeV/c-n, T = 0,25 MIP (proton; költség, a kisebb a jobb):**
+
+| | 0–20 | 20–40 | 40–80 | 0–80 GeV/c |
+|---|---|---|---|---|
+| optimális C | 17 | 27 | 35 | 35 |
+| C = 13 optimum ennél a küszöbnél | 0,0589 (… 8 31) | 0,0612 (… 8 23) | 0,0598 (… 8 17) | 0,0698 (… 8 21) |
+| küszöb nélküli optimum, szélesség ≤ 15 | 0,0594 | 0,0615 | 0,0599 | 0,0700 |
+| a kombinált halmaz optimuma (… 6 34) | 0,0590 | 0,0631 | 0,0660 | 0,0737 |
+| minden réteg (C = 60) | 0,0622 | 0,0610 | 0,0584 | 0,0672 |
+
+- Minden 1 MIP-ig terjedő küszöbnél és minden tartományban a (küszöb nélkül talált) legfeljebb 15 rétegű felosztás 0,0006-on belül van a C = 13 optimumhoz.
+- A pion ugyanezt mutatja, pl. 40–80 GeV/c-n 0,25 MIP-nél: 0,0566 (optimum), 0,0566 (szélesség ≤ 15), 0,0663 (a kombinált pion halmaz optimuma).
+- Fájlok: `results/oracle_threshold/` (kombinált halmazok) és `results/oracle_threshold/pairs_<részecske>/`.
+
+## Átlagos hosszirányú profilok
+
+`results/profiles/` (egyedi záporok, 0–80 GeV/c):
+
+| proton, p (GeV/c) | az energia 50 %-a eddig a rétegig | 90 %-a eddig | a 24. réteg mögött | a 36. réteg mögött |
+|---|---|---|---|---|
+| 0–5 | 6 | 24 | 10 % | 3 % |
+| 10–20 | 13 | 36 | 25 % | 10 % |
+| 40–80 | 16 | 40 | 33 % | 14 % |
+
+A pion hasonló, kicsit mélyebb.

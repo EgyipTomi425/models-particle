@@ -126,9 +126,9 @@ def main():
     named = {"every layer": np.arange(L + 1), "near uniform": pt.near_uniform(L, 13),
              "ePIC readout, 7 segments": pt.cuts_from_widths([5, 5, 10, 10, 10, 10, 10]),
              "ePIC lfhcal.xml, 8 segments": pt.cuts_from_widths([5, 5, 5, 5, 10, 10, 10, 10])}
-    seg = np.load(CACHE / "readout_combined_20k_v3_coords.npz")                # the combined dataset's own oracle
-    W_comb = seg["Wm"].mean(0)
-    named["optimum of the combined p+p set"] = pt.optimal_partitions(W_comb, L, 13)[13][1]
+    combined = {"proton": "combined_20k_v3_coords", "pion": "combined_20k_v3_coords_pion"}[a.particle]
+    W_comb = np.load(CACHE / f"readout_{combined}.npz")["Wm"].mean(0)        # the combined dataset's own oracle
+    named["optimum of the combined set"] = pt.optimal_partitions(W_comb, L, 13)[13][1]
     rows, curves = [], {}
     for rname, (lo, hi) in RANGES.items():
         pool = np.flatnonzero((split < 2) & (p >= lo) & (p < hi) & (esum > 0))
@@ -155,6 +155,7 @@ def main():
         pairs = pr[sel]
         flip = rng.random(len(pairs)) < 0.5                                     # random A/B order
         pairs[flip] = pairs[flip][:, ::-1]
+        np.savez(out / f"pairs_{rname}.npz", pairs=pairs, J=J[sel])
         arr = oracle_arrays(d, pairs)
         Wm = orc.per_event_costs(arr).cpu().numpy()
         _, _, flat = pt.intervals(L)
@@ -179,7 +180,7 @@ def main():
         rows.append(row)
         print(f"{rname} GeV/c: {len(pairs)} pairs (classes {counts}), check {check:.1e}, O60 {o60:.4f}, O1 {o1:.4f}, "
               f"optimum eta {row['opt13_eta']:.3f} widths {row['opt13_widths']}; eta of the combined-set optimum "
-              f"{row['eta optimum of the combined p+p set']:.3f}; W<=15 {row['eta W<=15']:.3f}; uniform {row['eta near uniform']:.3f}", flush=True)
+              f"{row['eta optimum of the combined set']:.3f}; W<=15 {row['eta W<=15']:.3f}; uniform {row['eta near uniform']:.3f}", flush=True)
     t = pd.DataFrame(rows)
     t.to_csv(out / "ranges.csv", index=False, float_format="%.6g")
     (out / "eta_vs_C.json").write_text(json.dumps(curves, indent=0))

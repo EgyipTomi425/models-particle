@@ -38,10 +38,14 @@ class CellStore:
         self.pos = torch.as_tensor(cells["pos"] / 1000.0, device=dev)
         self.exists = torch.as_tensor(cells["exists"], device=dev)
 
+    def rows(self, ids):
+        """(batch index, ix, iy, layer, E_A, E_B, B) of all cells of the events `ids`."""
+        b, idx = gather_rows(self.ptr, ids)
+        return b, self.ix[idx], self.iy[idx], self.k[idx], self.ea[idx], self.eb[idx], len(ids)
+
     def batch(self, ids, cuts):
         """Tokens of the events `ids` (int64 tensor) for the partition `cuts` (array 0 = a_0 < ... < a_C = 60)."""
-        b, idx = gather_rows(self.ptr, ids)
-        return tokens(b, self.ix[idx], self.iy[idx], self.k[idx], self.ea[idx], self.eb[idx], len(ids), cuts)
+        return tokens(*self.rows(ids), cuts, threshold=getattr(self, "threshold", 0.0))
 
 
 def gather_rows(ptr, ids):
@@ -55,11 +59,13 @@ def gather_rows(ptr, ids):
     return b, idx
 
 
-def tokens(b, ix, iy, k, ea_rows, eb_rows, B, cuts):
+def tokens(b, ix, iy, k, ea_rows, eb_rows, B, cuts, threshold=0.0):
     """Token batch from cell rows (batch index, lattice position, layer, E_A, E_B in GeV) for the partition `cuts`.
 
     Rows of the same (event, tower, channel) are summed into one token. The cell-level fields (cell_*) keep the rows as
     given: merged A+B cells for the combined datasets, separate A and B rows for pairs built from showers.
+    threshold (GeV): a readout cell (tower x channel) whose energy is below it is not read out; its rows are removed
+    before anything else, E_tot is the energy read out, and tb["lost"] is the energy not read out per event.
     """
     dev = b.device
     cuts = np.asarray(cuts)
@@ -68,6 +74,13 @@ def tokens(b, ix, iy, k, ea_rows, eb_rows, B, cuts):
     z_c = torch.as_tensor((cuts[:-1] + cuts[1:]) / 2.0 / N_LAYERS, device=dev, dtype=torch.float32)
     w_c = torch.as_tensor(np.diff(cuts).astype(np.float32), device=dev)
     key = ((b * LATTICE + ix) * LATTICE + iy) * C + lut[k]
+    lost = torch.zeros(B, dtype=torch.float64, device=dev)
+    if threshold > 0:
+        _, inv0 = torch.unique(key, return_inverse=True)
+        e_rows = ea_rows + eb_rows
+        seen = (torch.zeros(int(inv0.max()) + 1, dtype=torch.float64, device=dev).index_add_(0, inv0, e_rows) >= threshold)[inv0]
+        lost.index_add_(0, b[~seen], e_rows[~seen])
+        b, ix, iy, k, ea_rows, eb_rows, key = (v[seen] for v in (b, ix, iy, k, ea_rows, eb_rows, key))
     ukey, inv = torch.unique(key, sorted=True, return_inverse=True)
     n_tok = ukey.numel()
     ea = torch.zeros(n_tok, dtype=torch.float64, device=dev).index_add_(0, inv, ea_rows)
@@ -84,7 +97,7 @@ def tokens(b, ix, iy, k, ea_rows, eb_rows, B, cuts):
         E=(E * 1e3).float(), dens=(E * 1e3 / w_c[t_c]).float(), z=z_c[t_c], w=w_c[t_c] / N_LAYERS,
         ea=ea, eb=eb, E64=E, tok_b=tok_b, tok_c=t_c, E_tot=E_tot, geo_c=torch.stack([z_c, w_c / N_LAYERS], 1),
         target=(ea / E).float(), weight=(E / E_tot[tok_b]).float(),
-        cell_tok=inv, cell_b=b, cell_e=cell_e, cell_f=ea_rows / cell_e,
+        cell_tok=inv, cell_b=b, cell_e=cell_e, cell_f=ea_rows / cell_e, lost=lost,
     )
 
 
@@ -123,6 +136,7 @@ def event_metrics(p, tb):
         ea_rel=(ea_hat / ea_true - 1.0).cpu().numpy(),
         floor_layer=zero().index_add_(0, cb, w_cell * (f_tok[ct] - tb["cell_f"]).abs()).cpu().numpy(),
         swapped=swap.cpu().numpy(),
+        lost=(tb["lost"] / (tb["lost"] + tb["E_tot"]).clamp_min(1e-30)).cpu().numpy(),
     )
 
 

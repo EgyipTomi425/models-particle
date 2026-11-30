@@ -72,7 +72,8 @@ def summarise(m):
     a = np.abs(m["ea_rel"])
     return dict(mae_layer=m["mae_layer"].mean(), mae_layer_se=m["mae_layer"].std() / np.sqrt(len(a)),
                 mae_channel=m["mae_channel"].mean(), floor_layer=m["floor_layer"].mean(),
-                ea_abs_median=np.median(a), ea_bias=m["ea_rel"].mean(), swapped=m["swapped"].mean())
+                ea_abs_median=np.median(a), ea_bias=m["ea_rel"].mean(), swapped=m["swapped"].mean(),
+                lost=float(np.mean(m["lost"])) if "lost" in m else 0.0)
 
 
 def paired(a, b, n_boot=2000, seed=0):
@@ -101,13 +102,16 @@ def main():
     ap.add_argument("--max-widths", type=int, nargs="*", default=[],
                     help="add the oracle optimum with every channel at most W layers wide, for each W")
     ap.add_argument("--test", action="store_true", help="evaluate the locked test split (only for the final comparison)")
+    ap.add_argument("--threshold-mip", type=float, default=0.0,
+                    help="readout threshold per (tower, channel) in MIP (1 MIP = 0.675 MeV, the most probable muon cell energy)")
     ap.add_argument("--tag", default="", help="suffix of the results directory (runs that share checkpoints)")
     ap.add_argument("--synth", type=int, default=0,
                     help="new A+B pairs of training showers added to every epoch (0: only the combined training events)")
     a = ap.parse_args()
     name = a.dataset
     sfx = (("" if a.epochs == 8 else f"_e{a.epochs}") + ("" if a.arch == "net1" else f"_{a.arch}")
-           + ("" if a.split == "events" else "_gs") + (f"_synth{a.synth}" if a.synth else ""))
+           + ("" if a.split == "events" else "_gs") + (f"_synth{a.synth}" if a.synth else "")
+           + (f"_thr{a.threshold_mip:g}mip" if a.threshold_mip else ""))
     make = {"net1": ReadoutSegNet, "net2": lambda: FactorisedSegNet(widths=(32, 64, 128)), "net3": SparseFactorisedSegNet}[a.arch]
     out = RESULTS / f"models_{name}{sfx}{a.tag}"
     out.mkdir(parents=True, exist_ok=True)
@@ -137,6 +141,7 @@ def main():
         train_ids = torch.arange(len(train_store.base) + a.synth, device="cuda")
     else:
         train_store, train_ids = store, ids["train"]
+    store.threshold = train_store.threshold = a.threshold_mip * 0.675e-3
     class_w = np.array([(ov_class == v).mean() for v in (0, 10, 20, 30, 40)])
 
     # partitions chosen on train + val_opt with the oracle

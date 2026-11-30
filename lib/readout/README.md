@@ -161,3 +161,62 @@ The combined datasets cover 0–20 GeV/c. `scripts/readout_oracle_pairs.py` buil
 - **The optimum with channels of at most 15 layers is within 0.005 of the optimum in every range.**
 - With all five classes (including J in (0.2, 0.3], scarce below 20 GeV/c), the picture is the same: back channels 26, 22, 16 and 19. The η of the combined set's optimum is 0.142, 0.193, 0.241 and 0.220; that of the widths ≤ 15 optimum is 0.128, 0.146, 0.138 and 0.149 (`results/oracle_pairs_proton/`).
 - O60 and O1 from the interval costs agree with direct cell sums to 7·10⁻¹⁶.
+
+## Which events the oracle optimum is tuned to
+
+`scripts/readout_oracle_classes.py`: the oracle per overlap class of the combined p + p set (`results/<dataset>/overlap_class_optima.csv`).
+
+| overlap class | events | share of the total range Σ(O1 − O60) | optimum of the class alone | η of the overall optimum within the class (own optimum) |
+|---|---|---|---|---|
+| 0 % | 5000 | 0.0002 | 5 3 2 1 3 3 4 3 6 8 8 5 9 | 0.090 (0.004) |
+| 10 % | 5000 | 0.041 | 3 2 3 2 2 2 2 4 4 4 5 7 20 | 0.163 (0.097) |
+| 20 % | 5000 | 0.426 | 2 2 2 2 1 2 2 2 2 3 4 6 30 | 0.159 (0.142) |
+| 30 % | 4728 | 0.493 | 2 1 1 1 1 1 1 1 1 2 3 4 41 | 0.128 (0.105) |
+| 40 %+ | 597 | 0.039 | 1 1 1 1 1 1 1 1 2 47 1 1 1 | 0.128 (0.026) |
+
+- The 20 % and 30 % classes make up 92 % of the range that a partition can influence. The overall optimum (… 6 34) is close to their optima, whose back channels are 30 and 41 layers.
+- The 0 % and 10 % classes contribute almost nothing to the oracle, but as many events to a network's mean error. Their optima are more even.
+- The pion set shows the same pattern: 42 % and 51 % for the 20 % and 30 % classes, back channels 29 and 41.
+
+## A readout threshold (oracle)
+
+`scripts/readout_oracle_threshold.py` adds a threshold T to every readout cell (tower × channel): a cell below T is not read out.
+
+- **The data have no threshold.** The CSV files hold every Geant4 deposit: half of the proton cells have less than 16 keV.
+- **The MIP scale is taken from the data:** 1 MIP is the most probable cell energy of the muon pairs, 0.675 MeV. Cells of at least 0.5 MIP are 15.5 % of the proton cells and carry 94 % of the energy.
+- **Cost with a threshold:** per readout cell, the mixed energy min(E_A, E_B) if the cell is read out, its whole energy if it is not, over the event energy. With T = 0 this is the oracle of step 1, which the script checks. The cost stays additive over channels, so the optimum is exact for every C.
+
+**Optimal number of channels (combined sets, 0–20 GeV/c):**
+
+| T (MIP) | 0 | 0.1 | 0.25 | 0.5 | 1 |
+|---|---|---|---|---|---|
+| p + p | 60 | 23 | 20 | 17 | 8 |
+| π + π | 60 | 32 | 27 | 22 | 9 |
+
+At these thresholds the C = 13 optimum of the combined set has an even longer back channel (39–45 layers).
+
+**Pairs over 0–80 GeV/c at T = 0.25 MIP (proton; cost, lower is better):**
+
+| | 0–20 | 20–40 | 40–80 | 0–80 GeV/c |
+|---|---|---|---|---|
+| optimal C | 17 | 27 | 35 | 35 |
+| C = 13 optimum at this threshold | 0.0589 (… 8 31) | 0.0612 (… 8 23) | 0.0598 (… 8 17) | 0.0698 (… 8 21) |
+| optimum without threshold, widths ≤ 15 | 0.0594 | 0.0615 | 0.0599 | 0.0700 |
+| combined set's optimum (… 6 34) | 0.0590 | 0.0631 | 0.0660 | 0.0737 |
+| every layer (C = 60) | 0.0622 | 0.0610 | 0.0584 | 0.0672 |
+
+- At every threshold up to 1 MIP and in every range, the widths ≤ 15 partition (found without a threshold) is within 0.0006 of the C = 13 optimum.
+- Pions show the same, e.g. 40–80 GeV/c at 0.25 MIP: 0.0566 (optimum), 0.0566 (widths ≤ 15), 0.0663 (the combined pion set's optimum).
+- Files: `results/oracle_threshold/` (combined sets) and `results/oracle_threshold/pairs_<particle>/`.
+
+## Mean longitudinal profiles
+
+`results/profiles/` (single showers, 0–80 GeV/c):
+
+| proton, p (GeV/c) | 50 % of the energy before layer | 90 % before layer | share behind layer 24 | share behind layer 36 |
+|---|---|---|---|---|
+| 0–5 | 6 | 24 | 10 % | 3 % |
+| 10–20 | 13 | 36 | 25 % | 10 % |
+| 40–80 | 16 | 40 | 33 % | 14 % |
+
+Pions are similar, slightly deeper.

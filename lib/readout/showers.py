@@ -146,6 +146,16 @@ class PairStore:
         synth = torch.stack([self.pool[i_t], self.pool[j_t]], 1)
         self.pairs = torch.cat([self.base, synth])
 
+    def rows(self, ids):
+        """(batch index, ix, iy, layer, E_A, E_B, B) of the pairs `ids`, A and B as separate rows."""
+        p = self.pairs[ids]
+        ba, ia = gather_rows(self.ptr, p[:, 0])
+        bb, ib = gather_rows(self.ptr, p[:, 1])
+        b, idx = torch.cat([ba, bb]), torch.cat([ia, ib])
+        ea = torch.cat([self.e[ia], torch.zeros_like(self.e[ib])])
+        eb = torch.cat([torch.zeros_like(self.e[ia]), self.e[ib]])
+        return b, self.ix[idx], self.iy[idx], self.k[idx], ea, eb, len(ids)
+
     def batch(self, ids, cuts, merge=False):
         """Tokens of the pairs `ids` (rows of self.pairs)."""
         p = self.pairs[ids]
@@ -161,7 +171,7 @@ class PairStore:
             ea = torch.zeros(len(u), dtype=ea.dtype, device=self.dev).index_add_(0, inv, ea)
             eb = torch.zeros(len(u), dtype=eb.dtype, device=self.dev).index_add_(0, inv, eb)
             b, ix, iy, k = u // (128 * 128 * 64), (u // (128 * 64)) % 128, (u // 64) % 128, u % 64
-        return tokens(b, ix, iy, k, ea, eb, len(ids), cuts)
+        return tokens(b, ix, iy, k, ea, eb, len(ids), cuts, threshold=getattr(self, "threshold", 0.0))
 
 
 def cell_jaccard(store, pairs, chunk=1024):
