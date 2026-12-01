@@ -9,7 +9,10 @@ Segmentation (FractionResUNet3D, absolute frame, merged cells). Per hit, the pre
 Per channel cell (tower x channel), the mean over the cell's broadcast hits; with C = 60 the cells are the original
 cells. Per event, in the orientation that fits better, as the networks label A and B arbitrarily (issue section
 3.1):
-- MAE_w = sum_cells E_chan |f_hat - f_true| / E_tot;
+- MAE_w = sum_cells E_chan |f_hat - f_true| / E_tot (the issue's metric; its truth is the channel average, so it gets
+  easier as channels merge A and B);
+- MAE_w60: the channel prediction on every original cell of the channel against the per-cell truth, which is the
+  same for every partition, so the mixing caused by the channels counts as error;
 - the reconstructed shower energies E_A_hat = sum f_hat E_chan and E_B_hat, relative to the truth;
 - the decisiveness <|2 f_hat - 1|>, energy-weighted.
 Every event also carries its momenta, the distance D of the A and B energy centroids and the control flag: no tower
@@ -107,7 +110,7 @@ def predict_hits(pipe, ids, bs=64):
     return out
 
 
-def channel_metrics(m, fhat, owners, n_owner):
+def channel_metrics(m, fhat, owners, n_owner, m60=None, chan_of_layer=None):
     """Per event (owner) metrics of issue section 3.1 from the per-row predictions of readout_merged rows m."""
     cell = m["cell"]
     ok = ~np.isnan(fhat)
@@ -130,6 +133,24 @@ def channel_metrics(m, fhat, owners, n_owner):
     dec = np.bincount(o[sel], (E * np.abs(2 * f_hat - 1))[sel], minlength=n_owner) / E_tot
     res = dict(mae_w=np.minimum(e1, e2) / E_tot, rel_A=EA_hat / EA - 1, rel_B=(E_tot - EA_hat) / EB - 1, decisiveness=dec,
                flipped=flip.astype(np.float64))
+    if m60 is not None:
+        # the channel prediction applied to every original (60-layer) cell of the channel, against the per-cell truth.
+        # Unlike MAE_w, the truth does not change with the partition: merged A and B cells get one prediction, so the
+        # mixing a channel causes counts as error (as in the oracle), on top of the model's own error.
+        key_c = (m["c_owner"] << 20) | (m["c_tower"] << 6) | m["c_chan"]
+        key_60 = (m60["c_owner"] << 20) | (m60["c_tower"] << 6) | chan_of_layer[m60["c_chan"]]
+        idx = np.searchsorted(key_c, key_60)
+        if not np.array_equal(key_c[np.minimum(idx, len(key_c) - 1)], key_60):
+            raise RuntimeError("a 60-layer cell without its channel cell")
+        f60 = f_hat[idx]
+        E60 = m60["c_EA"] + m60["c_EB"]
+        t60 = m60["c_EA"] / E60
+        o60 = m60["c_owner"]
+        ok60 = ~np.isnan(f60)
+        g1 = np.bincount(o60[ok60], (E60 * np.abs(f60 - t60))[ok60], minlength=n_owner)
+        g2 = np.bincount(o60[ok60], (E60 * np.abs(1 - f60 - t60))[ok60], minlength=n_owner)
+        T60 = np.bincount(o60[ok60], E60[ok60], minlength=n_owner)
+        res["mae_w60"] = np.minimum(g1, g2) / T60
     return {k: v[owners] for k, v in res.items()}
 
 
@@ -154,6 +175,8 @@ def main():
     ap.add_argument("--ckpt-set", default=None, help="checkpoint folder name (default: the set)")
     ap.add_argument("--tag", default="")
     ap.add_argument("--no-reference", action="store_true", help="skip the 60-layer reference (searches)")
+    ap.add_argument("--broadcast", choices=("uniform", "profile"), default="uniform",
+                    help="uniform: the issue's Uniform Broadcast; profile: by the train-mean depth profile (robustness)")
     a = ap.parse_args()
     t0 = time.time()
     device = get_device()
@@ -169,6 +192,7 @@ def main():
             lab, ws = spec_.rsplit("=", 1)
             parts[lab] = pt.cuts_from_widths([int(w) for w in ws.split(",")])
     P, cells, A, B, n_tr = load_eval(a.set, a.split, a.limit, 0)
+    m60 = ro.readout_merged(cells, ro.IDENTITY)            # the original cells (per-cell truth)
     owners = np.arange(n_tr, len(P))
     info = event_info(P, cells, A, n_tr)
     log(t0, f"{len(owners):,} {a.split} pairs; control events {info.control.mean():.3f}")
@@ -187,7 +211,12 @@ def main():
             package = registry.package(task)
             apply_overrides(package.config, {"SEPARATE_SHARED_HITS": False})
             if task == "segmentation" and frame == "absolute":
-                m = ro.readout_merged(cells, cuts)
+                if a.broadcast == "profile":
+                    from lib.pairgen import readout_var as rv
+                    prof = np.load(RES / a.set / "oracle_train.npz")["profile"]
+                    m = rv.readout_merged_w(cells, cuts, prof)
+                else:
+                    m = ro.readout_merged(cells, cuts)
                 df = ro.table(P, m, A, B, "merged", as_val=(a.split,))
                 e_in = np.bincount(m["owner"], m["energy"], minlength=len(P))
                 e_ref = info.E_A.to_numpy() + info.E_B.to_numpy()
@@ -207,14 +236,20 @@ def main():
                 pipe.model.load_state_dict(state)
                 if task == "segmentation" and frame == "absolute":
                     fhat = predict_hits(pipe, pipe.val_ids)
-                    res = channel_metrics(m, fhat, owners, len(P))
+                    res = channel_metrics(m, fhat, owners, len(P), m60=m60, chan_of_layer=ro.channel_of(cuts))
+                    if label == "60 layers (reference)":     # the reference per-cell predictions, for offline checks
+                        np.savez(out / f"reference_cells_seed{seed}.npz", owner=m["c_owner"], tower=m["c_tower"], k=m["c_chan"],
+                                 EA=m["c_EA"], EB=m["c_EB"], fhat=np.bincount(m["cell"], np.nan_to_num(fhat), minlength=len(m["c_EA"])),
+                                 pair=P["pair"].to_numpy(), n_train=n_tr)
                     for k, v in res.items():
                         per_event[f"{label}|seed{seed}|{k}"] = v
                     rows.append(dict(partition=label, widths=widths, seed=seed, mae_w=np.nanmean(res["mae_w"]),
+                                     mae_w60=np.nanmean(res["mae_w60"]),
                                      mae_w_control=np.nanmean(res["mae_w"][info.control.to_numpy()]),
                                      median_abs_rel_EA=np.nanmedian(np.abs(res["rel_A"])), bias_EA=np.nanmean(res["rel_A"]),
                                      decisiveness=np.nanmean(res["decisiveness"])))
                     log(t0, f"{label:40s} seed {seed}: MAE_w {rows[-1]['mae_w']:.4f} (control {rows[-1]['mae_w_control']:.4f}), "
+                            f"MAE_w60 {rows[-1]['mae_w60']:.4f}, "
                             f"median |E_A rel| {rows[-1]['median_abs_rel_EA']:.4f}, bias {rows[-1]['bias_EA']:+.4f}")
                 else:
                     pipe.best_source = "loaded_checkpoint"

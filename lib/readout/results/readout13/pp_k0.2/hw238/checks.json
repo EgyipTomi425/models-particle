@@ -1,0 +1,11 @@
+{
+ "n": 90090,
+ "widths_ok": true,
+ "sums_ok": true,
+ "unique": true,
+ "enum_min": 0.03626441792023984,
+ "dp_min": 0.03626441792023984,
+ "dp_equal": true,
+ "bounds_ok": true,
+ "within_bootstrap_noise_of_best": 2
+}
