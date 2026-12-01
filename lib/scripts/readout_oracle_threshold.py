@@ -70,7 +70,7 @@ def pairs_mode(particle, mip):
     combined = {"proton": "combined_20k_v3_coords", "pion": "combined_20k_v3_coords_pion"}[particle]
     W_comb = np.load(CACHE / f"readout_{combined}.npz")["Wm"].mean(0)
     _, _, flat = pt.intervals(L)
-    rows, curves = [], {}
+    rows, curves, Ws = [], {}, {}
     for rname in ("0-20", "20-40", "40-80", "0-80"):
         z = np.load(src / f"pairs_{rname}.npz")
         c = pair_cells(d, z["pairs"])
@@ -80,6 +80,7 @@ def pairs_mode(particle, mip):
             parts = costs(EA, EB, col_ev, E_tot, t * mip)
             Wmix, Wlost = parts["mixed"].mean(0), parts["lost"].mean(0)
             W = Wmix + Wlost
+            Ws[f"{rname}|{t}"] = W
             if t == 0:
                 W0 = W
             dp = pt.optimal_partitions(W, L, L)
@@ -105,6 +106,7 @@ def pairs_mode(particle, mip):
     out.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(out / "partitions.csv", index=False, float_format="%.6g")
     (out / "cost_vs_C.json").write_text(json.dumps(curves))
+    np.savez(out / "W_mean.npz", **{k.replace("|", "__"): v for k, v in Ws.items()})
 
 
 def costs(EA, EB, col_ev, E_tot, T, chunk=40_000, dev="cuda"):
@@ -138,7 +140,7 @@ def main():
     if a.pairs_from:
         pairs_mode(a.pairs_from, a.mip)
         return
-    rows, curves = [], {}
+    rows, curves, Ws_comb = [], {}, {}
     for name in a.datasets:
         c = dict(np.load(CACHE / f"readout_cells_{name}.npz"))
         _, sa, sb = sh.event_showers(name)
@@ -152,6 +154,7 @@ def main():
             parts = costs(EA, EB, col_ev, E_tot, t * a.mip)
             Wmix, Wlost = parts["mixed"][tv].mean(0), parts["lost"][tv].mean(0)
             W = Wmix + Wlost
+            Ws_comb[f"{name}__{t}"] = W
             if t == 0:
                 d = np.abs(W - W0_ref).max()
                 if d > 1e-12:
@@ -174,6 +177,7 @@ def main():
     t = pd.DataFrame(rows)
     t.to_csv(RES / "partitions.csv", index=False, float_format="%.6g")
     (RES / "cost_vs_C.json").write_text(json.dumps(curves))
+    np.savez(RES / "W_mean_train_val.npz", **Ws_comb)
     figure(curves, a.datasets)
 
 

@@ -1,0 +1,5 @@
+partition,minus,mean_diff,ci_lo,ci_hi
+oracle optimum (DP),every layer (C = 60),0.198103,0.118809,0.285933
+"optimum, widths 2/3/8 (B)",every layer (C = 60),0.0491285,-0.00870315,0.107428
+near uniform,every layer (C = 60),0.131406,0.0417697,0.227595
+"ePIC readout, 7 segments",every layer (C = 60),0.135043,0.0487513,0.234233

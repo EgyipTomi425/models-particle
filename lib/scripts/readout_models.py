@@ -102,6 +102,7 @@ def main():
     ap.add_argument("--max-widths", type=int, nargs="*", default=[],
                     help="add the oracle optimum with every channel at most W layers wide, for each W")
     ap.add_argument("--test", action="store_true", help="evaluate the locked test split (only for the final comparison)")
+    ap.add_argument("--extra", nargs="*", default=[], help="explicit partitions LABEL=w1,w2,... (widths summing to 60)")
     ap.add_argument("--threshold-mip", type=float, default=0.0,
                     help="readout threshold per (tower, channel) in MIP (1 MIP = 0.675 MeV, the most probable muon cell energy)")
     ap.add_argument("--tag", default="", help="suffix of the results directory (runs that share checkpoints)")
@@ -162,6 +163,12 @@ def main():
     short = dict(zip(["every", "dp", "A", "B", "quantile", "uniform", "epic7"], named))
     if a.partitions is not None:                       # an empty list keeps only the --max-widths partitions
         named = {short[k]: named[short[k]] for k in a.partitions}
+    for spec_ in a.extra:
+        lab, ws = spec_.split("=")
+        widths_ = [int(x) for x in ws.split(",")]
+        if sum(widths_) != L or min(widths_) < 1:
+            raise ValueError(f"widths of {lab} do not make a partition of {L} layers")
+        named[lab] = pt.cuts_from_widths(widths_)
     for W in a.max_widths:
         label = "optimum, widths <= 10 (A)" if W == 10 else f"optimum, widths <= {W}"
         named[label] = pt.optimal_partitions(W_tv, L, 13, allowed_widths=range(1, W + 1))[13][1]

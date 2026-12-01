@@ -224,3 +224,55 @@ Ezeknél a küszöböknél a kombinált halmaz C = 13 optimumának még hosszabb
 | 40–80 | 16 | 40 | 33 % | 14 % |
 
 A pion hasonló, kicsit mélyebb.
+
+## A 2. lépés fájljai (mindet a repó gyökeréből kell futtatni)
+
+| szkript | mit csinál | eredmények |
+|---|---|---|
+| `scripts/readout_models.py` | specialisták felosztásonként a kombinált halmazokon (`--arch net1/net3`, `--split showers`, `--synth N`, `--max-widths`, `--threshold-mip`, `--seeds`) | `results/models_<adathalmaz>_<beállítások>/` |
+| `scripts/readout_compare.py` | az összes specialista-checkpoint a val_opt-on (a `--split test` csak egyszer, a végén), különbségek seed × esemény bootstrappal | `results/compare_*` |
+| `scripts/readout_search.py` | felosztásra kondicionált net3, 426 jelölt, ±1 lokális keresés; kiválasztás a val_opt A felén, érték a B felén | `results/search_*` |
+| `scripts/readout_learned.py` | a hálózattal együtt tanult felosztás (puha vagy straight-through) | `results/learned_*` |
+| `scripts/readout_diagnostics.py` | mélységabláció, összevetés a lib modelljével | `results/diagnostics/` |
+| `scripts/readout_lib_reference.py` | a lib FractionResUNet3D predikciói a cellaszintű metrikában | `results/lib_reference/` |
+| `scripts/readout_single_cells.py` | a 2M eseményes 0–80 GeV/c minták 5 %-a cellákként (folyamatos beolvasással) | `lib/cache/readout_single_*.npz` |
+| `scripts/readout_energy.py` | egyes záporok impulzusa felosztásonként | `results/energy_<részecske>*/` |
+| `scripts/readout_models_pairs.py` | szegmentációs hálózatok egyedi záporokból épített 0–80 GeV/c-s párokon | `results/models_pairs_*` |
+| `scripts/readout_oracle_pairs.py` | a háttérmérték 0–80 GeV/c-s párokon, impulzustartományonként | `results/oracle_pairs_*` |
+| `scripts/readout_oracle_threshold.py` | a háttérmérték kiolvasási küszöbbel (kombinált halmazok; párokra `--pairs-from`) | `results/oracle_threshold/` |
+| `scripts/readout_oracle_classes.py` | a háttérmérték átfedési osztályonként | `results/<adathalmaz>/overlap_class_optima.csv` |
+| `scripts/readout_transverse.py` | a háttérmérték toronycsoportosításokra | `results/transverse/` |
+| `scripts/readout_summary.py` | minden kritérium felosztásonként | `results/summary_partitions.csv` |
+
+## Hogyan válik szét A és B a mélységgel
+
+A `results/<adathalmaz>/separation_by_depth.csv` (a `scripts/readout_oracle_classes.py` kimenete) átfedési osztályonként és rétegcsoportonként mutatja:
+- az A és a B energiasúlypontja közti, energiával súlyozott távolságot tornyokban;
+- a csoport energiájának keveredett hányadát.
+
+Csak azok az események számítanak, amelyekben mindkét zápor ad energiát a csoportba.
+
+| p + p, átfedési osztály | 0–6. réteg | 6–12 | 12–24 | 24–36 | 36–60 |
+|---|---|---|---|---|---|
+| 20 %: távolság / keveredett hányad | 2,23 / 0,032 | 2,21 / 0,041 | 2,53 / 0,033 | 3,89 / 0,018 | 6,28 / 0,008 |
+| 30 %: távolság / keveredett hányad | 1,40 / 0,072 | 1,37 / 0,082 | 1,92 / 0,056 | 3,87 / 0,016 | 5,70 / 0,012 |
+
+- Az átfedő proton pároknál a két zápor a 36. réteg mögött 3–4-szer messzebb van egymástól, mint elöl, és ott alig keveredik. A háttérmérték csak a keveredést számolja, ezért ezeknek a rétegeknek az összevonását olcsónak látja.
+- A pionnál a 20 %-os osztály ugyanezt mutatja. A 30 %-os osztályban (8173 rétegszelet a 36. réteg mögött) a távolság a 36. réteg mögött 1,7 torony, a keveredett hányad 0,082.
+
+## Egyes záporok impulzusa (proton, 0–80 GeV/c)
+
+`scripts/readout_energy.py`: felosztásonként egy hálózat (8 epoch, egy seed) 70 124 tanító záporon, kiértékelés 15 117 val_opt záporon. A veszteség mean((p̂ − p)² / p). A szélesség a (p̂ − p) / p 16–84 %-os tartományának fele.
+
+| felosztás | C | val. veszteség | különbség a 60 réteghez képest (95 %-os bootstrap) | szélesség 0–5 / 10–20 / 40–60 / 60–80 GeV/c-n |
+|---|---|---|---|---|
+| minden réteg | 60 | 1,502 | – | 0,301 / 0,117 / 0,086 / 0,082 |
+| B korlát (2 2 2 2 3 3 3 3 8 8 8 8 8) | 13 | 1,551 | +0,049 [−0,009, +0,107] | 0,340 / 0,132 / 0,090 / 0,086 |
+| közel egyenletes | 13 | 1,633 | +0,131 [+0,042, +0,228] | 0,342 / 0,133 / 0,090 / 0,084 |
+| ePIC kiolvasás (5 5 10 10 10 10 10) | 7 | 1,637 | +0,135 [+0,049, +0,234] | 0,319 / 0,134 / 0,093 / 0,087 |
+| háttérmérték optimuma (… 3 6 36) | 13 | 1,700 | +0,198 [+0,119, +0,286] | 0,324 / 0,138 / 0,095 / 0,092 |
+
+- A 13 csatornás felosztások közül a háttérmérték optimumának a legnagyobb a vesztesége. A 36 rétegű hátsó csatornájába 40–80 GeV/c-n az energia harmada esik.
+- A B, amelynek hátsó csatornái 8 rétegesek, veszteségben nem különböztethető meg a 60 rétegtől.
+- A háttérmérték optimuma csak 5 GeV/c alatt jobb a B-nél, a finomabb eleje miatt.
+- A tanítások közti szórást még nem mértük; seedek következnek.

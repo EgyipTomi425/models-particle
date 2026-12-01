@@ -97,6 +97,8 @@ def main():
     ap.add_argument("--max-widths", type=int, nargs="*", default=[],
                     help="add the oracle optimum with every channel at most W layers wide, for each W")
     ap.add_argument("--tag", default="", help="suffix of the results directory")
+    ap.add_argument("--seed", type=int, default=0, help="training seed (seed 0 keeps the original checkpoint names)")
+    ap.add_argument("--extra", nargs="*", default=[], help="explicit partitions LABEL=w1,w2,... (widths summing to 60)")
     ap.add_argument("--pairs-optima", action="store_true",
                     help="add the oracle optima of 0-80 GeV pairs (results/oracle_pairs_<particle>/ranges.csv)")
     a = ap.parse_args()
@@ -117,20 +119,24 @@ def main():
     named = {short[k]: named[short[k]] for k in a.partitions}
     if a.max_widths:
         named.update(width_family(COMBINED[a.particle], a.max_widths))
+    for spec_ in a.extra:
+        lab, ws = spec_.split("=")
+        named[lab] = pt.cuts_from_widths([int(x) for x in ws.split(",")])
     if a.pairs_optima:
         rp = pd.read_csv(RESULTS / f"oracle_pairs_{a.particle}" / "ranges.csv").set_index("range")
         for lab, col in (("optimum of 0-80 GeV pairs", "opt13_widths"), ("optimum of 0-80 GeV pairs, widths <= 15", "widths W<=15")):
             named[lab] = pt.cuts_from_widths([int(x) for x in rp.loc["0-80", col].split()])
-    out = RESULTS / (f"energy_{a.particle}" + ("" if a.epochs == 8 else f"_e{a.epochs}") + a.tag)
+    out = RESULTS / (f"energy_{a.particle}" + ("" if a.epochs == 8 else f"_e{a.epochs}") + a.tag + ("" if a.seed == 0 else f"_seed{a.seed}"))
     out.mkdir(parents=True, exist_ok=True)
     ckpt = CACHE / "readout_energy" / a.particle
     ckpt.mkdir(parents=True, exist_ok=True)
     p_val = d["momentum"][split == 1]
     rows, preds = [], {}
     for label, cuts in named.items():
-        tag = "".join(ch if ch.isalnum() else "_" for ch in label).strip("_").lower() + ("" if a.epochs == 8 else f"_e{a.epochs}")
+        tag = ("".join(ch if ch.isalnum() else "_" for ch in label).strip("_").lower() + ("" if a.epochs == 8 else f"_e{a.epochs}")
+               + ("" if a.seed == 0 else f"_seed{a.seed}"))
         path = ckpt / f"{tag}.pt"
-        torch.manual_seed(2000)
+        torch.manual_seed(2000 + a.seed)
         model = en.EnergyNet().cuda()
         if path.exists():
             model.load_state_dict(torch.load(path, map_location="cuda"))
@@ -138,7 +144,7 @@ def main():
         else:
             log(f"training {label} (widths {np.diff(cuts).tolist()})")
             t0 = time.time()
-            hist = en.train(model, store, ids["train"], cuts, epochs=a.epochs, log=log)
+            hist = en.train(model, store, ids["train"], cuts, epochs=a.epochs, seed=a.seed, log=log)
             torch.save(model.state_dict(), path)
             info = {"loss_per_epoch": hist, "seconds": time.time() - t0, "max_loss_increase": float(max(np.diff(hist), default=0))}
             path.with_suffix(".json").write_text(json.dumps(info))

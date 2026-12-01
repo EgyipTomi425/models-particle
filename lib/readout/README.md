@@ -220,3 +220,55 @@ At these thresholds the C = 13 optimum of the combined set has an even longer ba
 | 40–80 | 16 | 40 | 33 % | 14 % |
 
 Pions are similar, slightly deeper.
+
+## Files of step 2 (all run from the repository root)
+
+| script | what it does | results |
+|---|---|---|
+| `scripts/readout_models.py` | specialists per partition on the combined sets (`--arch net1/net3`, `--split showers`, `--synth N`, `--max-widths`, `--threshold-mip`, `--seeds`) | `results/models_<dataset>_<settings>/` |
+| `scripts/readout_compare.py` | all specialist checkpoints on val_opt (`--split test` once at the end), differences with a seed × event bootstrap | `results/compare_*` |
+| `scripts/readout_search.py` | partition-conditioned net3, 426 candidates, ±1 local search; selection on half A of val_opt, value on half B | `results/search_*` |
+| `scripts/readout_learned.py` | partition learned jointly with the network (soft or straight-through) | `results/learned_*` |
+| `scripts/readout_diagnostics.py` | depth ablation, comparison with the library model | `results/diagnostics/` |
+| `scripts/readout_lib_reference.py` | the library's FractionResUNet3D predictions in the cell-level metric | `results/lib_reference/` |
+| `scripts/readout_single_cells.py` | 5 % of the 2M-event 0–80 GeV/c samples as cells (streamed) | `lib/cache/readout_single_*.npz` |
+| `scripts/readout_energy.py` | momentum of single showers per partition | `results/energy_<particle>*/` |
+| `scripts/readout_models_pairs.py` | segmentation networks on 0–80 GeV/c pairs of single showers | `results/models_pairs_*` |
+| `scripts/readout_oracle_pairs.py` | the oracle on 0–80 GeV/c pairs per momentum range | `results/oracle_pairs_*` |
+| `scripts/readout_oracle_threshold.py` | the oracle with a readout threshold (combined sets, `--pairs-from` for pairs) | `results/oracle_threshold/` |
+| `scripts/readout_oracle_classes.py` | the oracle per overlap class | `results/<dataset>/overlap_class_optima.csv` |
+| `scripts/readout_transverse.py` | the oracle for tower groupings | `results/transverse/` |
+| `scripts/readout_summary.py` | all criteria per partition | `results/summary_partitions.csv` |
+
+## How A and B separate with depth
+
+`results/<dataset>/separation_by_depth.csv` (from `scripts/readout_oracle_classes.py`) shows, per overlap class and layer group:
+- the energy-weighted distance between the centroids of A and B, in towers;
+- the mixed share of the group's energy.
+
+Only events in which both showers deposit in the group count.
+
+| p + p, overlap class | layers 0–6 | 6–12 | 12–24 | 24–36 | 36–60 |
+|---|---|---|---|---|---|
+| 20 %: distance / mixed share | 2.23 / 0.032 | 2.21 / 0.041 | 2.53 / 0.033 | 3.89 / 0.018 | 6.28 / 0.008 |
+| 30 %: distance / mixed share | 1.40 / 0.072 | 1.37 / 0.082 | 1.92 / 0.056 | 3.87 / 0.016 | 5.70 / 0.012 |
+
+- In overlapping proton pairs the two showers are 3–4 times farther apart behind layer 36 than in front, and mix little there. The oracle counts only the mixing, so it rates merging these layers as cheap.
+- Pions show the same in the 20 % class. In the 30 % class (8173 layer slices behind layer 36), the distance behind layer 36 is 1.7 towers and the mixed share 0.082.
+
+## Momentum of single showers (proton, 0–80 GeV/c)
+
+`scripts/readout_energy.py`: one network per partition (8 epochs, one seed) on 70 124 training showers, evaluated on 15 117 val_opt showers. The loss is mean((p̂ − p)² / p). The width is half the 16–84 % range of (p̂ − p) / p.
+
+| partition | C | val loss | difference to 60 layers (95 % bootstrap) | width at 0–5 / 10–20 / 40–60 / 60–80 GeV/c |
+|---|---|---|---|---|
+| every layer | 60 | 1.502 | – | 0.301 / 0.117 / 0.086 / 0.082 |
+| constraint B (2 2 2 2 3 3 3 3 8 8 8 8 8) | 13 | 1.551 | +0.049 [−0.009, +0.107] | 0.340 / 0.132 / 0.090 / 0.086 |
+| near uniform | 13 | 1.633 | +0.131 [+0.042, +0.228] | 0.342 / 0.133 / 0.090 / 0.084 |
+| ePIC readout (5 5 10 10 10 10 10) | 7 | 1.637 | +0.135 [+0.049, +0.234] | 0.319 / 0.134 / 0.093 / 0.087 |
+| oracle optimum (… 3 6 36) | 13 | 1.700 | +0.198 [+0.119, +0.286] | 0.324 / 0.138 / 0.095 / 0.092 |
+
+- The oracle optimum has the largest loss of the 13-channel partitions. Its 36-layer back channel holds a third of the energy at 40–80 GeV/c.
+- B, whose back channels are 8 layers wide, is not distinguishable from all 60 layers in the loss.
+- The oracle optimum is better than B only below 5 GeV/c, thanks to its finer front.
+- The spread between trainings has not been measured yet; seeds will follow.
