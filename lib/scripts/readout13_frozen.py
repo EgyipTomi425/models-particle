@@ -153,12 +153,13 @@ def main():
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--ckpt-set", default=None, help="checkpoint folder name (default: the set)")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--no-reference", action="store_true", help="skip the 60-layer reference (searches)")
     a = ap.parse_args()
     t0 = time.time()
     device = get_device()
     out = RES / a.set / f"frozen_{a.split}{a.tag}"
     out.mkdir(parents=True, exist_ok=True)
-    parts = {"60 layers (reference)": ro.IDENTITY}
+    parts = {} if a.no_reference else {"60 layers (reference)": ro.IDENTITY}
     if a.partitions == "shortlist":
         sl = pd.read_csv(RES / a.set / "shortlist.csv")
         for r in sl.itertuples():
@@ -173,7 +174,7 @@ def main():
     log(t0, f"{len(owners):,} {a.split} pairs; control events {info.control.mean():.3f}")
     per_event = {"pair": info.pair.to_numpy(), "p_A": info.p_A.to_numpy(), "p_B": info.p_B.to_numpy(),
                  "D": info.D.to_numpy(), "control": info.control.to_numpy(), "overlap": info.overlap.to_numpy()}
-    rows, model_rows = [], []
+    rows, model_rows, per_particle = [], [], {}
     ck_set = a.ckpt_set or a.set
     for label, cuts in parts.items():
         widths = " ".join(map(str, np.diff(cuts)))
@@ -219,8 +220,27 @@ def main():
                     pipe.best_source = "loaded_checkpoint"
                     met = pipe.validate()
                     met = {k: v for k, v in met.items() if isinstance(v, (int, float, np.floating))}
-                    model_rows.append(dict(partition=label, widths=widths, model=key, seed=seed, **met))
-                    log(t0, f"{label:40s} {key} seed {seed}: " + ", ".join(f"{k} {v:.4g}" for k, v in list(met.items())[:4]))
+                    # per particle (plain prediction, no TTA): the relative momentum error or the theta error in mrad
+                    ids, pred = pipe.val_order, np.asarray(pipe.val_pred, np.float64).reshape(-1)
+                    tab = pipe.table
+                    truth = tab.momentum[ids] if task == "energy" else tab.theta[ids]
+                    err = pred / truth - 1 if task == "energy" else (pred - truth) * 1e3
+                    pkey = f"{label}|{key}|seed{seed}"
+                    per_particle[pkey + "|err"] = err
+                    per_particle.setdefault(f"{key}|event", tab.particle_event_number[ids])
+                    per_particle.setdefault(f"{key}|is_b", tab.particle_is_b[ids])
+                    per_particle.setdefault(f"{key}|truth", truth)
+                    q16, q50, q84 = np.quantile(err, [0.16, 0.5, 0.84])
+                    extra = dict(sigma68=(q84 - q16) / 2, median=q50, mean=float(err.mean()), mean_abs=float(np.abs(err).mean()))
+                    if task == "energy":
+                        for lo, hi in ((0, 10), (10, 40), (40, 80.01)):
+                            sel = (truth >= lo) & (truth < hi)
+                            a16, a84 = np.quantile(err[sel], [0.16, 0.84])
+                            extra[f"sigma68_p{lo}_{hi:g}"] = (a84 - a16) / 2
+                    model_rows.append(dict(partition=label, widths=widths, model=key, seed=seed, **extra,
+                                           **{f"lib_{k}": v for k, v in met.items()}))
+                    log(t0, f"{label:40s} {key} seed {seed}: sigma68 {extra['sigma68']:.4g} ({'relative' if task == 'energy' else 'mrad'}), "
+                            f"median {extra['median']:+.4g}")
             del pipe
             gc.collect()
             torch.cuda.empty_cache()
@@ -229,6 +249,7 @@ def main():
             np.savez(out / "per_event.npz", **per_event)
         if model_rows:
             pd.DataFrame(model_rows).to_csv(out / "models.csv", index=False, float_format="%.6g")
+            np.savez(out / "per_particle.npz", **per_particle)
     log(t0, f"written to {out}")
 
 
