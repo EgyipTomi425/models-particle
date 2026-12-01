@@ -4,15 +4,15 @@ Stores: A = `lib/cache/pairgen_store/proton_k0.2`, B = `lib/cache/pairgen_store/
 
 | split | showers (A / B) | pairs enumerated | selected | class 0 % | class 10 % | class 20 % | class 30 % | class 40 % |
 |---|---|---|---|---|---|---|---|---|
-| train | 279764 / 279764 | 39,133,807,966 | 70000 (target 70000) | 15601 (14536) | 15600 (14536) | 15600 (14536) | 15600 (14536) | 7599 (11855) |
-| val | 60284 / 60284 | 1,817,050,186 | 15000 (target 15000) | 3587 (3566) | 3587 (3566) | 3586 (3566) | 3584 (3566) | 656 (736) |
-| test | 60086 / 60086 | 1,805,133,655 | 15000 (target 15000) | 3581 (3570) | 3595 (3570) | 3580 (3570) | 3580 (3570) | 664 (721) |
+| train | 279764 / 279764 | 39,133,807,966 | 70000 (target 70000) | 17544 (14536) | 17563 (14536) | 17086 (14536) | 13648 (14536) | 4159 (11855) |
+| val | 60284 / 60284 | 1,817,050,186 | 15000 (target 15000) | 4074 (3566) | 4076 (3566) | 3676 (3566) | 2783 (3566) | 391 (736) |
+| test | 60086 / 60086 | 1,805,133,655 | 15000 (target 15000) | 4096 (3570) | 4066 (3570) | 3692 (3570) | 2772 (3570) | 374 (721) |
 
 In brackets: the target of the class, i.e. equal shares, except for a class that cannot reach its share (then all its candidates that fit).
 
-- train: 3240 of 3240 momentum cells have pairs; pairs per cell min 21, max 22; shower reuse histogram (0, 1, 2, ... times) [178585, 71443, 24861, 2379, 782, 1714].
-- val: 3240 of 3240 momentum cells have pairs; pairs per cell min 4, max 5; shower reuse histogram (0, 1, 2, ... times) [37427, 16274, 6246, 201, 49, 87].
-- test: 3240 of 3240 momentum cells have pairs; pairs per cell min 4, max 5; shower reuse histogram (0, 1, 2, ... times) [37211, 16340, 6171, 212, 78, 74].
+- train: 3240 of 3240 momentum cells have pairs; pairs per cell min 21, max 22; shower reuse histogram (0, 1, 2, ... times) [173004, 76395, 28479, 1270, 318, 256, 24, 12, 1, 1, 4].
+- val: 3240 of 3240 momentum cells have pairs; pairs per cell min 4, max 5; shower reuse histogram (0, 1, 2, ... times) [36904, 16970, 6286, 79, 25, 9, 8, 0, 1, 0, 2].
+- test: 3240 of 3240 momentum cells have pairs; pairs per cell min 4, max 5; shower reuse histogram (0, 1, 2, ... times) [36656, 17048, 6245, 114, 14, 2, 2, 2, 1, 0, 2].
 
 Exact numbers of train pairs per class over all momentum cells (availability, before selection):
 

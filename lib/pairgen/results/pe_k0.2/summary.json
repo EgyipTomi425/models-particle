@@ -1,12 +1,12 @@
 {
  "store_a": "lib/cache/pairgen_store/proton_k0.2", "store_b": "lib/cache/pairgen_store/electron_k0.2", "same_species": false, "pairs": 100000, "pmin": 0,
- "max_class": 40, "k_store": 256, "reuse": 2, "class_weight_max": 1e+09, "seed": 20261201, "subsample": 1,
+ "max_class": 40, "k_store": 256, "reuse": 2, "class_weight_max": 1, "seed": 20261201, "subsample": 1,
  "splits": {
-  "train": {"row_showers": 279764, "column_showers": 280038, "pairs_enumerated": 78344551032, "candidates": 5572002, "selected": 70000, "target": 70000, "cells_short": 0, "pairs_short": 0, "moved": 5250, "beyond_reuse": 2553,
-   "class_totals": [16787, 16787, 16786, 16785, 2855], "class_targets": [15609, 15609, 15609, 15609, 7566], "class_weights": [0.2619, 0.2619, 0.262, 0.3102, 179.5], "reuse_histogram": [447685, 88917, 20279, 1842, 396, 683]},
-  "val": {"row_showers": 60284, "column_showers": 60361, "pairs_enumerated": 3638802524, "candidates": 4494072, "selected": 15000, "target": 15000, "cells_short": 0, "pairs_short": 0, "moved": 153, "beyond_reuse": 298,
-   "class_totals": [3711, 3711, 3711, 3711, 156], "class_targets": [3678, 3678, 3678, 3678, 287], "class_weights": [0.226, 0.226, 0.2389, 0.3754, 218.3], "reuse_histogram": [95957, 19760, 4664, 182, 44, 38]},
-  "test": {"row_showers": 60086, "column_showers": 60134, "pairs_enumerated": 3613211524, "candidates": 4497569, "selected": 15000, "target": 15000, "cells_short": 0, "pairs_short": 0, "moved": 119, "beyond_reuse": 307,
-   "class_totals": [3693, 3728, 3693, 3691, 195], "class_targets": [3677, 3677, 3677, 3677, 291], "class_weights": [0.2237, 0.2237, 0.2374, 0.3688, 228.2], "reuse_histogram": [95580, 19638, 4758, 167, 40, 37]}
+  "train": {"row_showers": 279764, "column_showers": 280038, "pairs_enumerated": 78344551032, "candidates": 5572002, "selected": 70000, "target": 70000, "cells_short": 0, "pairs_short": 0, "moved": 1520, "beyond_reuse": 2775,
+   "class_totals": [17098, 17098, 17097, 15582, 3125], "class_targets": [15609, 15609, 15609, 15609, 7566], "class_weights": [1, 1, 1, 1, 1], "reuse_histogram": [446953, 90059, 20410, 1495, 367, 322, 64, 33, 16, 15, 68]},
+  "val": {"row_showers": 60284, "column_showers": 60361, "pairs_enumerated": 3638802524, "candidates": 4494072, "selected": 15000, "target": 15000, "cells_short": 0, "pairs_short": 0, "moved": 8, "beyond_reuse": 174,
+   "class_totals": [4140, 4130, 3997, 2625, 108], "class_targets": [3678, 3678, 3678, 3678, 287], "class_weights": [1, 1, 1, 1, 1], "reuse_histogram": [95368, 20733, 4450, 59, 20, 5, 2, 1, 2, 0, 5]},
+  "test": {"row_showers": 60086, "column_showers": 60134, "pairs_enumerated": 3613211524, "candidates": 4497569, "selected": 15000, "target": 15000, "cells_short": 0, "pairs_short": 0, "moved": 3, "beyond_reuse": 160,
+   "class_totals": [4116, 4156, 3902, 2703, 123], "class_targets": [3677, 3677, 3677, 3677, 291], "class_weights": [1, 1, 1, 1, 1], "reuse_histogram": [94869, 20862, 4394, 65, 13, 7, 7, 0, 2, 0, 1]}
  }
 }

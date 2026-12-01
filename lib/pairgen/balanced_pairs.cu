@@ -23,7 +23,7 @@
 // shared memory from an inverted index (cell -> the chunk's column showers that hit it).
 //
 //     balanced_pairs --store-a DIR --store-b DIR --out DIR [--pairs 100000] [--pmin 0] [--max-class 40]
-//                    [--k-store 256] [--reuse 2] [--class-weight-max 1e9] [--seed 20261201] [--chunk 24576]
+//                    [--k-store 256] [--reuse 2] [--class-weight-max 1] [--seed 20261201] [--chunk 24576]
 //                    [--subsample 1.0]
 
 #include <algorithm>
@@ -262,7 +262,7 @@ struct Options {
     int max_class = 40;
     int k_store = 256;
     int reuse = 2;
-    double class_weight_max = 1e9;
+    double class_weight_max = 1.0;   // 1: equal shares of the classes inside every momentum cell
     uint64_t seed = 20261201;
     int chunk = 24576;
     double subsample = 1.0;
@@ -682,6 +682,11 @@ int main(int argc, char** argv) {
             long got = take_from(c, k, n[c][k], o.reuse);
             for (int limit = o.reuse + 1; got < n[c][k] && limit <= o.reuse + 3; ++limit) {
                 const long more = take_from(c, k, n[c][k] - got, limit);
+                res.reuse_relaxed += more;
+                got += more;
+            }
+            if (got == 0) {   // coverage: every (momentum cell, class) that has candidates gets at least one pair
+                const long more = take_from(c, k, 1, o.reuse + 8);
                 res.reuse_relaxed += more;
                 got += more;
             }
