@@ -38,7 +38,27 @@
   "n": 12
  },
  "control_dO0": {
-  "skipped": "no frozen_val/per_event.npz yet"
+  "tol_mae_w": 0.01,
+  "tol_rel_ea": 0.02,
+  "n_control": 3760,
+  "seeds": [
+   0
+  ],
+  "d_mae_w": {
+   "mean": 0.005900362081674481,
+   "ci": [
+    0.004668588430013829,
+    0.007241047673581913
+   ]
+  },
+  "d_median_rel_EA": {
+   "value": 0.00011831972881054531,
+   "ci": [
+    0.00010556492727404748,
+    0.00013123301089674742
+   ]
+  },
+  "passed": true
  },
  "energy_conservation": "checked in readout13_frozen.py for every partition (assert, rtol 1e-9) and on a sample: 6e-14"
 }
