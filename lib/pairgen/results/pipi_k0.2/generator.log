@@ -1,0 +1,24 @@
+[     0.0 s] store lib/cache/pairgen_store/pion_k0.2: 399884 showers (399884 used), 530945178 cells
+[     0.0 s] same-species pairs, 3240 momentum cells (bins 0-79), classes 0-40 %, 100000 pairs requested
+[     0.0 s] train: 279862 row and 279862 column showers, 39161229591 pairs to enumerate
+[     0.7 s] train pass 1: 39161229591 pairs counted (expected 39161229591)
+[     1.5 s] train pass 2: 3008783 candidates stored (expected about 3010236)
+[     1.7 s] train check: 0 of 20059 candidate intersections differ from the CPU recount
+[     2.2 s] train: fitted (fractional) class totals [14981, 14981, 14981, 14981, 10078], largest relative deviation from the targets 6.15e-04
+[     2.3 s] train: 70000 pairs selected (target 70000); short cells 0 (0 pairs), moved between classes 3632, beyond the reuse limit 3945
+[     2.3 s] train: class totals [15863, 15863, 15862, 15862, 6550] (targets [14979, 14979, 14979, 14979, 10084]), class weights [0.2111, 0.2111, 0.2115, 0.2531, 419.2]; showers used 0, 1, 2, ... times: [176327, 73412, 26527, 1961, 524, 1111]
+[     2.3 s] val: 60226 row and 60226 column showers, 1813555425 pairs to enumerate
+[     2.3 s] val pass 1: 1813555425 pairs counted (expected 1813555425)
+[     2.4 s] val pass 2: 2527554 candidates stored (expected about 2525523)
+[     2.6 s] val check: 0 of 20060 candidate intersections differ from the CPU recount
+[     3.0 s] val: fitted (fractional) class totals [3617, 3617, 3617, 3617, 532], largest relative deviation from the targets 7.01e-04
+[     3.1 s] val: 15000 pairs selected (target 15000); short cells 0 (0 pairs), moved between classes 70, beyond the reuse limit 315
+[     3.1 s] val: class totals [3621, 3650, 3620, 3619, 490] (targets [3617, 3617, 3617, 3617, 532]), class weights [0.2879, 0.2879, 0.3037, 0.4142, 95.91]; showers used 0, 1, 2, ... times: [37145, 16540, 6311, 132, 48, 50]
+[     3.1 s] test: 59796 row and 59796 column showers, 1787750910 pairs to enumerate
+[     3.1 s] test pass 1: 1787750910 pairs counted (expected 1787750910)
+[     3.2 s] test pass 2: 2528614 candidates stored (expected about 2529490)
+[     3.4 s] test check: 0 of 20069 candidate intersections differ from the CPU recount
+[     3.8 s] test: fitted (fractional) class totals [3611, 3611, 3611, 3611, 557], largest relative deviation from the targets 6.99e-04
+[     3.9 s] test: 15000 pairs selected (target 15000); short cells 0 (0 pairs), moved between classes 65, beyond the reuse limit 335
+[     3.9 s] test: class totals [3640, 3616, 3616, 3615, 513] (targets [3611, 3611, 3611, 3611, 557]), class weights [0.257, 0.257, 0.2702, 0.3725, 150.4]; showers used 0, 1, 2, ... times: [36783, 16434, 6334, 142, 43, 60]
+[     3.9 s] written to lib/cache/pairgen_out/pipi_k0.2

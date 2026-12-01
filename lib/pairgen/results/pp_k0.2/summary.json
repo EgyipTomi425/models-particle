@@ -1,0 +1,12 @@
+{
+ "store_a": "lib/cache/pairgen_store/proton_k0.2", "store_b": "lib/cache/pairgen_store/proton_k0.2", "same_species": true, "pairs": 100000, "pmin": 0,
+ "max_class": 40, "k_store": 256, "reuse": 2, "class_weight_max": 1e+09, "seed": 20261201, "subsample": 1,
+ "splits": {
+  "train": {"row_showers": 279764, "column_showers": 279764, "pairs_enumerated": 39133807966, "candidates": 2997655, "selected": 70000, "target": 70000, "cells_short": 0, "pairs_short": 0, "moved": 4697, "beyond_reuse": 5755,
+   "class_totals": [15601, 15600, 15600, 15600, 7599], "class_targets": [14536, 14536, 14536, 14536, 11855], "class_weights": [0.18, 0.18, 0.1887, 0.2515, 650.8], "reuse_histogram": [178585, 71443, 24861, 2379, 782, 1714]},
+  "val": {"row_showers": 60284, "column_showers": 60284, "pairs_enumerated": 1817050186, "candidates": 2581439, "selected": 15000, "target": 15000, "cells_short": 0, "pairs_short": 0, "moved": 116, "beyond_reuse": 439,
+   "class_totals": [3587, 3587, 3586, 3584, 656], "class_targets": [3566, 3566, 3566, 3566, 736], "class_weights": [0.2222, 0.2222, 0.2499, 0.3513, 230.7], "reuse_histogram": [37427, 16274, 6246, 201, 49, 87]},
+  "test": {"row_showers": 60086, "column_showers": 60086, "pairs_enumerated": 1805133655, "candidates": 2585404, "selected": 15000, "target": 15000, "cells_short": 0, "pairs_short": 0, "moved": 96, "beyond_reuse": 493,
+   "class_totals": [3581, 3595, 3580, 3580, 664], "class_targets": [3570, 3570, 3570, 3570, 721], "class_weights": [0.2182, 0.2182, 0.2446, 0.3464, 248], "reuse_histogram": [37211, 16340, 6171, 212, 78, 74]}
+ }
+}

@@ -1,0 +1,24 @@
+[     0.0 s] store lib/cache/pairgen_store/proton_k0.2: 400134 showers (400134 used), 610809181 cells
+[     0.0 s] same-species pairs, 3240 momentum cells (bins 0-79), classes 0-40 %, 100000 pairs requested
+[     0.0 s] train: 279764 row and 279764 column showers, 39133807966 pairs to enumerate
+[     0.8 s] train pass 1: 39133807966 pairs counted (expected 39133807966)
+[     1.7 s] train pass 2: 2997655 candidates stored (expected about 2997479)
+[     1.9 s] train check: 0 of 20119 candidate intersections differ from the CPU recount
+[     2.4 s] train: fitted (fractional) class totals [14538, 14538, 14538, 14538, 11848], largest relative deviation from the targets 5.95e-04
+[     2.5 s] train: 70000 pairs selected (target 70000); short cells 0 (0 pairs), moved between classes 4697, beyond the reuse limit 5755
+[     2.5 s] train: class totals [15601, 15600, 15600, 15600, 7599] (targets [14536, 14536, 14536, 14536, 11855]), class weights [0.18, 0.18, 0.1887, 0.2515, 650.8]; showers used 0, 1, 2, ... times: [178585, 71443, 24861, 2379, 782, 1714]
+[     2.5 s] val: 60284 row and 60284 column showers, 1817050186 pairs to enumerate
+[     2.6 s] val pass 1: 1817050186 pairs counted (expected 1817050186)
+[     2.7 s] val pass 2: 2581439 candidates stored (expected about 2583912)
+[     2.9 s] val check: 0 of 20012 candidate intersections differ from the CPU recount
+[     3.3 s] val: fitted (fractional) class totals [3566, 3566, 3566, 3566, 735], largest relative deviation from the targets 6.87e-04
+[     3.3 s] val: 15000 pairs selected (target 15000); short cells 0 (0 pairs), moved between classes 116, beyond the reuse limit 439
+[     3.3 s] val: class totals [3587, 3587, 3586, 3584, 656] (targets [3566, 3566, 3566, 3566, 736]), class weights [0.2222, 0.2222, 0.2499, 0.3513, 230.7]; showers used 0, 1, 2, ... times: [37427, 16274, 6246, 201, 49, 87]
+[     3.4 s] test: 60086 row and 60086 column showers, 1805133655 pairs to enumerate
+[     3.4 s] test pass 1: 1805133655 pairs counted (expected 1805133655)
+[     3.5 s] test pass 2: 2585404 candidates stored (expected about 2580669)
+[     3.7 s] test check: 0 of 20042 candidate intersections differ from the CPU recount
+[     4.2 s] test: fitted (fractional) class totals [3570, 3570, 3570, 3570, 721], largest relative deviation from the targets 6.87e-04
+[     4.2 s] test: 15000 pairs selected (target 15000); short cells 0 (0 pairs), moved between classes 96, beyond the reuse limit 493
+[     4.2 s] test: class totals [3581, 3595, 3580, 3580, 664] (targets [3570, 3570, 3570, 3570, 721]), class weights [0.2182, 0.2182, 0.2446, 0.3464, 248]; showers used 0, 1, 2, ... times: [37211, 16340, 6171, 212, 78, 74]
+[     4.2 s] written to lib/cache/pairgen_out/pp_k0.2

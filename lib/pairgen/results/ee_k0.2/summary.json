@@ -1,0 +1,12 @@
+{
+ "store_a": "lib/cache/pairgen_store/electron_k0.2", "store_b": "lib/cache/pairgen_store/electron_k0.2", "same_species": true, "pairs": 100000, "pmin": 0,
+ "max_class": 40, "k_store": 256, "reuse": 2, "class_weight_max": 1e+09, "seed": 20261201, "subsample": 1,
+ "splits": {
+  "train": {"row_showers": 280038, "column_showers": 280038, "pairs_enumerated": 39210500703, "candidates": 3967141, "selected": 70000, "target": 70000, "cells_short": 0, "pairs_short": 0, "moved": 152, "beyond_reuse": 302,
+   "class_totals": [14051, 14051, 14050, 13890, 13958], "class_targets": [14000, 14000, 14000, 14000, 14000], "class_weights": [0.9887, 0.9887, 0.9887, 0.9985, 1.036], "reuse_histogram": [168232, 84019, 27496, 214, 38, 39]},
+  "val": {"row_showers": 60361, "column_showers": 60361, "pairs_enumerated": 1821694980, "candidates": 3615898, "selected": 15000, "target": 15000, "cells_short": 0, "pairs_short": 0, "moved": 11, "beyond_reuse": 61,
+   "class_totals": [3018, 3025, 2996, 2985, 2976], "class_targets": [3000, 3000, 3000, 3000, 3000], "class_weights": [0.9691, 0.9691, 0.9731, 1.008, 1.086], "reuse_histogram": [36302, 18184, 5829, 33, 6, 7]},
+  "test": {"row_showers": 60134, "column_showers": 60134, "pairs_enumerated": 1808018911, "candidates": 3616907, "selected": 15000, "target": 15000, "cells_short": 0, "pairs_short": 0, "moved": 5, "beyond_reuse": 56,
+   "class_totals": [2998, 3009, 3020, 2960, 3013], "class_targets": [3000, 3000, 3000, 3000, 3000], "class_weights": [0.9694, 0.9694, 0.9728, 1.012, 1.081], "reuse_histogram": [36077, 18173, 5849, 18, 10, 7]}
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "store_a": "lib/cache/pairgen_store/pion_k0.2", "store_b": "lib/cache/pairgen_store/electron_k0.2", "same_species": false, "pairs": 100000, "pmin": 0,
+ "max_class": 40, "k_store": 256, "reuse": 2, "class_weight_max": 1e+09, "seed": 20261201, "subsample": 1,
+ "splits": {
+  "train": {"row_showers": 279862, "column_showers": 280038, "pairs_enumerated": 78371994756, "candidates": 6029017, "selected": 70000, "target": 70000, "cells_short": 0, "pairs_short": 0, "moved": 1718, "beyond_reuse": 6395,
+   "class_totals": [14384, 14384, 14384, 14384, 12464], "class_targets": [14000, 14000, 14000, 14000, 14000], "class_weights": [0.9402, 0.9402, 0.9402, 0.9627, 1.25], "reuse_histogram": [449443, 88224, 18287, 1849, 830, 1267]},
+  "val": {"row_showers": 60226, "column_showers": 60361, "pairs_enumerated": 3635301586, "candidates": 4617421, "selected": 15000, "target": 15000, "cells_short": 0, "pairs_short": 0, "moved": 1339, "beyond_reuse": 1080,
+   "class_totals": [3302, 3301, 3301, 3301, 1795], "class_targets": [3000, 3000, 3000, 3000, 3000], "class_weights": [0.6442, 0.6442, 0.6583, 0.8175, 4.478], "reuse_histogram": [96419, 19741, 3735, 297, 77, 318]},
+  "test": {"row_showers": 59796, "column_showers": 60134, "pairs_enumerated": 3595772664, "candidates": 4612780, "selected": 15000, "target": 15000, "cells_short": 0, "pairs_short": 0, "moved": 1275, "beyond_reuse": 1109,
+   "class_totals": [3282, 3282, 3282, 3281, 1873], "class_targets": [3000, 3000, 3000, 3000, 3000], "class_weights": [0.631, 0.631, 0.6479, 0.8103, 4.784], "reuse_histogram": [95950, 19428, 3799, 354, 83, 316]}
+ }
+}

@@ -83,3 +83,47 @@ Options:
 - `allocation.csv`: per (split, cell, class) the availability, stored candidates, fitted number and selected number.
 - `summary.json`: parameters, per-split totals, class targets and weights, reuse histogram.
 - `lib/scripts/pairs_report.py` writes `report.md` and figures next to them.
+
+## Results (2026-12-01, 20 % of each balanced file)
+
+- **Shower stores:**
+  - 400,134 protons, 399,884 pions and 400,533 electrons; 4,811–5,165 showers per 1-GeV/c bin.
+  - Electrons use the proton tower lattice; every electron hit maps onto it.
+- **The parallel reader** of `lib/scripts/readout_single_cells.py`:
+  - takes about 7 minutes per file instead of 40, with 64 byte ranges;
+  - huge-page advice of numpy is switched off: with it, the sorting step stalled in kernel memory compaction;
+  - its 5 % store is bit-identical to the one of the earlier streaming reader, and the 5 % subset of every 20 % store equals the 5 % store.
+- **Six sets of 100,000 pairs each** (70,000 / 15,000 / 15,000). Every momentum cell is filled:
+  - same species: 3,240 cells, 21–22 train pairs each;
+  - two species: 6,400 cells, 10–11 each.
+
+Train pairs per overlap class (`results/summary_k0.2.csv`; val and test have the same shape):
+
+| set | train pairs enumerated | 0 % | 10 % | 20 % | 30 % | 40 % |
+|---|---|---|---|---|---|---|
+| p–p | 39,133,807,966 | 15,601 | 15,600 | 15,600 | 15,600 | 7,599 |
+| p–π | 78,295,312,568 | 14,599 | 14,599 | 14,599 | 14,598 | 11,605 |
+| p–e | 78,344,551,032 | 16,787 | 16,787 | 16,786 | 16,785 | 2,855 |
+| π–π | 39,161,229,591 | 15,863 | 15,863 | 15,862 | 15,862 | 6,550 |
+| π–e | 78,371,994,756 | 14,384 | 14,384 | 14,384 | 14,384 | 12,464 |
+| e–e | 39,210,500,703 | 14,051 | 14,051 | 14,050 | 13,890 | 13,958 |
+
+**Where the high classes come from (p–p, train; figures in `results/pp_k0.2/`):**
+- The 30 % class occurs mostly when both momenta are above about 10 GeV/c. The 40 % class occurs mostly when both are above about 45 GeV/c, and there it takes most of the cell's pairs.
+- Low and high momentum cannot reach a high J: J ≤ n_small / n_large, and a 1-GeV/c proton has a median of 53 cells against 2,758 at 79 GeV/c.
+- The 7,599 pairs of the 40 % class use 6,151 distinct showers. 16,399 such pairs exist in all, but they share showers, and the reuse limit stops the class at about 7.6k. A larger candidate pool (`--k-store 2048`) gives exactly the same numbers.
+- The showers of the 30 and 40 % classes sit at larger polar angles: θ median 0.58–0.59 rad, against 0.45 rad for all showers.
+- The old and new productions mixed in the balanced proton file agree at equal momentum (cells, visible energy, overlap rates at 14–20 GeV/c), so the momentum dependence is not a production step.
+
+**Class weights (p–p train, run with `--k-store 2048`):**
+
+| setting | 0 % | 10 % | 20 % | 30 % | 40 % | most frequent class inside a cell: median / 90 % |
+|---|---|---|---|---|---|---|
+| equal class totals (default) | 15,601 | 15,600 | 15,600 | 15,600 | 7,599 | 0.32 / 0.45 |
+| weight ratio ≤ 10 | 15,797 | 15,797 | 15,797 | 15,796 | 6,813 | 0.32 / 0.45 |
+| equal shares inside every cell (`--class-weight-max 1`) | 17,544 | 17,563 | 17,109 | 13,667 | 4,117 | 0.27 / 0.36 |
+
+**For comparison, the old combined proton set** (20,325 events; the training data of the old baselines) mixes overlap and momentum:
+- class 0: the smaller momentum has a median of 5.8 GeV/c;
+- classes 20/30: 70–80 % of the events have both momenta above 10 GeV/c;
+- classes ≥ 40 (597 events) consist mostly of sub-GeV showers of a few cells (median 0.8 GeV/c).
