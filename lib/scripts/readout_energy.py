@@ -99,6 +99,8 @@ def main():
     ap.add_argument("--tag", default="", help="suffix of the results directory")
     ap.add_argument("--seed", type=int, default=0, help="training seed (seed 0 keeps the original checkpoint names)")
     ap.add_argument("--extra", nargs="*", default=[], help="explicit partitions LABEL=w1,w2,... (widths summing to 60)")
+    ap.add_argument("--eval-split", choices=("val", "test"), default="val",
+                    help="test: evaluate existing checkpoints on the test showers once (never trains)")
     ap.add_argument("--pairs-optima", action="store_true",
                     help="add the oracle optima of 0-80 GeV pairs (results/oracle_pairs_<particle>/ranges.csv)")
     a = ap.parse_args()
@@ -126,11 +128,13 @@ def main():
         rp = pd.read_csv(RESULTS / f"oracle_pairs_{a.particle}" / "ranges.csv").set_index("range")
         for lab, col in (("optimum of 0-80 GeV pairs", "opt13_widths"), ("optimum of 0-80 GeV pairs, widths <= 15", "widths W<=15")):
             named[lab] = pt.cuts_from_widths([int(x) for x in rp.loc["0-80", col].split()])
-    out = RESULTS / (f"energy_{a.particle}" + ("" if a.epochs == 8 else f"_e{a.epochs}") + a.tag + ("" if a.seed == 0 else f"_seed{a.seed}"))
+    out = RESULTS / (f"energy_{a.particle}" + ("" if a.epochs == 8 else f"_e{a.epochs}") + a.tag + ("" if a.seed == 0 else f"_seed{a.seed}")
+                     + ("" if a.eval_split == "val" else "_test"))
+    ev_part = "val" if a.eval_split == "val" else "test"
     out.mkdir(parents=True, exist_ok=True)
     ckpt = CACHE / "readout_energy" / a.particle
     ckpt.mkdir(parents=True, exist_ok=True)
-    p_val = d["momentum"][split == 1]
+    p_val = d["momentum"][split == (1 if ev_part == "val" else 2)]
     rows, preds = [], {}
     for label, cuts in named.items():
         tag = ("".join(ch if ch.isalnum() else "_" for ch in label).strip("_").lower() + ("" if a.epochs == 8 else f"_e{a.epochs}")
@@ -141,6 +145,9 @@ def main():
         if path.exists():
             model.load_state_dict(torch.load(path, map_location="cuda"))
             info = json.loads(path.with_suffix(".json").read_text())
+        elif ev_part == "test":
+            log(f"  {label}: no checkpoint, skipped on the test split")
+            continue
         else:
             log(f"training {label} (widths {np.diff(cuts).tolist()})")
             t0 = time.time()
@@ -149,7 +156,7 @@ def main():
             info = {"loss_per_epoch": hist, "seconds": time.time() - t0, "max_loss_increase": float(max(np.diff(hist), default=0))}
             path.with_suffix(".json").write_text(json.dumps(info))
         model.eval()
-        ph = en.predict(model, store, ids["val"], cuts)
+        ph = en.predict(model, store, ids[ev_part], cuts)
         preds[label] = ph
         r = (ph - p_val) / p_val
         row = dict(partition=label, C=len(cuts) - 1, widths=" ".join(map(str, np.diff(cuts))), final_loss=info["loss_per_epoch"][-1],

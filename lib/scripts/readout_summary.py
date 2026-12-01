@@ -141,12 +141,14 @@ def figure(t):
     every = t[t.C == 60]
     fig, axs = plt.subplots(1, 3, figsize=(15, 4))
     if "seg" in fam:
-        axs[0].errorbar(fam.W, fam.seg, yerr=fam.get("seg_sd"), marker="o", ms=4, color="#0072B2", capsize=3, label="13 channels")
+        fam_seg = fam[fam.seg.notna()]
+        axs[0].errorbar(fam_seg.W, fam_seg.seg, yerr=fam_seg.get("seg_sd"), marker="o", ms=4, color="#0072B2", capsize=3,
+                        label="13 channels")
         if len(every) and "seg" in every:
             m, sd = float(every.seg.iloc[0]), float(every.seg_sd.iloc[0]) if "seg_sd" in every else 0.0
             axs[0].axhspan(m - (sd if np.isfinite(sd) else 0), m + (sd if np.isfinite(sd) else 0), color="#999999", alpha=0.3,
                            label="all 60 layers (mean +- sd over seeds)")
-        for x, y, n in zip(fam.W, fam.seg, fam.get("seg_n", [1] * len(fam))):
+        for x, y, n in zip(fam_seg.W, fam_seg.seg, fam_seg.get("seg_n", [1] * len(fam_seg))):
             axs[0].annotate(f"{int(n)}", (x, y), textcoords="offset points", xytext=(4, 4), fontsize=7, color="#555555")
         axs[0].set(xlabel="maximum channel width W (layers)", ylabel="per-layer MAE (val_opt), segmentation network",
                    title="network (numbers: seeds)")

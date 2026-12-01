@@ -99,6 +99,7 @@ def main():
     ap.add_argument("--per-class", type=int, default=1000)
     ap.add_argument("--partitions", nargs="*", default=["every", "dp34", "pairs_opt", "w15", "uniform"])
     ap.add_argument("--test", action="store_true")
+    ap.add_argument("--extra", nargs="*", default=[], help="explicit partitions LABEL=w1,w2,... (widths summing to 60)")
     a = ap.parse_args()
     out = RESULTS / f"models_pairs_{a.particle}_0_80"
     out.mkdir(parents=True, exist_ok=True)
@@ -130,13 +131,20 @@ def main():
         "epic7": ("ePIC readout, 7 segments", pt.cuts_from_widths([5, 5, 10, 10, 10, 10, 10])),
     }
     named = dict(named_all[k] for k in a.partitions)
+    for spec_ in a.extra:
+        lab, ws = spec_.split("=")
+        named[lab] = pt.cuts_from_widths([int(x) for x in ws.split(",")])
     for label, cuts in named.items():
         log(f"  {label:42s} widths {np.diff(cuts).tolist()}")
-    val_store = sh.PairStore(d["ptr"], d["ix"], d["iy"], d["k"], d["e"], d["pos"], d["exists"], shw["val"][:2],
-                             evals["val"][0], 0, k_near=1)
+    ev_part = "test" if a.test else "val"                      # the test pairs only with --test, once, without training
+    if a.test:
+        out = out.with_name(out.name + "_test")
+        out.mkdir(parents=True, exist_ok=True)
+    val_store = sh.PairStore(d["ptr"], d["ix"], d["iy"], d["k"], d["e"], d["pos"], d["exists"], shw[ev_part][:2],
+                             evals[ev_part][0], 0, k_near=1)
     val_view = Merged(val_store)
-    val_ids = torch.arange(len(evals["val"][0]), device="cuda")
-    pv = np.maximum(d["momentum"][evals["val"][0][:, 0]], d["momentum"][evals["val"][0][:, 1]])
+    val_ids = torch.arange(len(evals[ev_part][0]), device="cuda")
+    pv = np.maximum(d["momentum"][evals[ev_part][0][:, 0]], d["momentum"][evals[ev_part][0][:, 1]])
     rows, per_event = [], {}
     for label, cuts in named.items():
         tag = "".join(ch if ch.isalnum() else "_" for ch in label).strip("_").lower()
@@ -146,6 +154,8 @@ def main():
             if path.exists():
                 model.load_state_dict(torch.load(path, map_location="cuda"))
                 info = json.loads(path.with_suffix(".json").read_text())
+            elif a.test:
+                continue
             else:
                 torch.manual_seed(1000 + seed)
                 log(f"training {label}, seed {seed}")
@@ -158,7 +168,7 @@ def main():
             model.eval()
             m = tr.evaluate(model, val_view, val_ids, cuts)
             per_event[(label, seed)] = m
-            cls = evals["val"][1]
+            cls = evals[ev_part][1]
             row = dict(partition=label, seed=seed, C=len(cuts) - 1, widths=" ".join(map(str, np.diff(cuts))),
                        unstable=info["max_loss_increase"] > 0.05, **rm.summarise(m),
                        **{f"mae_layer_J{c}": m["mae_layer"][cls == int(c)].mean() for c, _, _ in J_CLASSES},
@@ -173,8 +183,8 @@ def main():
             torch.cuda.empty_cache()
     pd.DataFrame(rows).to_csv(out / "specialists_val.csv", index=False, float_format="%.6g")
     comps = []
-    avg = lambda label: np.mean([per_event[(label, s)]["mae_layer"] for s in range(a.seeds)], axis=0)  # noqa: E731
-    labels = list(named)
+    avg = lambda label: np.mean([per_event[(label, s)]["mae_layer"] for s in range(a.seeds) if (label, s) in per_event], axis=0)  # noqa: E731
+    labels = [x for x in named if any((x, s) in per_event for s in range(a.seeds))]
     for i, x in enumerate(labels):
         for y in labels[i + 1:]:
             dd, lo, hi = rm.paired(avg(x), avg(y))

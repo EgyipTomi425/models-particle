@@ -62,7 +62,10 @@ def main():
     Wm, o60, o1 = rm.oracle_events(name, c["event_number"])
     W_tv = Wm[split < 2].mean(0)
     inits = {"uniform": pt.near_uniform(L, 13), "dp": pt.optimal_partitions(W_tv, L, 13)[13][1],
-             "w6": pt.optimal_partitions(W_tv, L, 13, allowed_widths=range(1, 7))[13][1]}
+             "w6": pt.optimal_partitions(W_tv, L, 13, allowed_widths=range(1, 7))[13][1],
+             "w8": pt.optimal_partitions(W_tv, L, 13, allowed_widths=range(1, 9))[13][1],
+             "w12": pt.optimal_partitions(W_tv, L, 13, allowed_widths=range(1, 13))[13][1],
+             "b": pt.optimal_partitions(W_tv, L, 13, allowed_widths={2, 3, 8})[13][1]}
     train_store = sh.ShowerStore(c, sa, sb, split, n_synth=a.synth)
     train_ids = torch.arange(len(train_store.base) + a.synth, device="cuda")
     vnp = np.flatnonzero(split == 1)
