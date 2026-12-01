@@ -1,3 +1,0 @@
-partition,widths,seed,mae_w,mae_w_control,median_abs_rel_EA,bias_EA,decisiveness
-60 layers (reference),1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1,0,0.305842,0.274402,0.454172,2.04318,0.749632
-near uniform,5 4 5 4 5 5 4 5 5 4 5 4 5,0,0.301347,0.274937,0.432782,2.17169,0.750257
