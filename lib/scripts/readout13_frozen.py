@@ -175,6 +175,8 @@ def main():
     ap.add_argument("--ckpt-set", default=None, help="checkpoint folder name (default: the set)")
     ap.add_argument("--tag", default="")
     ap.add_argument("--no-reference", action="store_true", help="skip the 60-layer reference (searches)")
+    ap.add_argument("--save-reference-cells", action="store_true",
+                    help="also save the per-cell predictions of the 60-layer reference (~1.9 GB per seed; only for checks)")
     ap.add_argument("--broadcast", choices=("uniform", "profile"), default="uniform",
                     help="uniform: the issue's Uniform Broadcast; profile: by the train-mean depth profile (robustness)")
     a = ap.parse_args()
@@ -224,20 +226,25 @@ def main():
             else:
                 sr = {s: ro.readout_side(cells[s], cuts) for s in "AB"}
                 df = ro.table(P, None, A, B, "separate", frame=frame, side_rows=sr, as_val=(a.split,))
-            pipe = package.Pipeline(df, device, str(cks[0][1]), str(out / "tmp"), train=False, coord_system=frame)
-            del df
-            gc.collect()
-            meta0 = read_checkpoint(str(cks[0][1]))[1]
+            # the pipeline normalises with the statistics of the checkpoint it was built with; seeds whose checkpoints
+            # carry other statistics (e.g. hit_scale) get their own pipeline, so every seed sees its own normalisation
+            stat_keys = ("coord_stats", "hit_scale", "energy_stats")
+            sig = lambda meta: json.dumps({k: meta.get(k) for k in stat_keys}, default=str, sort_keys=True)  # noqa: E731
+            pipe, pipe_sig = None, None
             for seed, path in cks:
                 state, meta = read_checkpoint(str(path))
-                for k in ("coord_stats", "hit_scale", "energy_stats"):
-                    if k in meta and k in meta0 and json.dumps(meta[k], default=str) != json.dumps(meta0[k], default=str):
-                        raise RuntimeError(f"{path}: {k} differs from seed {cks[0][0]}; build the pipeline per seed")
+                if pipe is None or sig(meta) != pipe_sig:
+                    del pipe
+                    gc.collect()
+                    torch.cuda.empty_cache()
+                    pipe = package.Pipeline(df, device, str(path), str(out / "tmp"), train=False, coord_system=frame)
+                    pipe_sig = sig(meta)
                 pipe.model.load_state_dict(state)
                 if task == "segmentation" and frame == "absolute":
                     fhat = predict_hits(pipe, pipe.val_ids)
                     res = channel_metrics(m, fhat, owners, len(P), m60=m60, chan_of_layer=ro.channel_of(cuts))
-                    if label == "60 layers (reference)":     # the reference per-cell predictions, for offline checks
+                    if label == "60 layers (reference)" and a.save_reference_cells:   # per-cell predictions (~1.9 GB) for
+                        # offline checks (readout13_metric_check.py reads frozen_val_v2_s0_g0)
                         np.savez(out / f"reference_cells_seed{seed}.npz", owner=m["c_owner"], tower=m["c_tower"], k=m["c_chan"],
                                  EA=m["c_EA"], EB=m["c_EB"], fhat=np.bincount(m["cell"], np.nan_to_num(fhat), minlength=len(m["c_EA"])),
                                  pair=P["pair"].to_numpy(), n_train=n_tr)
@@ -276,7 +283,7 @@ def main():
                                            **{f"lib_{k}": v for k, v in met.items()}))
                     log(t0, f"{label:40s} {key} seed {seed}: sigma68 {extra['sigma68']:.4g} ({'relative' if task == 'energy' else 'mrad'}), "
                             f"median {extra['median']:+.4g}")
-            del pipe
+            del pipe, df
             gc.collect()
             torch.cuda.empty_cache()
         if rows:

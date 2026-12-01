@@ -1,0 +1,161 @@
+"""X-Y slices -> CLS tokens -> a model along z: a segmentation network for any longitudinal readout (particle issue #3).
+
+The user's idea, at the detector's own resolution and without data-derived normalisation. The tokens are the occupied
+(tower, channel) cells of an event, with the native inputs of net3.py: energy and energy per layer in MeV, the
+channel's mean depth and its width in layers / 60.
+1. x-y: 3x3 convolutions on the tower lattice among the cells of the same channel (net3.SliceConv; shared weights,
+   modulated by the channel's depth and width), evaluated at the occupied cells only.
+2. CLS: every slice (event, channel) is summarised into one token by attention pooling over its cells. Separately,
+   the summed energy of the slice and its energy-weighted transverse centre and spread are added.
+3. z: a transformer over the CLS tokens of an event (one per channel, at most 60), with positions from the
+   channels' depth and width. This is the longitudinal development of the whole event.
+4. back: the slice's context goes to each of its cells. Per-tower depth attention (net3.DepthAttention) and one more
+   x-y step follow, then a per-cell head (the A share of the cell, up to the arbitrary A/B labelling).
+
+slots=True (arch "xyclsz3", with pos=True): the per-cell head is replaced by two slots per event (slot attention,
+Locatello et al. 2020). Two learned initial slots attend over the event's cells for three rounds: each cell's weight is
+split between the slots by a softmax (they compete for it) and scaled by log(1 + E/MeV); each slot is updated from the
+weighted mean of its cells (GRU + MLP). A cell's A share is the softmax of its final attention to the two slots, so a
+whole shower is assigned together. v2 still left 0.019 (class 0) and 0.079 (class 10) on pairs that share no or few
+cells, where the old model has 0.0025 and 0.042: telling which cluster a cell belongs to needs an event-level
+decision that per-cell offsets do not give.
+
+per_channel=C (arch "xyclsz4", with pos and slots): every channel has its own x-y filters instead of the shared,
+depth-and-width-modulated ones (PerChannelSliceConv); only for one fixed partition with C channels.
+
+pos=True (arch "xyclsz2"): the cells also get their tower position (x, y in m) as input, and at step 4 their offset
+from the energy centre of their slice and of the whole event (m). Without it (pos=False, the first version) a cell
+knows only its 3x3-convolution neighbourhood and the slice summaries, not where it lies relative to the rest: on
+val_opt the first version left an energy-weighted error of about 0.06 even on pairs with no shared cell (the old
+model: 0.0025), at every distance between the showers.
+"""
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from .net import mlp
+from .net3 import OFFSETS, DepthAttention, SliceConv, SparseFactorisedSegNet
+
+
+class PerChannelSliceConv(nn.Module):
+    """net3.SliceConv with its own 3x3 filters for every channel (only for one fixed partition with n_channels channels).
+    The channels are still computed together on the GPU: one matrix product per channel over that channel's cells."""
+
+    def __init__(self, d, n_channels):
+        super().__init__()
+        self.norm = nn.LayerNorm(d)
+        k = len(OFFSETS) * d
+        self.w1 = nn.Parameter(torch.randn(n_channels, k, d) * k ** -0.5)
+        self.b1 = nn.Parameter(torch.zeros(n_channels, d))
+        self.lin2 = nn.Linear(d, d)
+
+    def forward(self, h, nbr, geo, chan):
+        idx, valid = nbr
+        x = self.norm(h)
+        x = (torch.index_select(x, 0, idx.reshape(-1)).reshape(len(h), len(OFFSETS), -1) * valid[..., None]).reshape(len(h), -1)
+        y = x.new_empty((len(h), self.w1.shape[2]))
+        for c in range(self.w1.shape[0]):
+            sel = torch.nonzero(chan == c).squeeze(1)
+            if sel.numel():
+                y[sel] = x[sel] @ self.w1[c].to(x.dtype) + self.b1[c].to(x.dtype)
+        return h + self.lin2(F.silu(y))
+
+
+class XYClsZNet(nn.Module):
+    def __init__(self, d=96, xy_blocks=3, z_layers=4, heads=4, pos=False, slots=False, slot_iters=3, per_channel=None):
+        super().__init__()
+        self.d, self.use_pos, self.use_slots, self.slot_iters, self.per_channel = d, pos, slots, slot_iters, per_channel
+        self.token = mlp(6 if pos else 4, d, d)
+        conv = (lambda: PerChannelSliceConv(d, per_channel)) if per_channel else (lambda: SliceConv(d))
+        self.xy = nn.ModuleList([conv() for _ in range(xy_blocks)])
+        self.score = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, 1))
+        self.slice_in = mlp(d + 5, d, d)                 # pooled cells + (log E, x, y, spread, n cells) of the slice
+        self.z_pos = mlp(2, d, d)
+        layer = nn.TransformerEncoderLayer(d, heads, 4 * d, dropout=0.0, batch_first=True, norm_first=True)
+        self.z = nn.TransformerEncoder(layer, z_layers)
+        self.fuse = mlp(2 * d + (4 if pos else 0), d, d)
+        self.depth = DepthAttention(d)
+        self.xy_out = conv()
+        if slots:
+            self.slot_init = nn.Parameter(torch.randn(2, d) * 0.1)       # two different starts: the symmetry is broken
+            self.s_norm_in, self.s_norm_slot, self.s_norm_ff = nn.LayerNorm(d), nn.LayerNorm(d), nn.LayerNorm(d)
+            self.s_k, self.s_v, self.s_q = (nn.Linear(d, d, bias=False) for _ in range(3))
+            self.s_gru = nn.GRUCell(d, d)
+            self.s_ff = mlp(d, 2 * d, d)
+            self.s_scale = nn.Parameter(torch.tensor(1.0))                # temperature of the final assignment
+        else:
+            self.head = nn.Sequential(nn.LayerNorm(d), mlp(d, d, 1))
+
+    def forward(self, tb, pos, exists):
+        tw = tb["tower"]
+        B, C = int(tb["B"]), int(tb["C"])
+        geo = torch.stack([tb["z"], tb["w"]], 1)
+        x = pos[0][tb["tower_ix"][tw], tb["tower_iy"][tw]].float()          # tower position (m)
+        y = pos[1][tb["tower_ix"][tw], tb["tower_iy"][tw]].float()
+        feats = [tb["E"], tb["dens"], tb["z"], tb["w"]] + ([x, y] if self.use_pos else [])
+        h = self.token(torch.stack(feats, 1))
+        nbr = SparseFactorisedSegNet.neighbours(tb, tw)
+        conv_args = (tb["tok_c"],) if self.per_channel else ()
+        if self.per_channel and C != self.per_channel:
+            raise ValueError(f"this model has filters for {self.per_channel} channels, the readout has {C}")
+        for xy in self.xy:
+            h = xy(h, nbr, geo, *conv_args)
+        # CLS per slice: attention pooling over the cells of (event, channel)
+        sid = tb["tok_b"] * C + tb["tok_c"]
+        n_sl = B * C
+        s = self.score(h).squeeze(1).float()
+        smax = s.new_full((n_sl,), -1e30).scatter_reduce(0, sid, s, reduce="amax", include_self=True)
+        w = torch.exp(s - smax[sid])
+        wsum = w.new_zeros(n_sl).index_add_(0, sid, w)
+        a = (w / wsum[sid].clamp_min(1e-30)).to(h.dtype)
+        pooled = h.new_zeros((n_sl, self.d)).index_add_(0, sid, a[:, None] * h)
+        # physical summary of the slice: energy, energy-weighted centre (m) and spread, number of cells
+        E = tb["E"].float()
+        Es = E.new_zeros(n_sl).index_add_(0, sid, E)
+        cx = E.new_zeros(n_sl).index_add_(0, sid, E * x) / Es.clamp_min(1e-12)
+        cy = E.new_zeros(n_sl).index_add_(0, sid, E * y) / Es.clamp_min(1e-12)
+        r2 = E.new_zeros(n_sl).index_add_(0, sid, E * ((x - cx[sid]) ** 2 + (y - cy[sid]) ** 2)) / Es.clamp_min(1e-12)
+        nc = E.new_zeros(n_sl).index_add_(0, sid, torch.ones_like(E))
+        phys = torch.stack([torch.log1p(Es), cx, cy, r2.sqrt(), torch.log1p(nc)], 1).to(h.dtype)
+        cls = self.slice_in(torch.cat([pooled, phys], 1))
+        # positions of the slices along z (every token of a slice has the same depth and width)
+        sgeo = geo.new_zeros((n_sl, 2)).index_copy_(0, sid, geo)
+        seq = (cls + self.z_pos(sgeo)).view(B, C, self.d)
+        empty = (nc == 0).view(B, C)
+        empty[:, 0] &= ~empty.all(1)                    # never mask a whole event (no cells at all cannot happen)
+        ctx = self.z(seq, src_key_padding_mask=empty).reshape(n_sl, self.d)
+        if self.use_pos:
+            b = tb["tok_b"]
+            Ee = E.new_zeros(B).index_add_(0, b, E).clamp_min(1e-12)
+            ex = E.new_zeros(B).index_add_(0, b, E * x) / Ee
+            ey = E.new_zeros(B).index_add_(0, b, E * y) / Ee
+            off = torch.stack([x - cx[sid], y - cy[sid], x - ex[b], y - ey[b]], 1).to(h.dtype)
+            h = h + self.fuse(torch.cat([h, ctx[sid], off], 1))
+        else:
+            h = h + self.fuse(torch.cat([h, ctx[sid]], 1))
+        h = self.depth(h, (tw, tb["tok_c"], int(tb["n_towers"]), C), geo)
+        h = self.xy_out(h, nbr, geo, *conv_args)
+        if not self.use_slots:
+            return self.head(h).squeeze(1)
+        return self.slot_logit(h, tb, B)
+
+    def slot_logit(self, h, tb, B):
+        """Two-slot attention over the cells of every event; the logit of a cell's share of slot 0."""
+        b = tb["tok_b"]
+        x = self.s_norm_in(h)
+        k, v = self.s_k(x).float(), self.s_v(x).float()
+        w_e = torch.log1p(tb["E"].float())[:, None]                     # cell energy in MeV, a fixed transform
+        s = self.slot_init[None].expand(B, 2, self.d).float()
+        scale = self.d ** -0.5
+        for _ in range(self.slot_iters):
+            q = self.s_q(self.s_norm_slot(s)).float()
+            att = (torch.einsum("nd,nkd->nk", k, q[b]) * scale).softmax(1) * w_e
+            den = att.new_zeros(B, 2).index_add_(0, b, att)
+            num = v.new_zeros(B, 2, self.d).index_add_(0, b, att[:, :, None] * v[:, None, :])
+            upd = num / den.clamp_min(1e-6)[:, :, None]
+            s = self.s_gru(upd.reshape(-1, self.d), s.reshape(-1, self.d)).view(B, 2, self.d).float()
+            s = s + self.s_ff(self.s_norm_ff(s)).float()
+        q = self.s_q(self.s_norm_slot(s)).float()
+        logits = torch.einsum("nd,nkd->nk", k, q[b]) * scale
+        return (logits[:, 0] - logits[:, 1]) * self.s_scale

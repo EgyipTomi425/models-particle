@@ -91,3 +91,40 @@ def random_partitions(n, rng, C=13, p_identity=0.25, alpha=0.6):
             w[np.argsort(x - np.floor(x))[::-1][:rest]] += 1
         out[i, :C + 1] = np.concatenate([[0], np.cumsum(w)])
     return out
+
+
+def candidate_pool(set_name):
+    """Widths of the partitions evaluated so far (shortlist, hardware shortlist): a part of the readout-aware model's
+    training readouts, so that the model has seen every family it will be asked about."""
+    import pandas as pd
+    res = ro.hits.LIB / "readout" / "results" / "readout13" / set_name
+    pool = []
+    for f in (res / "shortlist.csv", res / "hw238" / "shortlist.csv"):
+        if f.exists():
+            pool += [[int(w) for w in r.widths.split()] for r in pd.read_csv(f).itertuples()]
+    return pool
+
+
+def mixed_partitions(n, rng, pool, p=(0.2, 0.3, 0.2, 0.3)):
+    """Cut arrays (n, 61) padded with L. Per pair, with probabilities p:
+    - the 60 single layers;
+    - a Dirichlet(0.6) 13-channel partition;
+    - a random ordering of the 2/3/8 multiset (4 x 2, 4 x 3, 5 x 8);
+    - a partition of the pool, with each of its cuts moved by -1, 0 or +1 where valid (so neighbours are seen too)."""
+    out = random_partitions(n, rng, p_identity=0.0)
+    kind = rng.choice(4, size=n, p=np.asarray(p) / np.sum(p))
+    out[kind == 0] = np.arange(L + 1)
+    hw = np.array([2] * 4 + [3] * 4 + [8] * 5)
+    for i in np.flatnonzero(kind == 2):
+        out[i] = L
+        out[i, :14] = np.concatenate([[0], np.cumsum(rng.permutation(hw))])
+    for i in np.flatnonzero(kind == 3):
+        w = np.asarray(pool[rng.integers(len(pool))])
+        cuts = np.concatenate([[0], np.cumsum(w)])
+        for c in rng.permutation(np.arange(1, len(cuts) - 1)):
+            d = rng.integers(-1, 2)
+            if cuts[c - 1] < cuts[c] + d < cuts[c + 1]:
+                cuts[c] += d
+        out[i] = L
+        out[i, :len(cuts)] = cuts
+    return out

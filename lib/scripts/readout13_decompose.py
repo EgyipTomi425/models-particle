@@ -47,10 +47,17 @@ def boot(x, n=1000, seed=0):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--set", default="pp_k0.2")
-    ap.add_argument("--frozen", default="frozen_val")
+    ap.add_argument("--frozen", default="frozen_val", help="folder, or folder1+folder2+... (e.g. the seeds), merged")
+    ap.add_argument("--metric", choices=("mae_w", "mae_w60"), default="mae_w60")
+    ap.add_argument("--out", default=None, help="output folder (default: the first one)")
     a = ap.parse_args()
     torch.set_num_threads(48)
-    z = np.load(RES / a.set / a.frozen / "per_event.npz")
+    zs = [np.load(RES / a.set / f / "per_event.npz") for f in a.frozen.split("+")]
+    for zz in zs[1:]:
+        if not np.array_equal(zz["pair"], zs[0]["pair"]):
+            raise ValueError("folders with other events")
+    z = {k: zz[k] for zz in reversed(zs) for k in zz.files}
+    z["files"] = list(z)
     P, cells, _, _ = ro.side_cells(a.set, ("val",))
     if not np.array_equal(P["pair"].to_numpy(), z["pair"]):
         raise ValueError("the evaluated events are not the val pairs in order")
@@ -59,11 +66,11 @@ def main():
     I, J, _ = pt.intervals(60)
     col = {(int(i), int(j)): c for c, (i, j) in enumerate(zip(I, J))}
     o60 = W[:, (J - I) == 1].sum(1)
-    sl = pd.read_csv(RES / a.set / "shortlist.csv")
-    widths = {r.name: [int(w) for w in r.widths.split()] for r in sl.itertuples()}
-    labels = sorted({k.split("|")[0] for k in z.files if "|seed" in k} - {REF})
-    seeds = sorted({int(k.split("|")[1][4:]) for k in z.files if k.startswith(REF + "|seed")})
-    ref = np.mean([z[f"{REF}|seed{s}|mae_w"] for s in seeds], 0)
+    from arch_compare import widths_of
+    labels = sorted({k.split("|")[0] for k in z["files"] if "|seed" in k} - {REF})
+    widths = {lab: [int(w) for w in widths_of(lab).split("-")] for lab in labels if widths_of(lab) != lab or "-" in lab}
+    seeds = sorted({int(k.split("|")[1][4:]) for k in z["files"] if k.startswith(REF + "|seed")})
+    ref = np.mean([z[f"{REF}|seed{s}|{a.metric}"] for s in seeds], 0)
     D = z["D"]
     rows = []
     for lab in labels:
@@ -72,7 +79,10 @@ def main():
         cuts = np.concatenate([[0], np.cumsum(widths[lab])])
         o = sum(W[:, col[(int(cuts[c]), int(cuts[c + 1]))]] for c in range(len(cuts) - 1))
         dO = np.maximum(o - o60, 0.0)
-        d = np.mean([z[f"{lab}|seed{s}|mae_w"] for s in seeds if f"{lab}|seed{s}|mae_w" in z.files], 0) - ref
+        have = [s for s in seeds if f"{lab}|seed{s}|{a.metric}" in z["files"]]
+        if have != seeds:           # the same seeds as the reference, so that the differences pair up
+            continue
+        d = np.mean([z[f"{lab}|seed{s}|{a.metric}"] for s in seeds], 0) - ref
         for kind, edges, x in (("dO", DO_BINS, dO), ("D", D_BINS, D)):
             for lo, hi in zip(edges[:-1], edges[1:]):
                 m = (x >= lo) & (x < hi)
@@ -85,12 +95,14 @@ def main():
         print(f"{lab:36s} events with dO = 0: {np.mean(dO == 0):.3f}; corr(dO, d) {r:+.3f}; d at dO = 0: {d[dO == 0].mean():+.4f}, "
               f"at dO > 0.01: {d[dO > 0.01].mean():+.4f}", flush=True)
     df = pd.DataFrame(rows)
-    out = RES / a.set / a.frozen
-    df.to_csv(out / "decomposition.csv", index=False, float_format="%.6g")
-    lines = ["| partition | ΔO bin | events | mean ΔO | ΔMAE_w [95 %] |", "|---|---|---|---|---|"]
+    out = RES / a.set / (a.out or a.frozen.split("+")[0])
+    out.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out / f"decomposition_{a.metric}.csv", index=False, float_format="%.6g")
+    lines = [f"Seeds {seeds}; metric {a.metric}; Δ = partition minus the 60-layer reference, per event, seeds averaged.", "",
+             f"| partition | ΔO bin | events | mean ΔO | Δ{a.metric} [95 %] |", "|---|---|---|---|---|"]
     for r in df[df.bin_kind == "dO"].itertuples():
         lines.append(f"| {r.partition} | [{r.lo:g}, {r.hi:g}) | {r.events} | {r.mean_dO:.4f} | {r.d_mae_w:+.4f} [{r.ci_lo:+.4f}, {r.ci_hi:+.4f}] |")
-    (out / "decomposition.md").write_text("\n".join(lines) + "\n")
+    (out / f"decomposition_{a.metric}.md").write_text("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":

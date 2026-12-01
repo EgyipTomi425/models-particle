@@ -50,6 +50,8 @@ az impulzusokat nem nézte.
 
 A futás az H200-on másodpercekig tart; az 1. menet a p–p 3,9 · 10¹⁰ tanító párjára (20 %-os tároló) kb. 1 s.
 
+A `--count-only` kapcsolóval csak az 1. menet fut le. Ilyenkor a program azt is megszámolja, hogy binenként hány zápornak van párja egy adott osztályban és partnerbinben (`participation.csv`, `participation_any.csv`). Párt nem választ, és pár sem készül. Ebből becsülhető, legfeljebb hány, különböző záporokból álló pár lehet egy tervben (például egyetlen átfedési osztály az impulzuscellákon egyenletesen).
+
 A fordítás, a futtatás, a kapcsolók és a kimenetek leírása a `README.md`-ben van.
 
 ## Eredmények (2026-12-01, a kiegyensúlyozott fájlok 20 %-a; alapértelmezett kiosztás)

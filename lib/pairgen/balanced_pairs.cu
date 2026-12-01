@@ -210,17 +210,22 @@ __global__ void pair_kernel(int same, int base, int len, const int32_t* rows, co
                             const int32_t* a_key, const int32_t* a_ncell, const int8_t* a_bin, const int32_t* cols,
                             const int32_t* b_ncell, const int8_t* b_bin, const int32_t* cellptr,
                             const uint16_t* list, unsigned long long* counts, const float* q, uint64_t seed,
-                            Cand* out, unsigned long long* n_out, unsigned long long cap) {
+                            Cand* out, unsigned long long* n_out, unsigned long long cap,
+                            unsigned int* flags_a = nullptr, unsigned int* flags_b = nullptr) {
     extern __shared__ int smem[];
     int* acc = smem;
     unsigned int* hist = reinterpret_cast<unsigned int*>(smem + len);
+    unsigned int* rowflag = hist + NBIN * NCLS;          // pass 1 with flags: the row's classes per partner bin
     const int r = blockIdx.x;
     const int lo = same ? max(0, r + 1 - base) : 0;
     if (lo >= len) return;
     const int a = rows[r];
     for (int t = threadIdx.x; t < len; t += blockDim.x) acc[t] = 0;
-    if (!PASS2)
+    if (!PASS2) {
         for (int t = threadIdx.x; t < NBIN * NCLS; t += blockDim.x) hist[t] = 0u;
+        if (flags_a)
+            for (int t = threadIdx.x; t < NBIN; t += blockDim.x) rowflag[t] = 0u;
+    }
     __syncthreads();
     const int warp = threadIdx.x >> 5, lane = threadIdx.x & 31, nwarps = blockDim.x >> 5;
     for (int64_t i = a_ptr[a] + warp; i < a_ptr[a + 1]; i += nwarps) {
@@ -239,6 +244,10 @@ __global__ void pair_kernel(int same, int base, int len, const int32_t* rows, co
         const int bb = b_bin[b];
         if (!PASS2) {
             atomicAdd(&hist[bb * NCLS + c], 1u);
+            if (flags_a) {
+                atomicOr(&rowflag[bb], 1u << c);
+                atomicOr(&flags_b[static_cast<size_t>(b) * NBIN + ba], 1u << c);
+            }
         } else {
             const float qq = q[(ba * NBIN + bb) * NCLS + c];
             if (qq > 0.f && pair_uniform(seed, static_cast<uint32_t>(a), static_cast<uint32_t>(b)) < qq) {
@@ -251,6 +260,9 @@ __global__ void pair_kernel(int same, int base, int len, const int32_t* rows, co
         __syncthreads();
         for (int t = threadIdx.x; t < NBIN * NCLS; t += blockDim.x)
             if (hist[t]) atomicAdd(&counts[static_cast<size_t>(ba) * NBIN * NCLS + t], static_cast<unsigned long long>(hist[t]));
+        if (flags_a)
+            for (int t = threadIdx.x; t < NBIN; t += blockDim.x)
+                if (rowflag[t]) atomicOr(&flags_a[static_cast<size_t>(a) * NBIN + t], rowflag[t]);
     }
 }
 
@@ -266,6 +278,7 @@ struct Options {
     uint64_t seed = 20261201;
     int chunk = 24576;
     double subsample = 1.0;
+    bool count_only = false;   // pass 1 only, plus the distinct showers per (bin, partner bin, class); no pairs
 };
 
 Options parse(int argc, char** argv) {
@@ -288,6 +301,7 @@ Options parse(int argc, char** argv) {
         else if (k == "--seed") o.seed = std::stoull(val());
         else if (k == "--chunk") o.chunk = std::stoi(val());
         else if (k == "--subsample") o.subsample = std::stod(val());
+        else if (k == "--count-only") o.count_only = true;
         else throw std::runtime_error("unknown option " + k);
     }
     if (o.store_a.empty() || o.store_b.empty() || o.out.empty()) throw std::runtime_error("--store-a, --store-b and --out are required");
@@ -431,20 +445,31 @@ int main(int argc, char** argv) {
             CUDA_CHECK(cudaGetLastError());
         }
         CUDA_CHECK(cudaDeviceSynchronize());
-        const size_t smem = static_cast<size_t>(o.chunk) * sizeof(int) + NBIN * NCLS * sizeof(unsigned int);
+        const size_t smem = static_cast<size_t>(o.chunk) * sizeof(int) + NBIN * NCLS * sizeof(unsigned int) + NBIN * sizeof(unsigned int);
         CUDA_CHECK(cudaFuncSetAttribute(pair_kernel<false>, cudaFuncAttributeMaxDynamicSharedMemorySize, static_cast<int>(smem)));
         CUDA_CHECK(cudaFuncSetAttribute(pair_kernel<true>, cudaFuncAttributeMaxDynamicSharedMemorySize, static_cast<int>(smem)));
         // pass 1: exact counts by (bin of the row shower, bin of the column shower, class)
         unsigned long long* d_counts;
         CUDA_CHECK(cudaMalloc(&d_counts, NBIN * NBIN * NCLS * sizeof(unsigned long long)));
         CUDA_CHECK(cudaMemset(d_counts, 0, NBIN * NBIN * NCLS * sizeof(unsigned long long)));
+        unsigned int *d_flags_a = nullptr, *d_flags_b = nullptr;
+        if (o.count_only) {
+            CUDA_CHECK(cudaMalloc(&d_flags_a, A.event.size() * NBIN * sizeof(unsigned int)));
+            CUDA_CHECK(cudaMemset(d_flags_a, 0, A.event.size() * NBIN * sizeof(unsigned int)));
+            if (same) {
+                d_flags_b = d_flags_a;
+            } else {
+                CUDA_CHECK(cudaMalloc(&d_flags_b, B.event.size() * NBIN * sizeof(unsigned int)));
+                CUDA_CHECK(cudaMemset(d_flags_b, 0, B.event.size() * NBIN * sizeof(unsigned int)));
+            }
+        }
         for (int h = 0; h < nchunk; ++h) {
             const int base = h * o.chunk, len = std::min(o.chunk, nCcol - base);
             const int grid = same ? std::min(nR, base + len - 1) : nR;
             if (grid <= 0) continue;
             pair_kernel<false><<<grid, BLOCK, smem>>>(same, base, len, d_rows, A.d_ptr, A.d_key, A.d_ncell, A.d_bin, d_cols,
                                                       B.d_ncell, B.d_bin, d_cellptr[h], d_list[h], d_counts, nullptr, o.seed,
-                                                      nullptr, nullptr, 0ull);
+                                                      nullptr, nullptr, 0ull, d_flags_a, d_flags_b);
             CUDA_CHECK(cudaGetLastError());
         }
         CUDA_CHECK(cudaDeviceSynchronize());
@@ -467,6 +492,57 @@ int main(int argc, char** argv) {
             for (int k = 0; k < NCLS; ++k)
                 std::fprintf(favail, "%s,%d,%d,%d,%llu\n", SPLIT_NAME[s], cells[c].i, cells[c].j, 10 * k,
                              avail[static_cast<size_t>(c) * NCLS + k]);
+        if (o.count_only) {
+            // distinct showers with at least one partner of a class, per (own bin, partner bin, class) and per (own bin,
+            // class) over all partner bins; no candidates, no selection
+            std::FILE* fpart = std::fopen((o.out + "/participation.csv").c_str(), s == 0 ? "w" : "a");
+            if (s == 0) std::fprintf(fpart, "split,side,bin,partner_bin,overlap,showers\n");
+            std::FILE* fany = std::fopen((o.out + "/participation_any.csv").c_str(), s == 0 ? "w" : "a");
+            if (s == 0) std::fprintf(fany, "split,side,bin,overlap,showers\n");
+            for (int side = 0; side < (same ? 1 : 2); ++side) {
+                const std::vector<int32_t>& ids = side == 0 ? rows : cols;
+                const Store& st = side == 0 ? A : B;
+                std::vector<unsigned int> fl(st.event.size() * NBIN);
+                CUDA_CHECK(cudaMemcpy(fl.data(), side == 0 ? d_flags_a : d_flags_b, fl.size() * sizeof(unsigned int),
+                                      cudaMemcpyDeviceToHost));
+                std::vector<long> per(static_cast<size_t>(NBIN) * NBIN * NCLS, 0), any(static_cast<size_t>(NBIN) * NCLS, 0);
+                for (int32_t id : ids) {
+                    const int bi = st.bin[id];
+                    unsigned int all = 0u;
+                    for (int j = 0; j < NBIN; ++j) {
+                        const unsigned int f = fl[static_cast<size_t>(id) * NBIN + j];
+                        all |= f;
+                        for (int k = 0; k < NCLS; ++k)
+                            if (f & (1u << k)) ++per[(static_cast<size_t>(bi) * NBIN + j) * NCLS + k];
+                    }
+                    for (int k = 0; k < NCLS; ++k)
+                        if (all & (1u << k)) ++any[static_cast<size_t>(bi) * NCLS + k];
+                }
+                for (int i = 0; i < NBIN; ++i)
+                    for (int k = 0; k < NCLS; ++k) {
+                        std::fprintf(fany, "%s,%c,%d,%d,%ld\n", SPLIT_NAME[s], side == 0 ? 'A' : 'B', i, 10 * k,
+                                     any[static_cast<size_t>(i) * NCLS + k]);
+                        for (int j = 0; j < NBIN; ++j)
+                            if (per[(static_cast<size_t>(i) * NBIN + j) * NCLS + k])
+                                std::fprintf(fpart, "%s,%c,%d,%d,%d,%ld\n", SPLIT_NAME[s], side == 0 ? 'A' : 'B', i, j, 10 * k,
+                                             per[(static_cast<size_t>(i) * NBIN + j) * NCLS + k]);
+                    }
+            }
+            std::fclose(fpart);
+            std::fclose(fany);
+            logf("%s: participation written (count only)", SPLIT_NAME[s]);
+            CUDA_CHECK(cudaFree(d_flags_a));
+            if (!same) CUDA_CHECK(cudaFree(d_flags_b));
+            for (int h = 0; h < nchunk; ++h) {
+                CUDA_CHECK(cudaFree(d_cellptr[h]));
+                CUDA_CHECK(cudaFree(d_list[h]));
+            }
+            CUDA_CHECK(cudaFree(d_cnt));
+            CUDA_CHECK(cudaFree(d_counts));
+            CUDA_CHECK(cudaFree(d_rows));
+            CUDA_CHECK(cudaFree(d_cols));
+            continue;
+        }
         std::vector<float> q(NBIN * NBIN * NCLS, 0.f);
         double expect_out = 0.0;
         for (int i = 0; i < NBIN; ++i)

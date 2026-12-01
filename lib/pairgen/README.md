@@ -74,6 +74,7 @@ Options:
 | `--class-weight-max` | 1 | bound of the class-weight ratio: 1 = equal shares inside every cell; a large value = equal class totals |
 | `--seed` | 20261201 | seed of all random choices |
 | `--subsample` | 1 | share of the showers used (tests) |
+| `--count-only` | off | pass 1 only: `availability.csv` plus the distinct showers with a partner per (bin, partner bin, class) in `participation.csv` and per (bin, class) in `participation_any.csv`; no candidates, no pairs |
 
 ## Outputs (`--out`)
 
@@ -83,6 +84,7 @@ Options:
 - `availability.csv`: the exact number of pairs per (split, bin A, bin B, class), all classes 0–100 %.
 - `allocation.csv`: per (split, cell, class) the availability, stored candidates, fitted number and selected number.
 - `summary.json`: parameters, per-split totals, class targets and weights, reuse histogram.
+- With `--count-only`: `participation.csv` (split, side, bin, partner bin, class, number of showers of the bin with at least one partner of that class in the partner bin) and `participation_any.csv` (the same over all partner bins). They bound how many pairs of distinct showers a design can have, e.g. one overlap class spread evenly over the momentum cells.
 - `lib/scripts/pairs_report.py` writes `report.md` and figures next to them.
 
 ## Results (2026-12-01, 20 % of each balanced file; default allocation)

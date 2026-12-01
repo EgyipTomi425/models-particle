@@ -135,6 +135,7 @@ def event_metrics(p, tb):
         mae_channel=zero().index_add_(0, tb["tok_b"], w_tok * (po - f_tok).abs()).cpu().numpy(),
         ea_rel=(ea_hat / ea_true - 1.0).cpu().numpy(),
         floor_layer=zero().index_add_(0, cb, w_cell * (f_tok[ct] - tb["cell_f"]).abs()).cpu().numpy(),
+        decisiveness=zero().index_add_(0, cb, w_cell * (2.0 * p[ct] - 1.0).abs()).cpu().numpy(),   # as readout13_frozen
         swapped=swap.cpu().numpy(),
         lost=(tb["lost"] / (tb["lost"] + tb["E_tot"]).clamp_min(1e-30)).cpu().numpy(),
     )
@@ -191,13 +192,16 @@ def train(model, store, train_ids, sampler, epochs=8, batch=32, lr=3e-4, seed=0,
 
 
 @torch.no_grad()
-def evaluate(model, store, ids, cuts, batch=64):
-    """Per-event metrics of the events `ids` under the partition `cuts` (dict of numpy arrays, in the order of ids)."""
+def evaluate(model, store, ids, cuts, batch=64, amp=True):
+    """Per-event metrics of the events `ids` under the partition `cuts` (dict of numpy arrays, in the order of ids).
+
+    amp: bf16 autocast as in training. It is not deterministic: two runs differ by ~1e-3 per event (mean |diff| of the
+    layer MAE, 2026-12-01), ~2e-5 on a 15k-event mean; amp=False evaluates in fp32."""
     pos, ex = store.pos.float(), store.exists
     parts = []
     for s in range(0, len(ids), batch):
         tb = store.batch(ids[s:s + batch], cuts)
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
             logit = model(tb, pos, ex)
         parts.append(event_metrics(torch.sigmoid(logit.float()), tb))
     return {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
