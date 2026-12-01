@@ -103,7 +103,7 @@ def main():
     profile = np.bincount(c["k"][cell_tv].astype(np.int64), weights=(c["ea"] + c["eb"])[cell_tv], minlength=L)
     named = candidates(W_tv, profile)
     for spec_ in a.extra:
-        lab, ws = spec_.split("=")
+        lab, ws = spec_.rsplit("=", 1)
         named[lab] = pt.cuts_from_widths([int(x) for x in ws.split(",")])
     sfx = f"_net3_gs_synth{a.synth}" + (f"_thr{a.threshold_mip:g}mip" if a.threshold_mip else "")
     ckdir = rm.CACHE / "readout_models" / name

@@ -132,7 +132,7 @@ def main():
     }
     named = dict(named_all[k] for k in a.partitions)
     for spec_ in a.extra:
-        lab, ws = spec_.split("=")
+        lab, ws = spec_.rsplit("=", 1)
         named[lab] = pt.cuts_from_widths([int(x) for x in ws.split(",")])
     for label, cuts in named.items():
         log(f"  {label:42s} widths {np.diff(cuts).tolist()}")

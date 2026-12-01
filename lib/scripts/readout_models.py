@@ -164,7 +164,7 @@ def main():
     if a.partitions is not None:                       # an empty list keeps only the --max-widths partitions
         named = {short[k]: named[short[k]] for k in a.partitions}
     for spec_ in a.extra:
-        lab, ws = spec_.split("=")
+        lab, ws = spec_.rsplit("=", 1)
         widths_ = [int(x) for x in ws.split(",")]
         if sum(widths_) != L or min(widths_) < 1:
             raise ValueError(f"widths of {lab} do not make a partition of {L} layers")

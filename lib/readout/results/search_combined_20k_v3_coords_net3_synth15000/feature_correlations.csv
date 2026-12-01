@@ -1,0 +1,7 @@
+feature,spearman_all_candidates,spearman_random_only
+first channel width,-0.1013,0.0481
+channels within layers 0-10,0.4790,-0.0121
+channels within layers 0-20,0.5169,-0.0549
+max width,0.7349,0.4764
+last channel width,0.6084,0.0464
+channels behind layer 30,-0.5346,0.0013

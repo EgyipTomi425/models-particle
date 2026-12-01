@@ -338,3 +338,17 @@ A padló egy tökéletes csatornaszintű predikció (p_c = a csatorna f_A-ja) r�
 - **Ok:** egy vágás gradiense a veszteség azonnali változását látja: a csatorna célértéke ott tisztább, ahol f_A nem változik a mélységgel. Azt nem látja, hogy a finomabb bemenet mit ad a hálózatnak újratanítás után.
 
 **Klasszikus szegmentálás két záportengellyel** (`axes.py`). Energiával súlyozott EM két egyenest illeszt (az IP-n át vagy szabadon) a kiolvasási cellákra, és a cellákat a tengelytől mért oldalirányú távolságuk szerint osztja ki. 120 val_opt eseményen egy csatornával a legjobb (0,207), mind a 60 réteggel rosszabb (0,220–0,232). Egyetlen Gauss oldalprofillal nem használja a mélységet, így nem az alapján rangsorolja a felosztásokat, hogy mennyi információt őriznek meg.
+
+## A tanítási veszteség többet számít, mint a felosztás
+
+A tanult felosztással közösen tanított hálózatot egy kontrollal vetettük össze: ugyanaz a kód, rögzített felosztással (`readout_learned.py --lr-part 0`).
+
+| futás | felosztás | rétegszintű MAE (val_opt) |
+|---|---|---|
+| közel egyenletesről tanult felosztás | 1 2 1 13 14 8 3 3 2 4 3 4 2 | 0,1512 |
+| ugyanez a tanítás, közel egyenletesen rögzített felosztással | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0,1510 |
+| specialista (csak keresztentrópia), közel egyenletes | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0,1633 |
+
+- A felosztás tanulása semmit nem tesz hozzá. A hibát a veszteségfüggvény csökkenti: a keresztentrópia mellett maga a rétegszintű MAE is szerepel benne, a straight-through kóddal tanítva.
+- Ez kb. 0,012-vel csökkenti a metrikát, többel, mint bármelyik itt mért különbség a 13 csatornás felosztások között. Ebben a vizsgálatban minden specialista csak keresztentrópiával tanult.
+- Hogy a felosztások sorrendje a jobb veszteséggel is megmarad-e, azt ugyanilyen rögzített tanítással ellenőrizzük a háttérmérték optimumára, a szélesség ≤ 8 és ≤ 12 felosztásra és a B-re (`results/learned_*`; a számok lent, ha elkészültek).

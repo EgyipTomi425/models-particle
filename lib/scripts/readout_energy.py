@@ -122,7 +122,7 @@ def main():
     if a.max_widths:
         named.update(width_family(COMBINED[a.particle], a.max_widths))
     for spec_ in a.extra:
-        lab, ws = spec_.split("=")
+        lab, ws = spec_.rsplit("=", 1)
         named[lab] = pt.cuts_from_widths([int(x) for x in ws.split(",")])
     if a.pairs_optima:
         rp = pd.read_csv(RESULTS / f"oracle_pairs_{a.particle}" / "ranges.csv").set_index("range")

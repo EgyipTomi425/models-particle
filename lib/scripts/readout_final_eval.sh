@@ -5,8 +5,9 @@ set -x
 PY=/home/user/.venv/bin/python
 X1="learned ST from uniform=1,2,1,13,14,8,3,3,2,4,3,4,2"
 X2="search best=1,1,2,2,1,3,2,3,5,9,13,8,10"
+X3="pairs optimum 0-80=4,3,2,2,2,2,3,3,3,4,5,8,19"
 for split in val test; do
-    $PY lib/scripts/readout_compare.py --split $split --extra "$X1" "$X2"
+    $PY lib/scripts/readout_compare.py --split $split --extra "$X1" "$X2" "$X3"
     $PY lib/scripts/readout_compare.py --split $split --threshold-mip 0.25
     $PY lib/scripts/readout_compare.py --split $split --dataset combined_20k_v3_coords_pion
 done

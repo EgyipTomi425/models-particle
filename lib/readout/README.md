@@ -334,3 +334,17 @@ The floor is the per-layer MAE of a perfect channel-level prediction (p_c = f_A 
 - **Reason:** the gradient of a cut sees the immediate change of the loss: a channel's target is purer when the channel is placed where f_A does not change with depth. It does not see what finer inputs give the network after retraining.
 
 **Classical segmentation with two shower axes** (`axes.py`). Energy-weighted EM fits two straight lines (through the IP, or free) to the readout cells and assigns cells by their lateral distance. On 120 val_opt events it is best with one channel (0.207) and worse with all 60 layers (0.220–0.232). With a single Gaussian lateral profile it does not use the depth, so it does not rank partitions by the information they keep.
+
+## The training loss matters more than the partition
+
+The jointly trained network of the learned partition was tested against a control: the same code, with the partition frozen (`readout_learned.py --lr-part 0`).
+
+| run | partition | per-layer MAE (val_opt) |
+|---|---|---|
+| partition learned from near uniform | 1 2 1 13 14 8 3 3 2 4 3 4 2 | 0.1512 |
+| the same training, partition frozen at near uniform | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0.1510 |
+| specialist (cross-entropy only), near uniform | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0.1633 |
+
+- Learning the partition adds nothing. What lowers the error is the loss: the cross-entropy plus the per-layer MAE itself, trained through the straight-through code.
+- This lowers the metric by about 0.012, more than any difference between 13-channel partitions measured here. All specialists in this study were trained with the cross-entropy only.
+- Whether the ranking of the partitions holds under the better loss is checked with the same frozen training for the oracle optimum, widths ≤ 8, ≤ 12 and B (`results/learned_*`; numbers below once finished).
