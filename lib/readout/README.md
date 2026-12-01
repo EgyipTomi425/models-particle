@@ -272,3 +272,62 @@ Only events in which both showers deposit in the group count.
 - B, whose back channels are 8 layers wide, is not distinguishable from all 60 layers in the loss.
 - The oracle optimum is better than B only below 5 GeV/c, thanks to its finer front.
 - The spread between trainings has not been measured yet; seeds will follow.
+
+## Partition-conditioned network over 426 candidates
+
+`scripts/readout_search.py` trains one net3 with new pairs on random 13-channel partitions:
+- Dirichlet widths in random order;
+- the same sorted from fine to coarse;
+- perturbed oracle candidates.
+
+The network then evaluates 426 candidates:
+- the oracle optimum for every maximum width W = 5 … 60;
+- the 200 best oracle partitions (k-best dynamic programme, checked against enumeration);
+- 200 random partitions;
+- B, equal quantiles, near uniform and geometric widths.
+
+val_opt is split into two halves by event number. Selection uses half A, values are given on half B. The rankings of the two halves agree (Spearman 0.80). Results (`results/search_combined_20k_v3_coords_net3_synth15000/`):
+
+| candidates | per-layer MAE on half B |
+|---|---|
+| oracle optimum with W ≤ 14 (W = 5 … 14) | 0.1622 – 0.1627 |
+| oracle optimum with W = 15 … 31 | 0.1633 – 0.1640 |
+| oracle optimum with W ≥ 32 (the unconstrained optimum has W = 36) | 0.1650 – 0.1663 |
+| the 200 best oracle partitions | 0.1650 ± 0.0007 |
+| 200 random partitions | 0.1633 (mean) |
+| near uniform / B / equal quantiles | 0.1620 / 0.1628 / 0.1649 |
+
+- Spearman between the oracle η and the network's MAE over all candidates: −0.28.
+- **Compared with the oracle optimum** on half B (paired by event), the best partitions are lower by 0.003 [0.0015, 0.0045], among them W ≤ 6, 8, 10, 12 and the local-search results.
+- **The local search** (±1 moves of one cut from the three best candidates on half A) improves half A by at most 0.0006 and half B by at most 0.0012; the optimum is broad and flat.
+- The conditioned network sees the near-uniform partitions often in training, which may favour them. The specialists (below) do not have this bias.
+
+## The floor of each partition and the networks' error
+
+The floor is the per-layer MAE of a perfect channel-level prediction (p_c = f_A of the channel). It is the part of the error that merging alone causes. `results/floors_val.csv` (val_opt) gives:
+
+| partition | widths | floor | oracle η |
+|---|---|---|---|
+| oracle optimum | 1 1 2 1 1 1 2 2 2 2 3 6 36 | 0.0134 | 0.166 |
+| widths ≤ 12 | 1 1 2 2 2 2 2 3 3 6 12 12 12 | 0.0149 | 0.175 |
+| widths ≤ 8 | 2 2 2 2 2 2 3 5 8 8 8 8 8 | 0.0188 | 0.216 |
+| constraint B | 2 2 2 2 3 3 3 3 8 8 8 8 8 | 0.0189 | 0.216 |
+| near uniform | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0.0283 | 0.353 |
+| ePIC readout (C = 7) | 5 5 10 10 10 10 10 | 0.0353 | 0.471 |
+| one channel | 60 | 0.0651 | 1 |
+
+- The floor ranks the partitions like the oracle.
+- The networks' errors are around 0.16, an order of magnitude above every floor. Most of their error is in predicting the fractions, not in the merging.
+- The oracle optimum has the lowest floor but, among the networks below, the highest error of the 13-channel partitions. Finer channels at the back help the prediction more than the extra merging costs.
+
+## Methods tried and not used as criteria
+
+**Partition learned jointly with the network** (`learned.py`, `scripts/readout_learned.py`). The 12 cuts are continuous parameters: layers belong to channels with a sigmoid membership of temperature τ, and the per-layer error is written with that membership. At τ → 0 the soft batch reproduces the hard tokens exactly (checked: same tokens, same metric).
+- **Soft membership (τ 2 → 0.05):** the cuts drift to the empty back and give 1 1 1 1 1 47 2 1 1 1 1 1 1. At high τ every cut blurs its neighbours, which is cheapest where there is no energy.
+- **Straight-through** (hard partition forward, soft gradient):
+  - from near uniform it ends at 1 2 1 13 14 8 3 3 2 4 3 4 2; the jointly trained network scores 0.1512 on val_opt;
+  - from the oracle optimum it ends at 1 1 1 1 1 34 4 4 5 3 1 2 2.
+- **Check with standard training:** a specialist trained in the standard way on the first learned partition scores 0.1638 (seed 0), not better than the oracle-type partitions below. The 0.1512 belongs to the joint training, which also optimises the per-layer error directly.
+- **Reason:** the gradient of a cut sees the immediate change of the loss: a channel's target is purer when the channel is placed where f_A does not change with depth. It does not see what finer inputs give the network after retraining.
+
+**Classical segmentation with two shower axes** (`axes.py`). Energy-weighted EM fits two straight lines (through the IP, or free) to the readout cells and assigns cells by their lateral distance. On 120 val_opt events it is best with one channel (0.207) and worse with all 60 layers (0.220–0.232). With a single Gaussian lateral profile it does not use the depth, so it does not rank partitions by the information they keep.

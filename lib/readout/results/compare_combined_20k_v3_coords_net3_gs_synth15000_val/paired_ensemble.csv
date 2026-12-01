@@ -1,0 +1,5 @@
+a,b,ensemble_a,ensemble_b,mean_diff,ci_lo,ci_hi
+every layer (C = 60),every layer (C = 60),0.15803,0.15803,0,0,0
+oracle optimum (DP),every layer (C = 60),0.166037,0.15803,0.00800701,0.00674122,0.00928101
+every layer (C = 60),oracle optimum (DP),0.15803,0.166037,-0.00800701,-0.00931846,-0.00674322
+oracle optimum (DP),oracle optimum (DP),0.166037,0.166037,0,0,0

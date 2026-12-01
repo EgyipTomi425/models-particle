@@ -43,6 +43,29 @@ def candidates(W_tv, profile):
     return out
 
 
+@torch.no_grad()
+def ensemble(models, store, ids, cuts, batch=64):
+    """Per-event metrics of the mean prediction of several models (the same tokens for all of them)."""
+    parts = []
+    for s in range(0, len(ids), batch):
+        tb = store.batch(ids[s:s + batch], cuts)
+        ps = []
+        for m in models:
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                ps.append(torch.sigmoid(m(tb, store.pos.float(), store.exists).float()).double())
+        # each network labels the two showers arbitrarily (permutation-invariant training): before averaging, turn every
+        # member per event to the orientation that agrees best with the first member (no truth is used)
+        w = tb["E64"] / tb["E_tot"][tb["tok_b"]]
+        zero = lambda: torch.zeros(int(tb["B"]), dtype=torch.float64, device=w.device)  # noqa: E731
+        p = ps[0].clone()
+        for q in ps[1:]:
+            same = zero().index_add_(0, tb["tok_b"], w * (q - ps[0]).abs())
+            flip = zero().index_add_(0, tb["tok_b"], w * (1 - q - ps[0]).abs())
+            p += torch.where((flip < same)[tb["tok_b"]], 1 - q, q)
+        parts.append(tr.event_metrics(p / len(ps), tb))
+    return {k: np.concatenate([q[k] for q in parts]) for k in parts[0]}
+
+
 def hier_boot(a_runs, b_runs, n=2000, seed=0):
     """a_runs, b_runs: lists of per-event arrays (one per seed). Mean difference and 95 % interval."""
     rng = np.random.default_rng(seed)
@@ -84,11 +107,11 @@ def main():
         named[lab] = pt.cuts_from_widths([int(x) for x in ws.split(",")])
     sfx = f"_net3_gs_synth{a.synth}" + (f"_thr{a.threshold_mip:g}mip" if a.threshold_mip else "")
     ckdir = rm.CACHE / "readout_models" / name
-    runs, rows = {}, []
+    runs, rows, ens, per_event = {}, [], {}, {}
     for label, cuts in named.items():
         tag = "spec_" + "".join(ch if ch.isalnum() else "_" for ch in label).strip("_").lower()
         paths = sorted(ckdir.glob(f"{tag}{sfx}_seed*.pt"))
-        res = []
+        res, models = [], []
         for p in paths:
             info = json.loads(p.with_suffix(".json").read_text())
             if info.get("max_loss_increase", 0) > 0.05:
@@ -98,16 +121,23 @@ def main():
             model.eval()
             m = tr.evaluate(model, store, ids, cuts)
             res.append(m["mae_layer"])
+            per_event[p.stem] = np.stack([m["mae_layer"], m["ea_rel"]])
             rows.append(dict(partition=label, widths=" ".join(map(str, np.diff(cuts))), checkpoint=p.name, mae_layer=m["mae_layer"].mean(),
-                             ea_abs_median=float(np.median(np.abs(m["ea_rel"]))), lost=float(np.mean(m["lost"]))))
-            del model
-            torch.cuda.empty_cache()
+                             ea_abs_median=float(np.nanmedian(np.abs(m["ea_rel"]))), lost=float(np.mean(m["lost"]))))
+            models.append(model)
+        if len(models) > 1:
+            ens[label] = ensemble(models, store, ids, cuts)["mae_layer"]
+            print(f"  {label}: ensemble of {len(models)} seeds {ens[label].mean():.4f}", flush=True)
+        del models
+        torch.cuda.empty_cache()
         if res:
             runs[label] = res
             print(f"{label:28s} {len(res)} seed(s): " + " ".join(f"{r.mean():.4f}" for r in res), flush=True)
     out = rm.RESULTS / f"compare_{name}{sfx}_{a.split}"
     out.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(out / "checkpoints.csv", index=False, float_format="%.6g")
+    np.savez(out / "per_event.npz", event_number=c["event_number"][ids.cpu().numpy()], overlap_class=ov[ids.cpu().numpy()],
+             **per_event)
     comps = []
     for ref in ("every layer (C = 60)", "oracle optimum (DP)"):
         if ref not in runs:
@@ -119,6 +149,18 @@ def main():
             comps.append(dict(a=label, b=ref, seeds_a=len(res), seeds_b=len(runs[ref]), mean_diff=d, ci_lo=lo, ci_hi=hi))
             print(f"  {label} - {ref}: {d:+.4f} [{lo:+.4f}, {hi:+.4f}] (seeds {len(res)} vs {len(runs[ref])})")
     pd.DataFrame(comps).to_csv(out / "paired_hierarchical.csv", index=False, float_format="%.6g")
+    if ens:
+        rng = np.random.default_rng(0)
+        er = []
+        for ref in ("every layer (C = 60)", "oracle optimum (DP)"):
+            if ref not in ens:
+                continue
+            for label, v in ens.items():
+                d = v - ens[ref]
+                bs = np.array([d[rng.integers(0, len(d), len(d))].mean() for _ in range(2000)])
+                er.append(dict(a=label, b=ref, ensemble_a=v.mean(), ensemble_b=ens[ref].mean(), mean_diff=d.mean(),
+                               ci_lo=np.quantile(bs, 0.025), ci_hi=np.quantile(bs, 0.975)))
+        pd.DataFrame(er).to_csv(out / "paired_ensemble.csv", index=False, float_format="%.6g")
 
 
 if __name__ == "__main__":

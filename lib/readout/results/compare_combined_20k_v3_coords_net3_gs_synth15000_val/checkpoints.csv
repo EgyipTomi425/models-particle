@@ -1,0 +1,11 @@
+partition,widths,checkpoint,mae_layer,ea_abs_median,lost
+every layer (C = 60),1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1,spec_every_layer__c___60_net3_gs_synth15000_seed0.pt,0.160536,0.0364098,0
+every layer (C = 60),1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1,spec_every_layer__c___60_net3_gs_synth15000_seed1.pt,0.157848,0.0367711,0
+every layer (C = 60),1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1,spec_every_layer__c___60_net3_gs_synth15000_seed2.pt,0.154499,0.0366638,0
+oracle optimum (DP),1 1 2 1 1 1 2 2 2 2 3 6 36,spec_oracle_optimum__dp_net3_gs_synth15000_seed0.pt,0.169382,0.041974,0
+oracle optimum (DP),1 1 2 1 1 1 2 2 2 2 3 6 36,spec_oracle_optimum__dp_net3_gs_synth15000_seed1.pt,0.165683,0.0406806,0
+oracle optimum (DP),1 1 2 1 1 1 2 2 2 2 3 6 36,spec_oracle_optimum__dp_net3_gs_synth15000_seed2.pt,0.161887,0.0426177,0
+"optimum, widths <= 6",2 3 2 3 3 5 6 6 6 6 6 6 6,spec_optimum__widths____6_net3_gs_synth15000_seed0.pt,0.162374,0.0385694,0
+"optimum, widths <= 8",2 2 2 2 2 2 3 5 8 8 8 8 8,spec_optimum__widths____8_net3_gs_synth15000_seed0.pt,0.159609,0.0387117,0
+"optimum, widths <= 10 (A)",1 1 2 2 2 2 2 3 5 10 10 10 10,spec_optimum__widths____10__a_net3_gs_synth15000_seed0.pt,0.167103,0.0433279,0
+"optimum, widths <= 12",1 1 2 2 2 2 2 3 3 6 12 12 12,spec_optimum__widths____12_net3_gs_synth15000_seed0.pt,0.158662,0.0376287,0

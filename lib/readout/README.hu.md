@@ -276,3 +276,62 @@ Csak azok az események számítanak, amelyekben mindkét zápor ad energiát a 
 - A B, amelynek hátsó csatornái 8 rétegesek, veszteségben nem különböztethető meg a 60 rétegtől.
 - A háttérmérték optimuma csak 5 GeV/c alatt jobb a B-nél, a finomabb eleje miatt.
 - A tanítások közti szórást még nem mértük; seedek következnek.
+
+## Felosztásra kondicionált hálózat 426 jelöltön
+
+A `scripts/readout_search.py` egyetlen net3-at tanít új párokkal, véletlen 13 csatornás felosztásokon:
+- Dirichlet-szélességek véletlen sorrendben;
+- ugyanezek finomtól durváig rendezve;
+- perturbált háttérmérték-jelöltek.
+
+A hálózat ezután 426 jelöltet értékel ki:
+- a háttérmérték optimuma minden W = 5 … 60 maximális szélességre;
+- a háttérmérték 200 legjobb felosztása (k-legjobb dinamikus programozás, teljes felsorolással ellenőrizve);
+- 200 véletlen felosztás;
+- a B, az egyenlő kvantilisek, a közel egyenletes és a geometriai szélességek.
+
+A val_opt-ot az eseményszám alapján két félre bontjuk. A kiválasztás az A félen történik, az értékeket a B félen adjuk meg. A két fél rangsora egyezik (Spearman 0,80). Eredmények (`results/search_combined_20k_v3_coords_net3_synth15000/`):
+
+| jelöltek | rétegszintű MAE a B félen |
+|---|---|
+| a háttérmérték optimuma W ≤ 14-gyel (W = 5 … 14) | 0,1622 – 0,1627 |
+| a háttérmérték optimuma W = 15 … 31-gyel | 0,1633 – 0,1640 |
+| a háttérmérték optimuma W ≥ 32-vel (a korlát nélküli optimumban W = 36) | 0,1650 – 0,1663 |
+| a háttérmérték 200 legjobb felosztása | 0,1650 ± 0,0007 |
+| 200 véletlen felosztás | 0,1633 (átlag) |
+| közel egyenletes / B / egyenlő kvantilisek | 0,1620 / 0,1628 / 0,1649 |
+
+- Spearman-korreláció a háttérmérték η-ja és a hálózat MAE-je között, az összes jelöltre: −0,28.
+- **A háttérmérték optimumához képest** a B félen (eseményenként párosítva) a legjobb felosztások 0,003-mal [0,0015; 0,0045] kisebb hibájúak; ilyenek a W ≤ 6, 8, 10, 12 és a lokális keresés eredményei.
+- **A lokális keresés** (a három legjobb A-félbeli jelöltből egy-egy vágás ±1 mozgatása) az A felet legfeljebb 0,0006-tal, a B felet legfeljebb 0,0012-vel javítja; az optimum széles és lapos.
+- A kondicionált hálózat a tanítás során gyakran látja a közel egyenletes felosztásokat, ez kedvezhet nekik. A (lent szereplő) specialistáknál ez a torzítás nincs.
+
+## Az egyes felosztások padlója és a hálózatok hibája
+
+A padló egy tökéletes csatornaszintű predikció (p_c = a csatorna f_A-ja) rétegszintű MAE-je. Ez a hibának az a része, amelyet egyedül az összevonás okoz. A `results/floors_val.csv` (val_opt) szerint:
+
+| felosztás | szélességek | padló | háttérmérték η |
+|---|---|---|---|
+| a háttérmérték optimuma | 1 1 2 1 1 1 2 2 2 2 3 6 36 | 0,0134 | 0,166 |
+| szélesség ≤ 12 | 1 1 2 2 2 2 2 3 3 6 12 12 12 | 0,0149 | 0,175 |
+| szélesség ≤ 8 | 2 2 2 2 2 2 3 5 8 8 8 8 8 | 0,0188 | 0,216 |
+| B korlát | 2 2 2 2 3 3 3 3 8 8 8 8 8 | 0,0189 | 0,216 |
+| közel egyenletes | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0,0283 | 0,353 |
+| ePIC kiolvasás (C = 7) | 5 5 10 10 10 10 10 | 0,0353 | 0,471 |
+| egy csatorna | 60 | 0,0651 | 1 |
+
+- A padló ugyanúgy rendezi a felosztásokat, mint a háttérmérték.
+- A hálózatok hibája 0,16 körül van, egy nagyságrenddel minden padló fölött. A hibájuk nagy része a hányadok előrejelzéséből adódik, nem az összevonásból.
+- A háttérmérték optimumának a legkisebb a padlója, a lenti hálózatoknál mégis ennek a legnagyobb a hibája a 13 csatornás felosztások közül. A hátsó csatornák finomsága többet segít az előrejelzésen, mint amennyibe a többlet-összevonás kerül.
+
+## Kipróbált, de kritériumként nem használt módszerek
+
+**A hálózattal együtt tanult felosztás** (`learned.py`, `scripts/readout_learned.py`). A 12 vágás folytonos paraméter: a rétegek τ hőmérsékletű szigmoid tagsággal tartoznak a csatornákhoz, és a rétegszintű hiba is ezzel a tagsággal van felírva. τ → 0-nál a puha batch pontosan visszaadja a kemény tokeneket (ellenőrizve: ugyanazok a tokenek, ugyanaz a metrika).
+- **Puha tagság (τ 2 → 0,05):** a vágások az üres hátsó részbe vándorolnak, az eredmény 1 1 1 1 1 47 2 1 1 1 1 1 1. Magas τ-nál minden vágás elmossa a szomszédait, és ez ott a legolcsóbb, ahol nincs energia.
+- **Straight-through** (előre a kemény felosztás, hátra a puha gradiens):
+  - közel egyenletesről indulva 1 2 1 13 14 8 3 3 2 4 3 4 2 lesz a végeredmény, a közösen tanított hálózat 0,1512-t ér el a val_opt-on;
+  - a háttérmérték optimumáról indulva 1 1 1 1 1 34 4 4 5 3 1 2 2.
+- **Ellenőrzés standard tanítással:** az első tanult felosztásra a szokásos módon tanított specialista 0,1638-at ér el (0-s seed), ami nem jobb a lenti háttérmérték-típusú felosztásoknál. A 0,1512 a közös tanításé, amely a rétegszintű hibát közvetlenül is optimalizálja.
+- **Ok:** egy vágás gradiense a veszteség azonnali változását látja: a csatorna célértéke ott tisztább, ahol f_A nem változik a mélységgel. Azt nem látja, hogy a finomabb bemenet mit ad a hálózatnak újratanítás után.
+
+**Klasszikus szegmentálás két záportengellyel** (`axes.py`). Energiával súlyozott EM két egyenest illeszt (az IP-n át vagy szabadon) a kiolvasási cellákra, és a cellákat a tengelytől mért oldalirányú távolságuk szerint osztja ki. 120 val_opt eseményen egy csatornával a legjobb (0,207), mind a 60 réteggel rosszabb (0,220–0,232). Egyetlen Gauss oldalprofillal nem használja a mélységet, így nem az alapján rangsorolja a felosztásokat, hogy mennyi információt őriznek meg.
