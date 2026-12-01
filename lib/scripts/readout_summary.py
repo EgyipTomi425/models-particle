@@ -71,9 +71,16 @@ def main():
     for extra in ("_seeds", "_maxwidth", "_w6seeds", "_w8seeds"):
         for w, r in specialists(f"models_combined_20k_v3_coords_net3_gs_synth15000{extra}").items():
             crit["seg"].setdefault(w, r)
-    # merge all seeds of the 0-20 GeV specialists over the run directories
-    frames = []
-    for d in sorted(RES.glob("models_combined_20k_v3_coords_net3_gs_synth15000*")):
+    # the comparison over all checkpoints (scripts/readout_compare.py) is the authoritative source when it exists
+    cmp_file = RES / "compare_combined_20k_v3_coords_net3_gs_synth15000_val" / "checkpoints.csv"
+    if cmp_file.exists():
+        t = pd.read_csv(cmp_file)
+        crit["seg"] = {w: dict(mean=g.mae_layer.mean(), sd=g.mae_layer.std(ddof=1) if len(g) > 1 else np.nan, n=len(g),
+                               label=g.partition.iloc[0], ea=g.ea_abs_median.mean()) for w, g in t.groupby("widths")}
+        frames = []
+    else:
+        frames = []
+    for d in sorted(RES.glob("models_combined_20k_v3_coords_net3_gs_synth15000*")) if not cmp_file.exists() else []:
         if "thr" in d.name:
             continue
         f = d / "specialists_val.csv"

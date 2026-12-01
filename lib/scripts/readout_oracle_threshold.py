@@ -63,7 +63,7 @@ def pair_cells(d, pairs):
                 E_tot=np.bincount(ev, weights=e, minlength=len(pairs)))
 
 
-def pairs_mode(particle, mip):
+def pairs_mode(particle, mip, device="cuda"):
     """The threshold oracle on the 0-80 GeV/c pairs of scripts/readout_oracle_pairs.py, per momentum range."""
     d = dict(np.load(CACHE / f"readout_single_{particle}_k0.05.npz"))
     src = HERE.parents[1] / "readout" / "results" / f"oracle_pairs_{particle}"
@@ -77,7 +77,7 @@ def pairs_mode(particle, mip):
         EA, EB, col_ev, E_tot = columns(c)
         W0 = None
         for t in THRESHOLDS:
-            parts = costs(EA, EB, col_ev, E_tot, t * mip)
+            parts = costs(EA, EB, col_ev, E_tot, t * mip, dev=device)
             Wmix, Wlost = parts["mixed"].mean(0), parts["lost"].mean(0)
             W = Wmix + Wlost
             Ws[f"{rname}|{t}"] = W
@@ -135,10 +135,11 @@ def main():
     ap.add_argument("--datasets", nargs="+", default=["combined_20k_v3_coords", "combined_20k_v3_coords_pion"])
     ap.add_argument("--mip", type=float, default=0.675e-3, help="1 MIP in GeV")
     ap.add_argument("--pairs-from", default=None, help="particle: use the 0-80 GeV/c pairs of readout_oracle_pairs.py instead")
+    ap.add_argument("--device", default="cuda", help="cuda or cpu (cpu when the GPU is busy)")
     a = ap.parse_args()
     RES.mkdir(parents=True, exist_ok=True)
     if a.pairs_from:
-        pairs_mode(a.pairs_from, a.mip)
+        pairs_mode(a.pairs_from, a.mip, a.device)
         return
     rows, curves, Ws_comb = [], {}, {}
     for name in a.datasets:
@@ -151,7 +152,7 @@ def main():
         W0_ref = z["Wm"][np.searchsorted(z["event_number"], c["event_number"])][tv].mean(0)
         _, _, flat = pt.intervals(L)
         for t in THRESHOLDS:
-            parts = costs(EA, EB, col_ev, E_tot, t * a.mip)
+            parts = costs(EA, EB, col_ev, E_tot, t * a.mip, dev=a.device)
             Wmix, Wlost = parts["mixed"][tv].mean(0), parts["lost"][tv].mean(0)
             W = Wmix + Wlost
             Ws_comb[f"{name}__{t}"] = W

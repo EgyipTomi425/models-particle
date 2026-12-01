@@ -243,6 +243,9 @@ A pion hasonló, kicsit mélyebb.
 | `scripts/readout_oracle_classes.py` | a háttérmérték átfedési osztályonként | `results/<adathalmaz>/overlap_class_optima.csv` |
 | `scripts/readout_transverse.py` | a háttérmérték toronycsoportosításokra | `results/transverse/` |
 | `scripts/readout_summary.py` | minden kritérium felosztásonként | `results/summary_partitions.csv` |
+| `scripts/readout_depth_errors.py` | hol keletkezik mélységben a hálózatok rétegszintű hibája (rétegcsoportonként, seedekre átlagolva) | `results/depth_errors/` |
+| `scripts/readout_axes.py` | a klasszikus kéttengelyes szegmentálás (kipróbálva, nem kritérium) | `results/axes_*` |
+| `scripts/readout_queue.sh` | GPU-feladatsor memóriakorláttal, az éjszakai futásokhoz | – |
 
 ## Hogyan válik szét A és B a mélységgel
 

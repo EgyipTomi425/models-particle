@@ -239,6 +239,9 @@ Pions are similar, slightly deeper.
 | `scripts/readout_oracle_classes.py` | the oracle per overlap class | `results/<dataset>/overlap_class_optima.csv` |
 | `scripts/readout_transverse.py` | the oracle for tower groupings | `results/transverse/` |
 | `scripts/readout_summary.py` | all criteria per partition | `results/summary_partitions.csv` |
+| `scripts/readout_depth_errors.py` | where in depth the networks' per-layer error arises (per layer group, mean over seeds) | `results/depth_errors/` |
+| `scripts/readout_axes.py` | the classical two-axis segmentation (tried, not a criterion) | `results/axes_*` |
+| `scripts/readout_queue.sh` | a GPU job queue with a memory limit, used for the night runs | – |
 
 ## How A and B separate with depth
 
