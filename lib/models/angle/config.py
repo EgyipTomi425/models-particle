@@ -15,7 +15,9 @@ THETA_SPREAD_SCALE = 0.05
 # time since the particle's first voxel: a shower develops along its direction at ~c, so the
 # time gradient points along the incident direction, which the translated frame otherwise
 # only shows through the shower shape
-USE_TIME_CHANNEL = True
+# Off by default: the contribution time must never be a model input (team rule of 2026-12-01; research
+# only). Set True only to reload a checkpoint trained with it.
+USE_TIME_CHANNEL = False
 TIME_CLIP_NS = 50.0
 TIME_SCALE_NS = 10.0
 GRADCAM_MODE = "abs_grad_act"
@@ -60,9 +62,8 @@ REQUIRED_COLUMNS = [
     "incoming_phi_B",
     "incoming_momentum_A",
     "incoming_momentum_B",
-    "earliest_contribution_time_A",
-    "earliest_contribution_time_B",
 ]
+TIME_COLUMNS = ["earliest_contribution_time_A", "earliest_contribution_time_B"]
 SPLIT_COLUMNS = ["cellID"]
 SEPARATE_SHARED_HITS = True
 # Where the network's theta estimate starts from before the learned residual:

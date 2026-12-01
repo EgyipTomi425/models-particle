@@ -46,7 +46,7 @@ class ParticleHitTable:
                 take("earliest_contribution_time_B", np.float64),
                 take("earliest_contribution_time_A", np.float64),
             )
-            if "earliest_contribution_time_A" in df.columns
+            if cfg.USE_TIME_FEATURE and "earliest_contribution_time_A" in df.columns
             else None
         )
         event_ids = event_ids[order]
@@ -107,17 +107,13 @@ class VoxelStore(SparseVoxels):
             off_x = table.x_std - centre(table.ix)
             off_y = table.y_std - centre(table.iy)
             off_z = table.z_std - centre(table.iz)
-            t_first = np.full(n, np.inf)
-            np.minimum.at(t_first, table.hit_particle, table.time)
-            t_rel = np.clip(table.time - t_first[table.hit_particle], 0.0, cfg.TIME_CLIP_NS)
-            hits = np.column_stack(
-                (
-                    e / float(hit_scale),
-                    np.hypot(off_x, off_y) / bin_size,
-                    off_z / bin_size,
-                    t_rel / cfg.TIME_SCALE_NS,
-                )
-            ).astype(np.float32)
+            feats = [e / float(hit_scale), np.hypot(off_x, off_y) / bin_size, off_z / bin_size]
+            if cfg.USE_TIME_FEATURE:
+                t_first = np.full(n, np.inf)
+                np.minimum.at(t_first, table.hit_particle, table.time)
+                t_rel = np.clip(table.time - t_first[table.hit_particle], 0.0, cfg.TIME_CLIP_NS)
+                feats.append(t_rel / cfg.TIME_SCALE_NS)
+            hits = np.column_stack(feats).astype(np.float32)
             _, channels["slots"] = hit_slots(key, e, hits, self.n_slots)
         super().__init__(ukey // g3, ukey % g3, n, g, bin_size, channels)
         self.hit_voxel = vox

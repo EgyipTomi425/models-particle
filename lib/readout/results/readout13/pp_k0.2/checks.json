@@ -1,0 +1,44 @@
+{
+ "dp_unit_test": {
+  "free": {
+   "dp": 0.903132514247207,
+   "brute_force": 0.903132514247207,
+   "equal": true
+  },
+  "widths<=4": {
+   "dp": 1.18135146344992,
+   "brute_force": 1.18135146344992,
+   "equal": true
+  }
+ },
+ "split_audit": {
+  "A": {
+   "train&val": 0,
+   "train&test": 0,
+   "val&test": 0
+  },
+  "B": {
+   "train&val": 0,
+   "train&test": 0,
+   "val&test": 0
+  },
+  "any side": {
+   "train&val": 0,
+   "train&test": 0,
+   "val&test": 0
+  },
+  "disjoint": true
+ },
+ "oracle_bounds": {
+  "O60": 0.025980363564995734,
+  "O1": 0.07197813897841328,
+  "O60_from_cuts": 0.02598036356499574,
+  "identity_equal": true,
+  "within": true,
+  "n": 12
+ },
+ "control_dO0": {
+  "skipped": "no frozen_val/per_event.npz yet"
+ },
+ "energy_conservation": "checked in readout13_frozen.py for every partition (assert, rtol 1e-9) and on a sample: 6e-14"
+}

@@ -37,10 +37,14 @@ class ParticleHitTable:
         self.iy = take("iy", np.int64)
         self.iz = take("iz", np.int64)
         is_b = is_b[order]
-        self.time = np.where(
-            is_b,
-            take("earliest_contribution_time_B", np.float64),
-            take("earliest_contribution_time_A", np.float64),
+        self.time = (
+            np.where(
+                is_b,
+                take("earliest_contribution_time_B", np.float64),
+                take("earliest_contribution_time_A", np.float64),
+            )
+            if cfg.USE_TIME_CHANNEL
+            else None
         )
         event_ids = event_ids[order]
         self.combined_events = np.unique(event_ids)
@@ -117,10 +121,13 @@ class VoxelStore(SparseVoxels):
         theta2 = np.bincount(inv, weights=e * theta_hit * theta_hit, minlength=m) / e_safe
         theta_spread = np.sqrt(np.maximum(theta2 - theta_v * theta_v, 0.0))
         pid = ukey // g3
-        t_vox = np.minimum.reduceat(table.time[sort_idx], group_start)
-        t_event = np.full(n, np.inf)
-        np.minimum.at(t_event, pid, t_vox)
-        t_rel = np.clip(t_vox - t_event[pid], 0.0, cfg.TIME_CLIP_NS)
+        if cfg.USE_TIME_CHANNEL:
+            t_vox = np.minimum.reduceat(table.time[sort_idx], group_start)
+            t_event = np.full(n, np.inf)
+            np.minimum.at(t_event, pid, t_vox)
+            t_rel = np.clip(t_vox - t_event[pid], 0.0, cfg.TIME_CLIP_NS)
+        else:
+            t_rel = np.zeros(m)                         # not an input (USE_TIME_CHANNEL off)
         super().__init__(
             pid,
             ukey % g3,

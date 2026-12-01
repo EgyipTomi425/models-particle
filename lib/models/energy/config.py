@@ -45,14 +45,18 @@ MODEL_CFG = dict(
     # (scripts/ablations.py energy_calo_context switches it on)
     calo_context=False,
     # software compensation: the most energetic hits of every voxel (energy, in-voxel
-    # position, time since the shower's first hit) pooled into 8 input channels
-    hit_features=4,
+    # position; the time since the shower's first hit only with USE_TIME_FEATURE) pooled into 8
+    # input channels; the pipeline sets hit_features from USE_TIME_FEATURE
+    hit_features=3,
     hit_channels=8,
     hit_hidden=32,
 )
 # hit slots per voxel: at 32³ a voxel holds 5 hits on average in the detector frame (99 %:
 # 31) and 1.4 in the translated/local frames (99 %: 3)
 HIT_SLOTS_BY_SYSTEM = {"absolute": 16, "trans": 4, "local": 4}
+# Off by default: the contribution time must never be a model input (team rule of 2026-12-01; research
+# only). With it off the hit slots carry 3 features. Set True only to reload a checkpoint trained with it.
+USE_TIME_FEATURE = False
 TIME_CLIP_NS = 50.0
 TIME_SCALE_NS = 10.0
 LR = 0.0003
@@ -71,7 +75,6 @@ REQUIRED_COLUMNS = [
     TARGET_COLUMN_PREFIX + "B",
     "incoming_theta_A",
     "incoming_theta_B",
-    "earliest_contribution_time_A",
-    "earliest_contribution_time_B",
 ]
+TIME_COLUMNS = ["earliest_contribution_time_A", "earliest_contribution_time_B"]
 OPTIONAL_COLUMNS = ["cellID", "overlap"]

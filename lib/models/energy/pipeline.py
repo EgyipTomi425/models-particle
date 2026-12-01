@@ -73,6 +73,7 @@ class Pipeline(ModelPipeline):
                 cfg.MODEL_CFG,
                 grid_size=cfg.GRID_SIZE,
                 hit_slots=cfg.HIT_SLOTS_BY_SYSTEM[coord_system],
+                hit_features=4 if cfg.USE_TIME_FEATURE else 3,
             )
         else:
             coord_system = meta["coord_system"]
@@ -84,6 +85,7 @@ class Pipeline(ModelPipeline):
 
         columns = (
             cfg.REQUIRED_COLUMNS
+            + (cfg.TIME_COLUMNS if cfg.USE_TIME_FEATURE else [])
             + list(coords.get(coord_system).columns)
             + [c for c in cfg.OPTIONAL_COLUMNS if c in df.columns]
         )

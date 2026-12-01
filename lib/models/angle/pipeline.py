@@ -77,7 +77,11 @@ class Pipeline(ModelPipeline):
         self.label = f"AngleCNN3D ({coord_system})"
         self.grid_size = cfg.GRID_SIZE if train else meta["model_kwargs"]["grid_size"]
 
-        columns = cfg.REQUIRED_COLUMNS + list(coords.get(coord_system).columns)
+        columns = (
+            cfg.REQUIRED_COLUMNS
+            + (cfg.TIME_COLUMNS if cfg.USE_TIME_CHANNEL else [])
+            + list(coords.get(coord_system).columns)
+        )
         if cfg.SEPARATE_SHARED_HITS:
             columns += cfg.SPLIT_COLUMNS
             columns += [c for c in ("source_event_A", "source_event_B") if c in df.columns]

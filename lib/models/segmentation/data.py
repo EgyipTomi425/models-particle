@@ -27,7 +27,12 @@ class HitTable:
         self.x_std = df["x_std"].to_numpy(np.float32)
         self.y_std = df["y_std"].to_numpy(np.float32)
         self.z_std = df["z_std"].to_numpy(np.float32)
-        self.is_a = (df["particle_origin"].to_numpy() == "A").astype(np.float32)
+        # frac_a: energy share of A in a hit whose cell both showers reached (cells merged as a
+        # readout sees them); without it every hit belongs to A or B by particle_origin
+        if "frac_a" in df.columns:
+            self.is_a = df["frac_a"].to_numpy(np.float32)
+        else:
+            self.is_a = (df["particle_origin"].to_numpy() == "A").astype(np.float32)
         self.ix = df["ix"].to_numpy(np.int64)
         self.iy = df["iy"].to_numpy(np.int64)
         self.iz = df["iz"].to_numpy(np.int64)

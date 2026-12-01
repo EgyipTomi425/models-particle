@@ -37,7 +37,15 @@ def _components(a, b, n):
 
 
 def validation_events(df, val_fraction, seed):
-    """Boolean Series over the sorted event numbers: True for validation."""
+    """Boolean Series over the sorted event numbers: True for validation.
+
+    A table with a "split" column (e.g. the balanced pair sets of lib/pairgen) brings its own split:
+    the events marked "val" are the validation events and nothing is drawn.
+    """
+    if "split" in df.columns:
+        is_val = df.groupby("event_number", sort=True)["split"].first() == "val"
+        print(f"Given split: {int(is_val.sum()):,} validation / {int((~is_val).sum()):,} other events")
+        return is_val
     missing = [c for c in KEY_COLUMNS if c not in df.columns]
     if missing:
         raise KeyError(f"The grouped split needs the columns {missing}")
