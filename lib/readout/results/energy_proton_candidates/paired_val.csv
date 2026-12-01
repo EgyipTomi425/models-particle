@@ -1,0 +1,4 @@
+partition,minus,mean_diff,ci_lo,ci_hi
+"optimum, widths <= 12",every layer (C = 60),0.106209,0.0346238,0.196444
+learned ST from uniform,every layer (C = 60),0.161337,0.0703188,0.264782
+search best,every layer (C = 60),0.0785948,0.0192469,0.141535

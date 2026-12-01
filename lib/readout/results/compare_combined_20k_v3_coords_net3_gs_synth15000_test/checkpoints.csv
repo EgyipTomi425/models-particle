@@ -1,0 +1,26 @@
+partition,widths,checkpoint,mae_layer,ea_abs_median,lost
+every layer (C = 60),1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1,spec_every_layer__c___60_net3_gs_synth15000_seed0.pt,0.158875,0.0342785,0
+every layer (C = 60),1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1,spec_every_layer__c___60_net3_gs_synth15000_seed1.pt,0.157508,0.0363404,0
+every layer (C = 60),1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1,spec_every_layer__c___60_net3_gs_synth15000_seed2.pt,0.154411,0.0338684,0
+oracle optimum (DP),1 1 2 1 1 1 2 2 2 2 3 6 36,spec_oracle_optimum__dp_net3_gs_synth15000_seed0.pt,0.169224,0.0421423,0
+oracle optimum (DP),1 1 2 1 1 1 2 2 2 2 3 6 36,spec_oracle_optimum__dp_net3_gs_synth15000_seed1.pt,0.164194,0.0385723,0
+oracle optimum (DP),1 1 2 1 1 1 2 2 2 2 3 6 36,spec_oracle_optimum__dp_net3_gs_synth15000_seed2.pt,0.160104,0.0387061,0
+"optimum, widths 2/3/8 (B)",2 2 2 2 3 3 3 3 8 8 8 8 8,spec_optimum__widths_2_3_8__b_net3_gs_synth15000_seed0.pt,0.159361,0.038204,0
+"optimum, widths 2/3/8 (B)",2 2 2 2 3 3 3 3 8 8 8 8 8,spec_optimum__widths_2_3_8__b_net3_gs_synth15000_seed1.pt,0.163249,0.0393518,0
+"optimum, widths 2/3/8 (B)",2 2 2 2 3 3 3 3 8 8 8 8 8,spec_optimum__widths_2_3_8__b_net3_gs_synth15000_seed2.pt,0.164857,0.0382661,0
+near uniform,5 4 5 4 5 5 4 5 5 4 5 4 5,spec_near_uniform_net3_gs_synth15000_seed0.pt,0.162576,0.0367434,0
+near uniform,5 4 5 4 5 5 4 5 5 4 5 4 5,spec_near_uniform_net3_gs_synth15000_seed1.pt,0.157544,0.0370789,0
+near uniform,5 4 5 4 5 5 4 5 5 4 5 4 5,spec_near_uniform_net3_gs_synth15000_seed2.pt,0.158939,0.038138,0
+"optimum, widths <= 6",2 3 2 3 3 5 6 6 6 6 6 6 6,spec_optimum__widths____6_net3_gs_synth15000_seed0.pt,0.161464,0.0349332,0
+"optimum, widths <= 8",2 2 2 2 2 2 3 5 8 8 8 8 8,spec_optimum__widths____8_net3_gs_synth15000_seed0.pt,0.159977,0.0358896,0
+"optimum, widths <= 8",2 2 2 2 2 2 3 5 8 8 8 8 8,spec_optimum__widths____8_net3_gs_synth15000_seed1.pt,0.158984,0.0387459,0
+"optimum, widths <= 8",2 2 2 2 2 2 3 5 8 8 8 8 8,spec_optimum__widths____8_net3_gs_synth15000_seed2.pt,0.165647,0.036485,0
+"optimum, widths <= 10 (A)",1 1 2 2 2 2 2 3 5 10 10 10 10,spec_optimum__widths____10__a_net3_gs_synth15000_seed0.pt,0.165145,0.0406279,0
+"optimum, widths <= 12",1 1 2 2 2 2 2 3 3 6 12 12 12,spec_optimum__widths____12_net3_gs_synth15000_seed0.pt,0.156695,0.0329736,0
+"optimum, widths <= 15",1 1 2 1 2 2 2 2 3 4 10 15 15,spec_optimum__widths____15_net3_gs_synth15000_seed0.pt,0.172413,0.044849,0
+learned ST from uniform,1 2 1 13 14 8 3 3 2 4 3 4 2,spec_learned_st_from_uniform_net3_gs_synth15000_seed0.pt,0.162139,0.0364965,0
+learned ST from uniform,1 2 1 13 14 8 3 3 2 4 3 4 2,spec_learned_st_from_uniform_net3_gs_synth15000_seed1.pt,0.177473,0.0472088,0
+learned ST from uniform,1 2 1 13 14 8 3 3 2 4 3 4 2,spec_learned_st_from_uniform_net3_gs_synth15000_seed2.pt,0.174138,0.0481964,0
+search best,1 1 2 2 1 3 2 3 5 9 13 8 10,spec_search_best_net3_gs_synth15000_seed0.pt,0.165883,0.0384277,0
+search best,1 1 2 2 1 3 2 3 5 9 13 8 10,spec_search_best_net3_gs_synth15000_seed1.pt,0.158862,0.0383772,0
+pairs optimum 0-80,4 3 2 2 2 2 3 3 3 4 5 8 19,spec_pairs_optimum_0_80_net3_gs_synth15000_seed0.pt,0.159552,0.0356543,0

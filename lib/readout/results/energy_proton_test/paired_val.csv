@@ -1,0 +1,13 @@
+partition,minus,mean_diff,ci_lo,ci_hi
+oracle optimum (DP),every layer (C = 60),0.212246,0.138208,0.320704
+"optimum, widths 2/3/8 (B)",every layer (C = 60),0.145194,0.0707749,0.233659
+near uniform,every layer (C = 60),0.160769,0.106475,0.223805
+"ePIC readout, 7 segments",every layer (C = 60),0.174341,0.117856,0.239435
+"optimum, widths <= 8",every layer (C = 60),0.10309,0.036994,0.18294
+"optimum, widths <= 10 (A)",every layer (C = 60),0.145077,0.0723119,0.248524
+"optimum, widths <= 12",every layer (C = 60),0.11648,0.0668498,0.170654
+"optimum, widths <= 15",every layer (C = 60),0.151099,0.0863854,0.226684
+learned ST from uniform,every layer (C = 60),0.176185,0.112162,0.266425
+search best,every layer (C = 60),0.127512,0.054159,0.227414
+optimum of 0-80 GeV pairs,every layer (C = 60),0.137464,0.089988,0.183294
+"optimum of 0-80 GeV pairs, widths <= 15",every layer (C = 60),0.133471,0.0704884,0.205026

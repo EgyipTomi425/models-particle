@@ -1,0 +1,10 @@
+{
+ "showers": {
+  "train": 70124,
+  "val": 15117,
+  "test": 15055
+ },
+ "synth": 30000,
+ "epochs": 8,
+ "seeds": 2
+}

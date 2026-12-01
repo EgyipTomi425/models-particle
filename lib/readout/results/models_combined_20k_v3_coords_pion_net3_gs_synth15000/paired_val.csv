@@ -1,0 +1,12 @@
+a,b,metric,mean_diff,ci_lo,ci_hi
+oracle optimum (DP),every layer (C = 60),mae_layer,-0.00975509,-0.0114723,-0.00789816
+oracle optimum (DP),every layer (C = 60),mae_channel,-0.0180328,-0.0199272,-0.0160439
+oracle optimum (DP),every layer (C = 60),abs_ea_rel,-0.202707,-0.373225,-0.0630382
+"optimum, widths <= 8",every layer (C = 60),mae_layer,-0.00158345,-0.0030552,-0.000116486
+"optimum, widths <= 8",every layer (C = 60),mae_channel,-0.0102397,-0.0118999,-0.00864494
+"optimum, widths <= 8",every layer (C = 60),abs_ea_rel,-0.0301796,-0.144644,0.0616716
+"optimum, widths <= 15",every layer (C = 60),mae_layer,-0.000287838,-0.00226451,0.00176388
+"optimum, widths <= 15",every layer (C = 60),mae_channel,-0.00886185,-0.0109492,-0.00660359
+"optimum, widths <= 15",every layer (C = 60),abs_ea_rel,-0.072034,-0.213138,0.0266501
+"optimum, widths <= 8",oracle optimum (DP),mae_layer,0.00817164,0.00649755,0.00979005
+"optimum, widths <= 15",oracle optimum (DP),mae_layer,0.00946725,0.00762427,0.0112989

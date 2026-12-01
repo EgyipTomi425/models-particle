@@ -1,0 +1,9 @@
+a,b,seeds_a,seeds_b,mean_diff,ci_lo,ci_hi
+oracle optimum (DP),every layer (C = 60),1,1,-0.00978158,-0.0114855,-0.00790589
+"optimum, widths <= 8",every layer (C = 60),1,1,-0.00160347,-0.0030261,-0.000142034
+"optimum, widths <= 12",every layer (C = 60),1,1,0.00443445,0.00252085,0.00629256
+"optimum, widths <= 15",every layer (C = 60),1,1,-0.000331982,-0.00229884,0.00171671
+every layer (C = 60),oracle optimum (DP),1,1,0.00978158,0.00790589,0.0114855
+"optimum, widths <= 8",oracle optimum (DP),1,1,0.0081781,0.00651332,0.00980212
+"optimum, widths <= 12",oracle optimum (DP),1,1,0.014216,0.0122245,0.0162989
+"optimum, widths <= 15",oracle optimum (DP),1,1,0.00944959,0.0076045,0.0112681

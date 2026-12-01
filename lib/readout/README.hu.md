@@ -86,7 +86,40 @@ bootstrap-gyakorisága).
   - más eseménykeverékek (0–80 GeV/c, vegyes részecsketípusok);
   - hardverrészletek (a B korlát minden toronyra ugyanazt a felosztást feltételezi).
 
-# 2. lépés: szegmentációs hálózatok a hurokban (folyamatban)
+# 2. lépés: hálózatok a hurokban és más kritériumok
+
+## A 2. lépés összefoglalója (amit a mérések mutatnak; a fizikai következtetések a csapatéi)
+
+- **A háttérmérték optimuma az eseménykeveréktől függ.**
+  - A kombinált fájlokon (0–20 GeV/c, kiegyensúlyozott átfedési osztályok) a felosztással befolyásolható rész 92 %-a a 20 és 30 %-os átfedési osztályból jön, és az optimum hátsó csatornája 34–37 réteges.
+  - 0–80 GeV/c-n az optimális hátsó csatorna 13–19 rétegre rövidül.
+  - A legfeljebb 15 rétegű csatornákkal vett optimum közel marad az optimumhoz, protonra és pionra is:
+    - minden impulzustartományban η-ban 0,006-on belül;
+    - minden 1 MIP-ig terjedő kiolvasási küszöbnél költségben 0,0006-on belül.
+- **Szegmentációs hálózatok, proton párok, küszöb nélkül** (val_opt, és a teszthalmaz egyszer; 1–3 seed):
+  - mind a 60 réteg: 0,1576 (teszten 0,1569);
+  - a háttérmérték optimuma +0,0080-nal [+0,0035, +0,0126] magasabb (teszten +0,0076 [+0,0029, +0,0126]);
+  - a közel egyenletes 0,0046-tal [0,0006, 0,0088] alacsonyabb a háttérmérték optimumánál (teszten 0,0048 [0,0000, 0,0101]);
+  - a B és a szélesség ≤ 8 0,002–0,003-mal alacsonyabb, ezt három seed nem dönti el;
+  - az egy seedes felosztások ±0,008-on belül szóródnak, ami az egyes futások szórásának nagysága.
+  - A felosztásra kondicionált hálózat 426 felosztáson ugyanezt a sorrendet adja, lapos optimummal a legfeljebb kb. 14 rétegű csatornákra.
+- **0,25 MIP-es kiolvasási küszöbbel, pion párokon és 0–80 GeV/c-s proton párokon** (egy-egy seed; a val_opt és a teszt egyezik) a háttérmérték optimuma a legalacsonyabb 13 csatornás felosztások között van:
+  - **a küszöbbel** a szélesség ≤ 12 és ≤ 15 változata vele egyenlő, a szélesség ≤ 8 és a közel egyenletes 0,006–0,007-tel magasabb;
+  - **0–80 GeV/c-s párokon** a szélesség ≤ 12 változat a második, a 4–5 rétegű első csatornájú felosztások 0,011–0,027-tel magasabbak;
+  - **pion párokon** a háttérmérték optimuma a legalacsonyabb, a pion halmaz szélesség ≤ 12 és ≤ 15 változata viszont nem (0,1723 és 0,1675, szemben a szélesség ≤ 8 0,1663-ával).
+- **Egyes záporok impulzusa (0–80 GeV/c):**
+  - protonra a háttérmérték optimumának a legnagyobb a vesztesége a 13 csatornás felosztások közül a val_opt-on és a teszten is, mindkét seeddel;
+  - pionra a teszten a legnagyobb, a val_opt-on a többiekhez képest a seedek közti szóráson belül van.
+- **A tanítási veszteség többet változtat, mint a felosztás:** ha a keresztentrópiához hozzáadjuk a rétegszintű hibát, a közel egyenletes és a B 0,151-et, a háttérmérték optimuma 0,164-et ér el (egy-egy futás).
+- **Sejtés a választáshoz:**
+  - Egyik felosztás sem a legjobb minden kritériumban.
+  - A finom első csatornák ott segítik a szegmentációt, ahol küszöb, pionok vagy nagyobb impulzus van.
+  - A hosszú hátsó csatorna az impulzusban, és küszöb nélkül a proton szegmentációban kerül pénzbe.
+  - A legfeljebb 12–15 rétegű csatornákra korlátozott háttérmérték-optimum megtartja a finom elejét, és korlátozza a hátsó csatornákat. Az elvégzett futásokban:
+    - a legjobbak között van küszöbbel és 0–80 GeV/c-s proton párokon;
+    - a legjobbak közelében van a proton impulzusban;
+    - pion párokon viszont nem, és egy egyseedes küszöb nélküli proton futása magas (szélesség ≤ 15: 0,1734).
+  - Egy választáshoz ehhez a családhoz több seed kellene, valamint a valódi kiolvasási küszöb és zaj.
 
 ## Adatok: felosztás közös záporok nélkül
 
@@ -117,7 +150,7 @@ A `scripts/readout_lib_reference.py` a lib exportált, találatonkénti predikci
 - **A két metrika eltér.** A lib metrikája a voxelszintű aránnyal vet össze: a találatsorok 45 %-ánál törtérték az igazság. A fenti cellaszintű metrikában ugyanezek a predikciók 0,172-t adnak.
 - **Összevetés:** azon a 742 eseményen, amely a lib modellje és ez a vizsgálat számára is held-out, a lib modelljének rétegszintű MAE-je 0,198. Az alábbi hálózatoké ugyanezeken az eseményeken 0,165–0,184; a net3 + új párok esetén a különbség −0,034 [−0,040, −0,028].
 
-## Eddigi eredmények (proton, val_opt, egy seed, 8 epoch)
+## A hálózatok első összevetése (proton, val_opt, egy seed, 8 epoch)
 
 | hálózat | C = 60 | háttérmérték optimuma, C = 13 | különbség (95 %-os bootstrap-intervallum) | C = 60 konstans mélységbemenettel |
 |---|---|---|---|---|
@@ -129,7 +162,6 @@ A `scripts/readout_lib_reference.py` a lib exportált, találatonkénti predikci
 - Az új párok mindkét hálózat hibáját kb. 0,014-gyel csökkentik.
 - **A 60 réteg és a 13 csatornás optimum közötti különbség nő, ahogy a hálózat javul.** A gyengébb hálózatok kevésbé használják a mélységet: a mélységbemenet elvételére kevésbé nő a hibájuk.
 - Átfedési osztályonként a net3 + új párok C = 60 esetén 0,013, 0,087, 0,343, 0,310 és 0,251 a 0, 10, 20, 30 és 40+ %-os osztályban. A hiba nagy része a 20 és 30 %-os osztályból jön.
-- **Fut még:** további seedek, a maximális csatornaszélességgel korlátozott optimumok, egy felosztásra kondicionált keresés, valamint az egyes záporok impulzusa felosztásonként (`scripts/readout_energy.py`).
 
 ## Más keresztirányú felbontás (csak háttérmérték)
 
@@ -278,7 +310,7 @@ Csak azok az események számítanak, amelyekben mindkét zápor ad energiát a 
 - A 13 csatornás felosztások közül a háttérmérték optimumának a legnagyobb a vesztesége. A 36 rétegű hátsó csatornájába 40–80 GeV/c-n az energia harmada esik.
 - A B, amelynek hátsó csatornái 8 rétegesek, veszteségben nem különböztethető meg a 60 rétegtől.
 - A háttérmérték optimuma csak 5 GeV/c alatt jobb a B-nél, a finomabb eleje miatt.
-- A tanítások közti szórást még nem mértük; seedek következnek.
+- Több felosztás két seeddel és a teszthalmazon lent, az egyes záporokról szóló részben.
 
 ## Felosztásra kondicionált hálózat 426 jelöltön
 
@@ -325,7 +357,7 @@ A padló egy tökéletes csatornaszintű predikció (p_c = a csatorna f_A-ja) r�
 
 - A padló ugyanúgy rendezi a felosztásokat, mint a háttérmérték.
 - A hálózatok hibája 0,16 körül van, egy nagyságrenddel minden padló fölött. A hibájuk nagy része a hányadok előrejelzéséből adódik, nem az összevonásból.
-- A háttérmérték optimumának a legkisebb a padlója, a lenti hálózatoknál mégis ennek a legnagyobb a hibája a 13 csatornás felosztások közül. A hátsó csatornák finomsága többet segít az előrejelzésen, mint amennyibe a többlet-összevonás kerül.
+- A háttérmérték optimumának a legkisebb a padlója, a hálózati hibája mégis nagyobb a legtöbb 13 csatornás felosztásénál (lent a specialisták). A hátsó csatornák finomsága többet segít az előrejelzésen, mint amennyibe a többlet-összevonás kerül.
 
 ## Kipróbált, de kritériumként nem használt módszerek
 
@@ -334,7 +366,7 @@ A padló egy tökéletes csatornaszintű predikció (p_c = a csatorna f_A-ja) r�
 - **Straight-through** (előre a kemény felosztás, hátra a puha gradiens):
   - közel egyenletesről indulva 1 2 1 13 14 8 3 3 2 4 3 4 2 lesz a végeredmény, a közösen tanított hálózat 0,1512-t ér el a val_opt-on;
   - a háttérmérték optimumáról indulva 1 1 1 1 1 34 4 4 5 3 1 2 2.
-- **Ellenőrzés standard tanítással:** az első tanult felosztásra a szokásos módon tanított specialista 0,1638-at ér el (0-s seed), ami nem jobb a lenti háttérmérték-típusú felosztásoknál. A 0,1512 a közös tanításé, amely a rétegszintű hibát közvetlenül is optimalizálja.
+- **Ellenőrzés standard tanítással:** az első tanult felosztásra a szokásos módon tanított specialista 0,1638-at, 0,1774-et és 0,1763-at ér el (három seed; átlag 0,1725), ami rosszabb a lenti háttérmérték-típusú felosztásoknál. A 0,1512 a közös tanításé, amely a rétegszintű hibát közvetlenül is optimalizálja.
 - **Ok:** egy vágás gradiense a veszteség azonnali változását látja: a csatorna célértéke ott tisztább, ahol f_A nem változik a mélységgel. Azt nem látja, hogy a finomabb bemenet mit ad a hálózatnak újratanítás után.
 
 **Klasszikus szegmentálás két záportengellyel** (`axes.py`). Energiával súlyozott EM két egyenest illeszt (az IP-n át vagy szabadon) a kiolvasási cellákra, és a cellákat a tengelytől mért oldalirányú távolságuk szerint osztja ki. 120 val_opt eseményen egy csatornával a legjobb (0,207), mind a 60 réteggel rosszabb (0,220–0,232). Egyetlen Gauss oldalprofillal nem használja a mélységet, így nem az alapján rangsorolja a felosztásokat, hogy mennyi információt őriznek meg.
@@ -351,4 +383,127 @@ A tanult felosztással közösen tanított hálózatot egy kontrollal vetettük 
 
 - A felosztás tanulása semmit nem tesz hozzá. A hibát a veszteségfüggvény csökkenti: a keresztentrópia mellett maga a rétegszintű MAE is szerepel benne, a straight-through kóddal tanítva.
 - Ez kb. 0,012-vel csökkenti a metrikát, többel, mint bármelyik itt mért különbség a 13 csatornás felosztások között. Ebben a vizsgálatban minden specialista csak keresztentrópiával tanult.
-- Hogy a felosztások sorrendje a jobb veszteséggel is megmarad-e, azt ugyanilyen rögzített tanítással ellenőrizzük a háttérmérték optimumára, a szélesség ≤ 8 és ≤ 12 felosztásra és a B-re (`results/learned_*`; a számok lent, ha elkészültek).
+- **Ugyanez a rögzített tanítás más felosztásokra** (egy-egy futás, val_opt): közel egyenletes 0,1510, B korlát 0,1512, szélesség ≤ 8 0,1612, háttérmérték optimuma 0,1637.
+  - Csak keresztentrópiával ugyanezek seedátlaga 0,1610, 0,1636, 0,1625 és 0,1656.
+  - A jobb veszteség a közel egyenletest és a B-t kb. 0,01-gyel csökkenti, a háttérmérték optimumát 0,002-vel; így vele a háttérmérték optimuma kb. 0,013-mal van a közel egyenletes és a B fölött.
+  - A B-vel szinte azonos szélesség ≤ 8 ebben az egyetlen futásban 0,010-zel van a B fölött. Ez akkora, mint a máshol látott futások közti szórás, így ennek a tanításnak az egyes futásai nem választják szét a 0,01-nél közelebbi felosztásokat.
+
+## Specialisták seedekkel (proton párok, 0–20 GeV/c, küszöb nélkül)
+
+A `scripts/readout_compare.py` minden specialista-checkpointot kiértékel (net3 új párokkal, csoportos felosztás, keresztentrópia, 8 epoch). A különbségeket a seedekre és az eseményekre is újramintázzuk (hierarchikus bootstrap). A teszthalmazt egyszer, minden tanítás után értékeltük ki. Az egy seedes soroknál az intervallum nem tartalmazza a seedek közti szórást.
+
+| felosztás | szélességek | seed | val_opt átlag (szórás) | − 60 réteg, val_opt [95 %] | − háttérmérték optimuma, val_opt [95 %] | teszt átlag | − háttérmérték optimuma, teszt [95 %] |
+|---|---|---|---|---|---|---|---|
+| minden réteg (C = 60) | 60 × 1 | 3 | 0,1576 (0,0030) | – | -0,0080 [-0,0126, -0,0035] | 0,1569 | -0,0076 [-0,0126, -0,0029] |
+| optimum, szélesség ≤ 12 | 1 1 2 2 2 2 2 3 3 6 12 12 12 | 1 | 0,1587 (–) | +0,0011 [-0,0018, +0,0044] | -0,0069 [-0,0105, -0,0032] | 0,1567 | -0,0078 [-0,0125, -0,0035] |
+| a 0–80 GeV/c-s párok optimuma | 4 3 2 2 2 2 3 3 3 4 5 8 19 | 1 | 0,1602 (–) | +0,0026 [-0,0003, +0,0058] | -0,0054 [-0,0091, -0,0017] | 0,1596 | -0,0050 [-0,0095, -0,0007] |
+| közel egyenletes | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 3 | 0,1610 (0,0020) | +0,0034 [-0,0001, +0,0070] | -0,0046 [-0,0088, -0,0006] | 0,1597 | -0,0048 [-0,0101, +0,0000] |
+| optimum, szélesség ≤ 6 | 2 3 2 3 3 5 6 6 6 6 6 6 6 | 1 | 0,1622 (–) | +0,0046 [+0,0016, +0,0080] | -0,0034 [-0,0071, +0,0004] | 0,1615 | -0,0030 [-0,0077, +0,0012] |
+| a keresés legjobbja | 1 1 2 2 1 3 2 3 5 9 13 8 10 | 2 | 0,1624 (0,0044) | +0,0048 [-0,0004, +0,0100] | -0,0032 [-0,0087, +0,0022] | 0,1624 | -0,0021 [-0,0084, +0,0043] |
+| optimum, szélesség ≤ 8 | 2 2 2 2 2 2 3 5 8 8 8 8 8 | 3 | 0,1625 (0,0041) | +0,0049 [+0,0005, +0,0097] | -0,0031 [-0,0081, +0,0020] | 0,1615 | -0,0030 [-0,0083, +0,0025] |
+| optimum, szélesség 2/3/8 (B) | 2 2 2 2 3 3 3 3 8 8 8 8 8 | 3 | 0,1636 (0,0029) | +0,0060 [+0,0021, +0,0098] | -0,0020 [-0,0065, +0,0022] | 0,1625 | -0,0020 [-0,0071, +0,0029] |
+| háttérmérték optimuma (DP) | 1 1 2 1 1 1 2 2 2 2 3 6 36 | 3 | 0,1656 (0,0037) | +0,0080 [+0,0035, +0,0126] | – | 0,1645 | – |
+| optimum, szélesség ≤ 10 (A) | 1 1 2 2 2 2 2 3 5 10 10 10 10 | 1 | 0,1673 (–) | +0,0098 [+0,0066, +0,0131] | +0,0017 [-0,0018, +0,0055] | 0,1651 | +0,0006 [-0,0039, +0,0049] |
+| tanult (straight-through, egyenletesről) | 1 2 1 13 14 8 3 3 2 4 3 4 2 | 3 | 0,1725 (0,0075) | +0,0149 [+0,0068, +0,0216] | +0,0069 [-0,0013, +0,0139] | 0,1713 | +0,0067 [-0,0020, +0,0146] |
+| optimum, szélesség ≤ 15 | 1 1 2 1 2 2 2 2 3 4 10 15 15 | 1 | 0,1734 (–) | +0,0158 [+0,0125, +0,0193] | +0,0077 [+0,0038, +0,0117] | 0,1724 | +0,0079 [+0,0034, +0,0123] |
+
+- A teszthalmazon a sorrend követi a val_opt-ot.
+- A seedek közti szórás 0,002–0,004, egyes futások legfeljebb 0,006-tal térnek el a felosztásuk átlagától (szélesség ≤ 8: 0,1596, 0,1607, 0,1672). Az egy seedes sorok (szélesség ≤ 6, 10, 12, 15, a párok optimuma) ezért nem adnak rangsort.
+- A hiba mélységi eloszlása (`results/depth_errors/`): a háttérmérték optimumának többlethibája a 60 réteghez képest minden mélységben megjelenik, legnagyobb a 12–36. rétegben. A hosszú hátsó csatorna az egész esemény predikcióját befolyásolja, nem csak az összevont rétegekét.
+
+## Más beállítások: kiolvasási küszöb, pionok, 0–80 GeV/c-s párok (egy-egy seed)
+
+Ezeknél a futásoknál felosztásonként egy seed van, így a kb. 0,005 alatti különbségek a tanítások közti szóráson belül vannak.
+
+**0,25 MIP-es kiolvasási küszöb (proton párok, 0–20 GeV/c):**
+
+| felosztás | szélességek | val_opt | teszt |
+|---|---|---|---|
+| minden réteg (C = 60) | 60 × 1 | 0,1547 | 0,1521 |
+| optimum, szélesség ≤ 15 | 1 1 2 1 2 2 2 2 3 4 10 15 15 | 0,1563 | 0,1564 |
+| optimum, szélesség ≤ 12 | 1 1 2 2 2 2 2 3 3 6 12 12 12 | 0,1566 | 0,1560 |
+| háttérmérték optimuma (DP) | 1 1 2 1 1 1 2 2 2 2 3 6 36 | 0,1571 | 0,1572 |
+| optimum, szélesség ≤ 8 | 2 2 2 2 2 2 3 5 8 8 8 8 8 | 0,1634 | 0,1635 |
+| közel egyenletes | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0,1639 | 0,1631 |
+
+**Pion párok (0–20 GeV/c):**
+
+| felosztás | szélességek | val_opt | teszt |
+|---|---|---|---|
+| háttérmérték optimuma (DP) | 2 2 1 1 1 1 1 2 2 2 3 5 37 | 0,1581 | 0,1591 |
+| optimum, szélesség ≤ 8 | 3 2 2 2 2 2 3 4 8 8 8 8 8 | 0,1663 | 0,1656 |
+| optimum, szélesség ≤ 15 | 2 2 1 1 1 2 2 2 3 4 10 15 15 | 0,1675 | 0,1670 |
+| minden réteg (C = 60) | 60 × 1 | 0,1679 | 0,1656 |
+| optimum, szélesség ≤ 12 | 2 2 2 1 2 2 2 2 3 6 12 12 12 | 0,1723 | 0,1705 |
+
+**0–80 GeV/c-s proton párok** (egyedi záporokból épített párok, J-osztályonként 1000; `scripts/readout_models_pairs.py`):
+
+| felosztás | szélességek | val | teszt |
+|---|---|---|---|
+| a kombinált (0–20 GeV/c) halmaz optimuma | 1 1 2 1 1 2 2 2 2 3 3 6 34 | 0,2223 | 0,2214 |
+| a kombinált halmaz optimuma, szélesség ≤ 12 | 1 1 2 2 2 2 2 3 3 6 12 12 12 | 0,2268 | 0,2264 |
+| minden réteg (C = 60) | 60 × 1 | 0,2285 | 0,2295 |
+| közel egyenletes | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0,2333 | 0,2343 |
+| a 0–80 GeV/c-s párok optimuma, szélesség ≤ 15 | 4 3 2 2 2 2 3 3 4 5 6 9 15 | 0,2364 | 0,2373 |
+| a 0–80 GeV/c-s párok optimuma | 4 3 2 2 2 2 3 3 3 4 5 8 19 | 0,2490 | 0,2490 |
+
+- **0,25 MIP-es küszöbbel** minden kiolvasási cellán a finom elejű felosztások együtt vannak:
+  - a val_opt-on mind a 60 réteg, a szélesség ≤ 15, a szélesség ≤ 12 és a háttérmérték optimuma egymástól 0,0025-ön belül van;
+  - a teszten a három 13 csatornás egymástól 0,0012-n belül van, mind a 60 réteg pedig 0,004–0,005-tel alacsonyabb;
+  - a szélesség ≤ 8 (2 rétegű eleje) és a közel egyenletes (4–5 rétegű eleje) mindkét halmazon 0,006–0,007-tel van a háttérmérték optimuma fölött.
+- **A kombinált pion halmazon** a háttérmérték optimuma a legalacsonyabb az eddig tanított felosztások közül.
+- **0–80 GeV/c-s proton párokon:**
+  - a kombinált halmaz háttérmérték-optimuma a legalacsonyabb, és a 60 réteg alatt van;
+  - a 4–5 rétegű első csatornájú felosztások (a párok háttérmérték-optimuma és annak szélesség ≤ 15 változata, a közel egyenletes) magasabbak.
+  - A 60 rétegű hálózat a tanítás alatt felzárkózik (tanítási veszteség a háttérmérték optimumához képest: −0,034 a 2. epochban, −0,006 a 8.-ban), így ez a sorrend függhet a 8 epochos kerettől.
+
+## Egyes záporok impulzusa: minden felosztás, két seed, teszthalmaz
+
+`scripts/readout_energy.py`; a veszteség mean((p̂ − p)² / p) a záporokra (a kisebb a jobb). Proton:
+
+| felosztás | szélességek | val_opt veszteség, 0. / 1. seed | teszt veszteség, 0. / 1. seed |
+|---|---|---|---|
+| minden réteg (C = 60) | 60 × 1 | 1,502 / 1,532 | 1,319 / 1,392 |
+| optimum, szélesség ≤ 8 | 2 2 2 2 2 2 3 5 8 8 8 8 8 | 1,577 / – | 1,422 / – |
+| optimum, szélesség ≤ 12 | 1 1 2 2 2 2 2 3 3 6 12 12 12 | 1,608 / – | 1,435 / – |
+| a keresés legjobbja | 1 1 2 2 1 3 2 3 5 9 13 8 10 | 1,580 / – | 1,447 / – |
+| a 0–80 GeV/c-s párok optimuma, szélesség ≤ 15 | 4 3 2 2 2 2 3 3 4 5 6 9 15 | 1,610 / – | 1,452 / – |
+| a 0–80 GeV/c-s párok optimuma | 4 3 2 2 2 2 3 3 3 4 5 8 19 | 1,655 / – | 1,456 / – |
+| optimum, szélesség ≤ 10 (A) | 1 1 2 2 2 2 2 3 5 10 10 10 10 | 1,574 / – | 1,464 / – |
+| optimum, szélesség 2/3/8 (B) | 2 2 2 2 3 3 3 3 8 8 8 8 8 | 1,551 / 1,594 | 1,464 / 1,413 |
+| optimum, szélesség ≤ 15 | 1 1 2 1 2 2 2 2 3 4 10 15 15 | 1,580 / – | 1,470 / – |
+| közel egyenletes | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 1,633 / – | 1,480 / – |
+| ePIC kiolvasás, 7 szegmens | 5 5 10 10 10 10 10 | 1,637 / – | 1,493 / – |
+| tanult (straight-through, egyenletesről) | 1 2 1 13 14 8 3 3 2 4 3 4 2 | 1,663 / – | 1,495 / – |
+| háttérmérték optimuma (DP) | 1 1 2 1 1 1 2 2 2 2 3 6 36 | 1,700 / 1,763 | 1,531 / 1,499 |
+
+Pion:
+
+| felosztás | szélességek | val_opt veszteség, 0. / 1. seed | teszt veszteség, 0. / 1. seed |
+|---|---|---|---|
+| minden réteg (C = 60) | 60 × 1 | 1,987 / 1,961 | 1,977 / 1,962 |
+| közel egyenletes | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 2,103 / – | 2,198 / – |
+| optimum, szélesség ≤ 8 | 3 2 2 2 2 2 3 4 8 8 8 8 8 | 2,181 / 2,100 | 2,224 / 2,154 |
+| optimum, szélesség 2/3/8 (B) | 3 2 2 2 2 3 3 3 8 8 8 8 8 | 2,105 / 2,179 | 2,267 / 2,149 |
+| a 0–80 GeV/c-s párok optimuma, szélesség ≤ 15 | 4 3 2 2 2 3 3 3 4 4 6 9 15 | 2,220 / – | 2,307 / – |
+| ePIC kiolvasás, 7 szegmens | 5 5 10 10 10 10 10 | 2,203 / – | 2,321 / – |
+| optimum, szélesség ≤ 15 | 2 2 1 1 1 2 2 2 3 4 10 15 15 | 2,198 / – | 2,355 / – |
+| a 0–80 GeV/c-s párok optimuma | 4 3 2 2 2 3 3 3 3 4 5 8 18 | 2,305 / – | 2,406 / – |
+| háttérmérték optimuma (DP) | 2 2 1 1 1 1 1 2 2 2 3 5 37 | 2,215 / 2,159 | 2,424 / 2,330 |
+
+- **Proton:** a háttérmérték optimumának mind a négy oszlopban a legnagyobb a vesztesége a 13 csatornás felosztások közül.
+- **Pion:** a teszten a legnagyobb (mindkét seed); a val_opt-on a 0–80 GeV/c-s párok optimuma (0. seed) és a B (1. seed) magasabb.
+- **Szórás:** egy felosztás két seedje közti különbség 0,03–0,12. A többi 13 csatornás felosztás ezen belül van egymáshoz képest.
+
+## Korlátok
+
+- **Seedek:**
+  - a küszöb nélküli proton specialistáknak 1–3 seedjük van;
+  - a küszöbös, a pion és a 0–80 GeV/c-s pár hálózatoknak egy;
+  - az impulzushálózatoknak egy vagy kettő.
+  - A tanítások közti szórás (≈ 0,004 a rétegszintű MAE-ben) akkora, mint a legtöbb különbség a 13 csatornás felosztások között.
+- Minden hálózat 8 epochig tanult, és még javult; hosszabb tanítást nem vetettünk össze.
+- **A kiolvasás modellje egyszerű:** egyes futásokban kemény küszöb kiolvasási cellánként, nincs zaj, nincs SiPM-telítődés és nincs időinformáció.
+- **Csak azonos fajú párok** (p + p, π + π) szerepeltek; a vegyes párok (Norbert és Róbert III. fázisa) nem.
+- **A hardvert nem ellenőriztük:** hogy a B korlát megvalósítható-e kiolvasónként 108 csatornával (8 torony?), azt Norbert tudja megmondani.
+- **Teszt egyszer:** a zárolt teszthalmazokat egyszer, a végén értékeltük ki a végső táblázatokban szereplő felosztásokra; ezek alapján nem választottunk.

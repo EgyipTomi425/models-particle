@@ -1,0 +1,6 @@
+partition,widths,checkpoint,mae_layer,ea_abs_median,lost
+every layer (C = 60),1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1,spec_every_layer__c___60_net3_gs_synth15000_seed0.pt,0.165587,0.0456591,0
+oracle optimum (DP),2 2 1 1 1 1 1 2 2 2 3 5 37,spec_oracle_optimum__dp_net3_gs_synth15000_seed0.pt,0.159064,0.040686,0
+"optimum, widths <= 8",3 2 2 2 2 2 3 4 8 8 8 8 8,spec_optimum__widths____8_net3_gs_synth15000_seed0.pt,0.165564,0.0469005,0
+"optimum, widths <= 12",2 2 2 1 2 2 2 2 3 6 12 12 12,spec_optimum__widths____12_net3_gs_synth15000_seed0.pt,0.170483,0.0526263,0
+"optimum, widths <= 15",2 2 1 1 1 2 2 2 3 4 10 15 15,spec_optimum__widths____15_net3_gs_synth15000_seed0.pt,0.166994,0.0500686,0

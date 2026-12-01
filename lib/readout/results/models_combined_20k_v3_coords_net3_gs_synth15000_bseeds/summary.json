@@ -1,0 +1,37 @@
+{
+ "dataset": "combined_20k_v3_coords",
+ "epochs": 8,
+ "arch": "net3",
+ "events": {
+  "train": 15368,
+  "val": 2479,
+  "test": 2478
+ },
+ "partitions": {
+  "optimum, widths 2/3/8 (B)": [
+   2,
+   2,
+   2,
+   2,
+   3,
+   3,
+   3,
+   3,
+   8,
+   8,
+   8,
+   8,
+   8
+  ]
+ },
+ "oracle_eta_val": {
+  "optimum, widths 2/3/8 (B)": 0.21552486293136508
+ },
+ "spearman_conditioned": {},
+ "spearman_ci": {},
+ "seed_spread_mae_layer": {
+  "optimum, widths 2/3/8 (B)": 0.0028956781458403234
+ },
+ "best_13_on_val": "optimum, widths 2/3/8 (B)",
+ "conditioned_training": {}
+}

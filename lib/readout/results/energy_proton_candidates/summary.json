@@ -1,0 +1,11 @@
+{
+ "particle": "proton",
+ "showers": 100296,
+ "split": [
+  70124,
+  15117,
+  15055
+ ],
+ "duplicated_kinematics": 0,
+ "epochs": 8
+}

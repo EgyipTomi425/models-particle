@@ -1,0 +1,5 @@
+partition,minus,mean_diff,ci_lo,ci_hi
+"optimum, widths <= 8",every layer (C = 60),0.194168,0.0546699,0.342262
+"optimum, widths <= 15",every layer (C = 60),0.211782,0.068371,0.338668
+optimum of 0-80 GeV pairs,every layer (C = 60),0.318417,0.148683,0.532858
+"optimum of 0-80 GeV pairs, widths <= 15",every layer (C = 60),0.233387,0.108667,0.358845

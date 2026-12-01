@@ -1,0 +1,4 @@
+partition,minus,mean_diff,ci_lo,ci_hi
+oracle optimum (DP),every layer (C = 60),0.197736,0.104262,0.298665
+"optimum, widths 2/3/8 (B)",every layer (C = 60),0.217855,0.0672071,0.393435
+"optimum, widths <= 8",every layer (C = 60),0.138645,0.0243227,0.270541

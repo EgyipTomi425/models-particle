@@ -1,0 +1,16 @@
+a,b,mean_diff,ci_lo,ci_hi
+every layer (C = 60),optimum of the combined 0-20 GeV set,0.00801082,0.00640401,0.00967378
+every layer (C = 60),optimum of 0-80 GeV pairs,-0.0195753,-0.0210702,-0.0180301
+every layer (C = 60),"optimum of 0-80 GeV pairs, widths <= 15",-0.00779927,-0.00922236,-0.00632869
+every layer (C = 60),near uniform,-0.00486851,-0.0061113,-0.00344025
+every layer (C = 60),combined-set optimum widths <= 12,0.0030899,0.00161408,0.00461984
+optimum of the combined 0-20 GeV set,optimum of 0-80 GeV pairs,-0.0275861,-0.0294423,-0.0256606
+optimum of the combined 0-20 GeV set,"optimum of 0-80 GeV pairs, widths <= 15",-0.0158101,-0.0173977,-0.0142112
+optimum of the combined 0-20 GeV set,near uniform,-0.0128793,-0.014586,-0.0112312
+optimum of the combined 0-20 GeV set,combined-set optimum widths <= 12,-0.00492092,-0.00641821,-0.00332966
+optimum of 0-80 GeV pairs,"optimum of 0-80 GeV pairs, widths <= 15",0.011776,0.0105531,0.0130599
+optimum of 0-80 GeV pairs,near uniform,0.0147068,0.013396,0.016041
+optimum of 0-80 GeV pairs,combined-set optimum widths <= 12,0.0226652,0.0210353,0.0243285
+"optimum of 0-80 GeV pairs, widths <= 15",near uniform,0.00293076,0.00173455,0.00411166
+"optimum of 0-80 GeV pairs, widths <= 15",combined-set optimum widths <= 12,0.0108892,0.00950673,0.0122502
+near uniform,combined-set optimum widths <= 12,0.00795841,0.00648442,0.00937674

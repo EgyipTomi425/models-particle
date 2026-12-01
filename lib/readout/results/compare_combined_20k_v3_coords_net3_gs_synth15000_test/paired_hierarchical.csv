@@ -1,0 +1,23 @@
+a,b,seeds_a,seeds_b,mean_diff,ci_lo,ci_hi
+oracle optimum (DP),every layer (C = 60),3,3,0.00757636,0.00283322,0.0128037
+"optimum, widths 2/3/8 (B)",every layer (C = 60),3,3,0.00555756,0.00205098,0.00904784
+near uniform,every layer (C = 60),3,3,0.00275514,-0.000713071,0.00639219
+"optimum, widths <= 6",every layer (C = 60),1,3,0.00453287,0.00210033,0.00715434
+"optimum, widths <= 8",every layer (C = 60),3,3,0.00460474,0.000828524,0.00892423
+"optimum, widths <= 10 (A)",every layer (C = 60),1,3,0.0082138,0.00566601,0.0110347
+"optimum, widths <= 12",every layer (C = 60),1,3,-0.000236674,-0.00256308,0.00232923
+"optimum, widths <= 15",every layer (C = 60),1,3,0.0154818,0.0127745,0.018388
+learned ST from uniform,every layer (C = 60),3,3,0.0143188,0.00590384,0.0212788
+search best,every layer (C = 60),2,3,0.00544153,0.000403927,0.0108157
+pairs optimum 0-80,every layer (C = 60),1,3,0.00262126,0.000229845,0.00520563
+every layer (C = 60),oracle optimum (DP),3,3,-0.00757636,-0.0126313,-0.00289855
+"optimum, widths 2/3/8 (B)",oracle optimum (DP),3,3,-0.0020188,-0.00712148,0.00288574
+near uniform,oracle optimum (DP),3,3,-0.00482122,-0.0100742,3.43505e-05
+"optimum, widths <= 6",oracle optimum (DP),1,3,-0.00304349,-0.00769186,0.00120438
+"optimum, widths <= 8",oracle optimum (DP),3,3,-0.00297162,-0.00833027,0.00250883
+"optimum, widths <= 10 (A)",oracle optimum (DP),1,3,0.00063744,-0.00393745,0.00490276
+"optimum, widths <= 12",oracle optimum (DP),1,3,-0.00781304,-0.0124742,-0.0035288
+"optimum, widths <= 15",oracle optimum (DP),1,3,0.0079054,0.00338049,0.0122572
+learned ST from uniform,oracle optimum (DP),3,3,0.00674249,-0.00201969,0.0145783
+search best,oracle optimum (DP),2,3,-0.00213483,-0.00837436,0.00433255
+pairs optimum 0-80,oracle optimum (DP),1,3,-0.0049551,-0.00954934,-0.000698464

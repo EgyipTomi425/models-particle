@@ -82,7 +82,40 @@ layer), `landscape13.png` (η of all 1.1·10¹² partitions), `cut_stability.png
   - other event mixes (0–80 GeV/c, mixed particle types);
   - hardware details (constraint B assumes the same partition for every tower).
 
-# Step 2: segmentation networks in the loop (in progress)
+# Step 2: networks in the loop and other criteria
+
+## Summary of step 2 (what the measurements show; the physics conclusions are the team's)
+
+- **The oracle optimum depends on the event mix.**
+  - On the combined files (0–20 GeV/c, overlap classes balanced), 92 % of what a partition can change comes from the 20 % and 30 % overlap classes, and the optimum has a 34–37-layer back channel.
+  - Over 0–80 GeV/c the optimal back channel shortens to 13–19 layers.
+  - The optimum with channels of at most 15 layers stays close to the optimum, for protons and pions:
+    - in every momentum range, η within 0.006;
+    - at every readout threshold up to 1 MIP, cost within 0.0006.
+- **Segmentation networks, proton pairs, no threshold** (val_opt and the test split once; 1–3 seeds):
+  - all 60 layers: 0.1576 (test 0.1569);
+  - the oracle optimum is higher by +0.0080 [+0.0035, +0.0126] (test +0.0076 [+0.0029, +0.0126]);
+  - near uniform is lower than the oracle optimum by 0.0046 [0.0006, 0.0088] (test 0.0048 [0.0000, 0.0101]);
+  - B and widths ≤ 8 are lower by 0.002–0.003, which is not resolved with three seeds;
+  - partitions with one seed spread over ±0.008, the size of single-run spreads.
+  - The partition-conditioned network over 426 partitions gives the same order, with a flat optimum for channels of at most about 14 layers.
+- **With a 0.25 MIP readout threshold, on pion pairs and on 0–80 GeV/c proton pairs** (one seed each; val_opt and test agree), the oracle optimum is among the lowest 13-channel partitions:
+  - **with the threshold**, its widths ≤ 12 and ≤ 15 versions are equal to it, and widths ≤ 8 and near uniform are 0.006–0.007 higher;
+  - **on 0–80 GeV/c pairs**, the widths ≤ 12 version is second, and the partitions with 4–5-layer first channels are 0.011–0.027 higher;
+  - **on pion pairs**, the oracle optimum is lowest, and the widths ≤ 12 and ≤ 15 versions of the pion set are not (0.1723 and 0.1675, against 0.1663 for widths ≤ 8).
+- **Momentum of single showers (0–80 GeV/c):**
+  - for protons the oracle optimum has the highest loss of the 13-channel partitions on val_opt and on the test split, with both seeds;
+  - for pions it is the highest on the test split, while on val_opt it lies within the spread between seeds of the others.
+- **The training loss changes more than the partition:** with the per-layer error added to the cross-entropy, near uniform and B reach 0.151 and the oracle optimum 0.164 (one run each).
+- **Hint for the choice:**
+  - No partition is best in every criterion.
+  - Fine first channels help the segmentation where a threshold, pions or higher momenta are involved.
+  - A long back channel costs in the momentum and, without a threshold, in the proton segmentation.
+  - The oracle optimum restricted to widths ≤ 12–15 keeps the fine front and limits the back channels. In the runs made it is:
+    - among the best with a threshold and on 0–80 GeV/c proton pairs;
+    - close to the best in proton momentum;
+    - but not on pion pairs, and one single-seed proton run without threshold is high (widths ≤ 15: 0.1734).
+  - A choice would need more seeds for that family and the real readout threshold and noise.
 
 ## Data: a split without shared showers
 
@@ -113,7 +146,7 @@ layer), `landscape13.png` (η of all 1.1·10¹² partitions), `cut_stability.png
 - **The two metrics differ.** That metric compares with the voxel-level fraction: 45 % of the hit rows carry a fractional truth. In the cell-level metric above, the same predictions give 0.172.
 - **Comparison:** on the 742 events that are held out for both the library model and this study, the library model has a per-layer MAE of 0.198. The networks below have 0.165–0.184 on the same events; for net3 with new pairs the difference is −0.034 [−0.040, −0.028].
 
-## Results so far (proton, val_opt, one seed, 8 epochs)
+## First comparison of the networks (proton, val_opt, one seed, 8 epochs)
 
 | network | C = 60 | oracle optimum, C = 13 | difference (95 % bootstrap interval) | C = 60 with the depth input set to a constant |
 |---|---|---|---|---|
@@ -125,7 +158,6 @@ layer), `landscape13.png` (η of all 1.1·10¹² partitions), `cut_stability.png
 - The new pairs lower the error of both networks by about 0.014.
 - **The difference between 60 layers and the 13-channel oracle optimum grows as the network gets better.** The weaker networks use the depth less: their error rises less when the depth input is removed.
 - By overlap class, net3 with new pairs at C = 60 gives 0.013, 0.087, 0.343, 0.310 and 0.251 for 0, 10, 20, 30 and 40+ %. The 20 % and 30 % classes carry most of the error.
-- **Running:** further seeds, the oracle optima with a maximum channel width, a partition-conditioned search, and the momentum of single showers per partition (`scripts/readout_energy.py`).
 
 ## Other transverse granularities (oracle only)
 
@@ -274,7 +306,7 @@ Only events in which both showers deposit in the group count.
 - The oracle optimum has the largest loss of the 13-channel partitions. Its 36-layer back channel holds a third of the energy at 40–80 GeV/c.
 - B, whose back channels are 8 layers wide, is not distinguishable from all 60 layers in the loss.
 - The oracle optimum is better than B only below 5 GeV/c, thanks to its finer front.
-- The spread between trainings has not been measured yet; seeds will follow.
+- Two seeds and the test split for more partitions are in the section on single showers below.
 
 ## Partition-conditioned network over 426 candidates
 
@@ -321,7 +353,7 @@ The floor is the per-layer MAE of a perfect channel-level prediction (p_c = f_A 
 
 - The floor ranks the partitions like the oracle.
 - The networks' errors are around 0.16, an order of magnitude above every floor. Most of their error is in predicting the fractions, not in the merging.
-- The oracle optimum has the lowest floor but, among the networks below, the highest error of the 13-channel partitions. Finer channels at the back help the prediction more than the extra merging costs.
+- The oracle optimum has the lowest floor but a higher network error than most 13-channel partitions (specialists below). Finer channels at the back help the prediction more than the extra merging costs.
 
 ## Methods tried and not used as criteria
 
@@ -330,7 +362,7 @@ The floor is the per-layer MAE of a perfect channel-level prediction (p_c = f_A 
 - **Straight-through** (hard partition forward, soft gradient):
   - from near uniform it ends at 1 2 1 13 14 8 3 3 2 4 3 4 2; the jointly trained network scores 0.1512 on val_opt;
   - from the oracle optimum it ends at 1 1 1 1 1 34 4 4 5 3 1 2 2.
-- **Check with standard training:** a specialist trained in the standard way on the first learned partition scores 0.1638 (seed 0), not better than the oracle-type partitions below. The 0.1512 belongs to the joint training, which also optimises the per-layer error directly.
+- **Check with standard training:** a specialist trained in the standard way on the first learned partition scores 0.1638, 0.1774 and 0.1763 (three seeds; mean 0.1725), worse than the oracle-type partitions below. The 0.1512 belongs to the joint training, which also optimises the per-layer error directly.
 - **Reason:** the gradient of a cut sees the immediate change of the loss: a channel's target is purer when the channel is placed where f_A does not change with depth. It does not see what finer inputs give the network after retraining.
 
 **Classical segmentation with two shower axes** (`axes.py`). Energy-weighted EM fits two straight lines (through the IP, or free) to the readout cells and assigns cells by their lateral distance. On 120 val_opt events it is best with one channel (0.207) and worse with all 60 layers (0.220–0.232). With a single Gaussian lateral profile it does not use the depth, so it does not rank partitions by the information they keep.
@@ -347,4 +379,127 @@ The jointly trained network of the learned partition was tested against a contro
 
 - Learning the partition adds nothing. What lowers the error is the loss: the cross-entropy plus the per-layer MAE itself, trained through the straight-through code.
 - This lowers the metric by about 0.012, more than any difference between 13-channel partitions measured here. All specialists in this study were trained with the cross-entropy only.
-- Whether the ranking of the partitions holds under the better loss is checked with the same frozen training for the oracle optimum, widths ≤ 8, ≤ 12 and B (`results/learned_*`; numbers below once finished).
+- **The same frozen training for other partitions** (one run each, val_opt): near uniform 0.1510, constraint B 0.1512, widths ≤ 8 0.1612, oracle optimum 0.1637.
+  - With cross-entropy only, their seed means are 0.1610, 0.1636, 0.1625 and 0.1656.
+  - The better loss lowers near uniform and B by about 0.01 and the oracle optimum by 0.002, so with it the oracle optimum is about 0.013 above near uniform and B.
+  - Widths ≤ 8, almost the same partition as B, is 0.010 above B in this single run. That is the size of the spread between runs seen elsewhere, so single runs of this training do not separate partitions closer than about 0.01.
+
+## Specialists with seeds (proton pairs, 0–20 GeV/c, no threshold)
+
+`scripts/readout_compare.py` evaluates every specialist checkpoint (net3 with new pairs, grouped split, cross-entropy, 8 epochs). The differences are resampled over seeds and events (hierarchical bootstrap). The test split was evaluated once, after all training. Rows with one seed carry no seed spread in their interval.
+
+| partition | widths | seeds | val_opt mean (sd) | − 60 layers, val_opt [95 %] | − oracle optimum, val_opt [95 %] | test mean | − oracle optimum, test [95 %] |
+|---|---|---|---|---|---|---|---|
+| every layer (C = 60) | 60 × 1 | 3 | 0.1576 (0.0030) | – | -0.0080 [-0.0126, -0.0035] | 0.1569 | -0.0076 [-0.0126, -0.0029] |
+| optimum, widths ≤ 12 | 1 1 2 2 2 2 2 3 3 6 12 12 12 | 1 | 0.1587 (–) | +0.0011 [-0.0018, +0.0044] | -0.0069 [-0.0105, -0.0032] | 0.1567 | -0.0078 [-0.0125, -0.0035] |
+| optimum of 0–80 GeV/c pairs | 4 3 2 2 2 2 3 3 3 4 5 8 19 | 1 | 0.1602 (–) | +0.0026 [-0.0003, +0.0058] | -0.0054 [-0.0091, -0.0017] | 0.1596 | -0.0050 [-0.0095, -0.0007] |
+| near uniform | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 3 | 0.1610 (0.0020) | +0.0034 [-0.0001, +0.0070] | -0.0046 [-0.0088, -0.0006] | 0.1597 | -0.0048 [-0.0101, +0.0000] |
+| optimum, widths ≤ 6 | 2 3 2 3 3 5 6 6 6 6 6 6 6 | 1 | 0.1622 (–) | +0.0046 [+0.0016, +0.0080] | -0.0034 [-0.0071, +0.0004] | 0.1615 | -0.0030 [-0.0077, +0.0012] |
+| search best | 1 1 2 2 1 3 2 3 5 9 13 8 10 | 2 | 0.1624 (0.0044) | +0.0048 [-0.0004, +0.0100] | -0.0032 [-0.0087, +0.0022] | 0.1624 | -0.0021 [-0.0084, +0.0043] |
+| optimum, widths ≤ 8 | 2 2 2 2 2 2 3 5 8 8 8 8 8 | 3 | 0.1625 (0.0041) | +0.0049 [+0.0005, +0.0097] | -0.0031 [-0.0081, +0.0020] | 0.1615 | -0.0030 [-0.0083, +0.0025] |
+| optimum, widths 2/3/8 (B) | 2 2 2 2 3 3 3 3 8 8 8 8 8 | 3 | 0.1636 (0.0029) | +0.0060 [+0.0021, +0.0098] | -0.0020 [-0.0065, +0.0022] | 0.1625 | -0.0020 [-0.0071, +0.0029] |
+| oracle optimum (DP) | 1 1 2 1 1 1 2 2 2 2 3 6 36 | 3 | 0.1656 (0.0037) | +0.0080 [+0.0035, +0.0126] | – | 0.1645 | – |
+| optimum, widths ≤ 10 (A) | 1 1 2 2 2 2 2 3 5 10 10 10 10 | 1 | 0.1673 (–) | +0.0098 [+0.0066, +0.0131] | +0.0017 [-0.0018, +0.0055] | 0.1651 | +0.0006 [-0.0039, +0.0049] |
+| learned (straight-through, from near uniform) | 1 2 1 13 14 8 3 3 2 4 3 4 2 | 3 | 0.1725 (0.0075) | +0.0149 [+0.0068, +0.0216] | +0.0069 [-0.0013, +0.0139] | 0.1713 | +0.0067 [-0.0020, +0.0146] |
+| optimum, widths ≤ 15 | 1 1 2 1 2 2 2 2 3 4 10 15 15 | 1 | 0.1734 (–) | +0.0158 [+0.0125, +0.0193] | +0.0077 [+0.0038, +0.0117] | 0.1724 | +0.0079 [+0.0034, +0.0123] |
+
+- The order on the test split follows val_opt.
+- The spread between seeds is 0.002–0.004 (sd), with single runs up to 0.006 away from their partition's mean (widths ≤ 8: 0.1596, 0.1607, 0.1672). The single-seed rows (widths ≤ 6, 10, 12, 15, the pair optimum) are therefore no ranking.
+- The depth of the error (`results/depth_errors/`): the oracle optimum's extra error over 60 layers is spread over all depths and is largest in layers 12–36. Its long back channel affects the prediction of the whole event, not only of the merged layers.
+
+## Other settings: readout threshold, pions, 0–80 GeV/c pairs (one seed each)
+
+These runs have one seed per partition, so differences below about 0.005 are within the spread between trainings.
+
+**Readout threshold 0.25 MIP (proton pairs, 0–20 GeV/c):**
+
+| partition | widths | val_opt | test |
+|---|---|---|---|
+| every layer (C = 60) | 60 × 1 | 0.1547 | 0.1521 |
+| optimum, widths ≤ 15 | 1 1 2 1 2 2 2 2 3 4 10 15 15 | 0.1563 | 0.1564 |
+| optimum, widths ≤ 12 | 1 1 2 2 2 2 2 3 3 6 12 12 12 | 0.1566 | 0.1560 |
+| oracle optimum (DP) | 1 1 2 1 1 1 2 2 2 2 3 6 36 | 0.1571 | 0.1572 |
+| optimum, widths ≤ 8 | 2 2 2 2 2 2 3 5 8 8 8 8 8 | 0.1634 | 0.1635 |
+| near uniform | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0.1639 | 0.1631 |
+
+**Pion pairs (0–20 GeV/c):**
+
+| partition | widths | val_opt | test |
+|---|---|---|---|
+| oracle optimum (DP) | 2 2 1 1 1 1 1 2 2 2 3 5 37 | 0.1581 | 0.1591 |
+| optimum, widths ≤ 8 | 3 2 2 2 2 2 3 4 8 8 8 8 8 | 0.1663 | 0.1656 |
+| optimum, widths ≤ 15 | 2 2 1 1 1 2 2 2 3 4 10 15 15 | 0.1675 | 0.1670 |
+| every layer (C = 60) | 60 × 1 | 0.1679 | 0.1656 |
+| optimum, widths ≤ 12 | 2 2 2 1 2 2 2 2 3 6 12 12 12 | 0.1723 | 0.1705 |
+
+**0–80 GeV/c proton pairs** (pairs of single showers, 1000 per J class; `scripts/readout_models_pairs.py`):
+
+| partition | widths | val | test |
+|---|---|---|---|
+| optimum of the combined (0–20 GeV/c) set | 1 1 2 1 1 2 2 2 2 3 3 6 34 | 0.2223 | 0.2214 |
+| optimum of the combined set, widths ≤ 12 | 1 1 2 2 2 2 2 3 3 6 12 12 12 | 0.2268 | 0.2264 |
+| every layer (C = 60) | 60 × 1 | 0.2285 | 0.2295 |
+| near uniform | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0.2333 | 0.2343 |
+| optimum of 0–80 GeV/c pairs, widths ≤ 15 | 4 3 2 2 2 2 3 3 4 5 6 9 15 | 0.2364 | 0.2373 |
+| optimum of 0–80 GeV/c pairs | 4 3 2 2 2 2 3 3 3 4 5 8 19 | 0.2490 | 0.2490 |
+
+- **With a 0.25 MIP threshold** on every readout cell, the partitions with a fine front are together:
+  - on val_opt, all 60 layers, widths ≤ 15, widths ≤ 12 and the oracle optimum lie within 0.0025 of each other;
+  - on the test split the three 13-channel ones lie within 0.0012 of each other, and all 60 layers are 0.004–0.005 lower;
+  - widths ≤ 8 (2-layer front) and near uniform (4–5-layer front) are 0.006–0.007 above the oracle optimum on both splits.
+- **On the combined pion set,** the oracle optimum is the lowest of the partitions trained so far.
+- **On 0–80 GeV/c proton pairs:**
+  - the oracle optimum of the combined set is the lowest and below 60 layers;
+  - the partitions whose first channels are 4–5 layers wide (the pair oracle's optimum and its widths ≤ 15 version, near uniform) are higher.
+  - The 60-layer network catches up during training (training losses: −0.034 at epoch 2, −0.006 at epoch 8 relative to the oracle optimum), so this ranking may depend on the 8-epoch budget.
+
+## Momentum of single showers: all partitions, two seeds, test split
+
+`scripts/readout_energy.py`; the loss is mean((p̂ − p)² / p) over the showers (lower is better). Proton:
+
+| partition | widths | val_opt loss, seed 0 / 1 | test loss, seed 0 / 1 |
+|---|---|---|---|
+| every layer (C = 60) | 60 × 1 | 1.502 / 1.532 | 1.319 / 1.392 |
+| optimum, widths ≤ 8 | 2 2 2 2 2 2 3 5 8 8 8 8 8 | 1.577 / – | 1.422 / – |
+| optimum, widths ≤ 12 | 1 1 2 2 2 2 2 3 3 6 12 12 12 | 1.608 / – | 1.435 / – |
+| search best | 1 1 2 2 1 3 2 3 5 9 13 8 10 | 1.580 / – | 1.447 / – |
+| optimum of 0–80 GeV/c pairs, widths ≤ 15 | 4 3 2 2 2 2 3 3 4 5 6 9 15 | 1.610 / – | 1.452 / – |
+| optimum of 0–80 GeV/c pairs | 4 3 2 2 2 2 3 3 3 4 5 8 19 | 1.655 / – | 1.456 / – |
+| optimum, widths ≤ 10 (A) | 1 1 2 2 2 2 2 3 5 10 10 10 10 | 1.574 / – | 1.464 / – |
+| optimum, widths 2/3/8 (B) | 2 2 2 2 3 3 3 3 8 8 8 8 8 | 1.551 / 1.594 | 1.464 / 1.413 |
+| optimum, widths ≤ 15 | 1 1 2 1 2 2 2 2 3 4 10 15 15 | 1.580 / – | 1.470 / – |
+| near uniform | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 1.633 / – | 1.480 / – |
+| ePIC readout, 7 segments | 5 5 10 10 10 10 10 | 1.637 / – | 1.493 / – |
+| learned (straight-through, from near uniform) | 1 2 1 13 14 8 3 3 2 4 3 4 2 | 1.663 / – | 1.495 / – |
+| oracle optimum (DP) | 1 1 2 1 1 1 2 2 2 2 3 6 36 | 1.700 / 1.763 | 1.531 / 1.499 |
+
+Pion:
+
+| partition | widths | val_opt loss, seed 0 / 1 | test loss, seed 0 / 1 |
+|---|---|---|---|
+| every layer (C = 60) | 60 × 1 | 1.987 / 1.961 | 1.977 / 1.962 |
+| near uniform | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 2.103 / – | 2.198 / – |
+| optimum, widths ≤ 8 | 3 2 2 2 2 2 3 4 8 8 8 8 8 | 2.181 / 2.100 | 2.224 / 2.154 |
+| optimum, widths 2/3/8 (B) | 3 2 2 2 2 3 3 3 8 8 8 8 8 | 2.105 / 2.179 | 2.267 / 2.149 |
+| optimum of 0–80 GeV/c pairs, widths ≤ 15 | 4 3 2 2 2 3 3 3 4 4 6 9 15 | 2.220 / – | 2.307 / – |
+| ePIC readout, 7 segments | 5 5 10 10 10 10 10 | 2.203 / – | 2.321 / – |
+| optimum, widths ≤ 15 | 2 2 1 1 1 2 2 2 3 4 10 15 15 | 2.198 / – | 2.355 / – |
+| optimum of 0–80 GeV/c pairs | 4 3 2 2 2 3 3 3 3 4 5 8 18 | 2.305 / – | 2.406 / – |
+| oracle optimum (DP) | 2 2 1 1 1 1 1 2 2 2 3 5 37 | 2.215 / 2.159 | 2.424 / 2.330 |
+
+- **Protons:** the oracle optimum has the highest loss of the 13-channel partitions in all four columns.
+- **Pions:** it is the highest on the test split (both seeds); on val_opt the 0–80 GeV/c pair optimum (seed 0) and B (seed 1) are higher.
+- **Spread:** the spread between the two seeds of one partition is 0.03–0.12. The other 13-channel partitions lie within it of each other.
+
+## Limitations
+
+- **Seeds:**
+  - the proton specialists without threshold have 1–3 seeds;
+  - the threshold, pion and 0–80 GeV/c pair networks have one seed;
+  - the momentum networks have one or two.
+  - The spread between trainings (sd ≈ 0.004 in the per-layer MAE) is as large as most differences between 13-channel partitions.
+- All networks were trained for 8 epochs and were still improving; longer training was not compared.
+- **The readout model is simple:** a hard threshold per readout cell in some runs, no noise, no SiPM saturation and no time information.
+- **Only same-species pairs** (p + p, π + π) were used; mixed pairs (Norbert's and Robert's phase III) were not.
+- **Hardware is not checked:** whether constraint B is feasible with 108 channels per readout (8 towers?) is for Norbert to say.
+- **Test once:** the locked test splits were evaluated once at the end, for the partitions listed in the final tables; no choice was made on them.

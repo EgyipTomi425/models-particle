@@ -1,0 +1,2 @@
+partition,seed,C,widths,unstable,mae_layer,mae_layer_se,mae_channel,floor_layer,ea_abs_median,ea_bias,swapped,lost,mae_layer_J0,mae_layer_J10,mae_layer_J20,mae_layer_J30,mae_layer_p0_20,mae_layer_p20_40,mae_layer_p40_80
+combined-set optimum widths <= 12,0,13,1 1 2 2 2 2 2 3 3 6 12 12 12,False,0.22683,0.00242816,0.214369,0.0287291,0.114556,2.01421,0.49975,0,0.0212217,0.246395,0.319824,0.319881,0.22556,0.207797,0.230191

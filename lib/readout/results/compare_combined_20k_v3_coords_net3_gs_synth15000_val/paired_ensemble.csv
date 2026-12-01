@@ -1,5 +1,15 @@
 a,b,ensemble_a,ensemble_b,mean_diff,ci_lo,ci_hi
-every layer (C = 60),every layer (C = 60),0.15803,0.15803,0,0,0
-oracle optimum (DP),every layer (C = 60),0.166037,0.15803,0.00800701,0.00674122,0.00928101
-every layer (C = 60),oracle optimum (DP),0.15803,0.166037,-0.00800701,-0.00931846,-0.00674322
-oracle optimum (DP),oracle optimum (DP),0.166037,0.166037,0,0,0
+every layer (C = 60),every layer (C = 60),0.158095,0.158095,0,0,0
+oracle optimum (DP),every layer (C = 60),0.166133,0.158095,0.00803806,0.00673857,0.00930897
+"optimum, widths 2/3/8 (B)",every layer (C = 60),0.163985,0.158095,0.00588944,0.0046054,0.00706636
+near uniform,every layer (C = 60),0.161482,0.158095,0.00338661,0.00216108,0.00461673
+"optimum, widths <= 8",every layer (C = 60),0.16291,0.158095,0.00481535,0.00354289,0.00610827
+learned ST from uniform,every layer (C = 60),0.173147,0.158095,0.0150522,0.0135048,0.0165721
+search best,every layer (C = 60),0.162749,0.158095,0.0046538,0.00330208,0.00598741
+every layer (C = 60),oracle optimum (DP),0.158095,0.166133,-0.00803806,-0.00935541,-0.00674346
+oracle optimum (DP),oracle optimum (DP),0.166133,0.166133,0,0,0
+"optimum, widths 2/3/8 (B)",oracle optimum (DP),0.163985,0.166133,-0.00214862,-0.0033377,-0.000923362
+near uniform,oracle optimum (DP),0.161482,0.166133,-0.00465145,-0.00614177,-0.00315594
+"optimum, widths <= 8",oracle optimum (DP),0.16291,0.166133,-0.00322271,-0.00440471,-0.00201101
+learned ST from uniform,oracle optimum (DP),0.173147,0.166133,0.00701411,0.00555498,0.00846981
+search best,oracle optimum (DP),0.162749,0.166133,-0.00338425,-0.00457378,-0.00229269

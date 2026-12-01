@@ -1,0 +1,11 @@
+{
+ "particle": "pion",
+ "showers": 99750,
+ "split": [
+  69688,
+  15108,
+  14954
+ ],
+ "duplicated_kinematics": 0,
+ "epochs": 8
+}

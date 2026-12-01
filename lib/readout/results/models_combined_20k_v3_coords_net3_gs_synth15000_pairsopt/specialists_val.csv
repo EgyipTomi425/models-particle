@@ -1,0 +1,2 @@
+model,partition,seed,C,widths,oracle_eta_val,train_seconds,final_loss,unstable,mae_layer,mae_layer_se,mae_channel,floor_layer,ea_abs_median,ea_bias,swapped,lost,mae_layer_ov0,mae_layer_ov10,mae_layer_ov20,mae_layer_ov30,mae_layer_ov40,mae_layer_filemix
+specialist,pairs optimum 0-80,0,13,4 3 2 2 2 2 3 3 3 4 5 8 19,0.241693,4004.13,0.349907,False,0.160181,0.00323454,0.150859,0.0207862,0.0370164,0.0828569,0.380799,0,0.0102758,0.0898026,0.343434,0.309919,0.237511,0.188175

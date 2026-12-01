@@ -1,0 +1,7 @@
+partition,seed,mae_layer,mae_layer_J0,mae_layer_J10,mae_layer_J20,mae_layer_J30,mae_layer_p0_20,mae_layer_p20_40,mae_layer_p40_80,floor_layer,source
+every layer (C = 60),0,0.2285,0.023,0.24,0.326,0.325,0.223,0.212,0.232,0.0,readout_models_pairs_proton.log
+optimum of the combined 0-20 GeV set,0,0.2223,0.019,0.24,0.319,0.311,0.221,0.204,0.226,0.0307,readout_models_pairs_proton.log
+optimum of 0-80 GeV pairs,0,0.249,0.028,0.261,0.357,0.35,0.229,0.224,0.255,0.0239,readout_models_pairs_proton.log
+"optimum of 0-80 GeV pairs, widths <= 15",0,0.2364,0.024,0.251,0.34,0.33,0.225,0.214,0.241,0.0243,readout_models_pairs_proton.log
+near uniform,0,0.2333,0.022,0.243,0.337,0.33,0.226,0.212,0.237,0.0309,readout_models_pairs_proton.log
+combined-set optimum widths <= 12,0,0.2268,0.021,0.246,0.32,0.32,0.226,0.208,0.23,0.0287,readout_models_pairs_proton_frontfine.log

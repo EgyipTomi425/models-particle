@@ -1,0 +1,9 @@
+partition,minus,mean_diff,ci_lo,ci_hi
+oracle optimum (DP),every layer (C = 60),0.446852,0.264666,0.649717
+"optimum, widths 2/3/8 (B)",every layer (C = 60),0.290465,0.107695,0.505391
+near uniform,every layer (C = 60),0.221514,0.0806146,0.383985
+"ePIC readout, 7 segments",every layer (C = 60),0.3444,0.181975,0.545031
+"optimum, widths <= 8",every layer (C = 60),0.247458,0.0520314,0.546217
+"optimum, widths <= 15",every layer (C = 60),0.378457,0.156074,0.644554
+optimum of 0-80 GeV pairs,every layer (C = 60),0.428798,0.154438,0.786869
+"optimum of 0-80 GeV pairs, widths <= 15",every layer (C = 60),0.330586,0.137542,0.573676

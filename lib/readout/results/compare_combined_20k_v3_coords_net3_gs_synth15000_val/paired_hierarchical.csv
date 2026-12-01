@@ -1,11 +1,23 @@
 a,b,seeds_a,seeds_b,mean_diff,ci_lo,ci_hi
-oracle optimum (DP),every layer (C = 60),3,3,0.00802322,0.00345084,0.012629
-"optimum, widths <= 6",every layer (C = 60),1,3,0.00474624,0.00171151,0.00816233
-"optimum, widths <= 8",every layer (C = 60),1,3,0.00198137,-0.000932769,0.00516968
-"optimum, widths <= 10 (A)",every layer (C = 60),1,3,0.00947543,0.00647366,0.0128755
-"optimum, widths <= 12",every layer (C = 60),1,3,0.00103423,-0.00184813,0.00431146
-every layer (C = 60),oracle optimum (DP),3,3,-0.00802322,-0.0126978,-0.00342465
-"optimum, widths <= 6",oracle optimum (DP),1,3,-0.00327699,-0.00702451,0.000553259
-"optimum, widths <= 8",oracle optimum (DP),1,3,-0.00604185,-0.00965032,-0.00224766
-"optimum, widths <= 10 (A)",oracle optimum (DP),1,3,0.0014522,-0.00209404,0.00524925
-"optimum, widths <= 12",oracle optimum (DP),1,3,-0.006989,-0.0106149,-0.003195
+oracle optimum (DP),every layer (C = 60),3,3,0.00801951,0.00347386,0.0125799
+"optimum, widths 2/3/8 (B)",every layer (C = 60),3,3,0.00599899,0.0020548,0.00983869
+near uniform,every layer (C = 60),3,3,0.00340278,-0.000123097,0.00697207
+"optimum, widths <= 6",every layer (C = 60),1,3,0.00463755,0.00160988,0.00799759
+"optimum, widths <= 8",every layer (C = 60),3,3,0.00493657,0.000475473,0.00967338
+"optimum, widths <= 10 (A)",every layer (C = 60),1,3,0.0097592,0.00661924,0.0131366
+"optimum, widths <= 12",every layer (C = 60),1,3,0.00109647,-0.00176994,0.0043827
+"optimum, widths <= 15",every layer (C = 60),1,3,0.0157669,0.0124697,0.0192952
+learned ST from uniform,every layer (C = 60),3,3,0.0148954,0.00680617,0.0215993
+search best,every layer (C = 60),2,3,0.00483782,-0.000404404,0.0100348
+pairs optimum 0-80,every layer (C = 60),1,3,0.00258665,-0.000305188,0.00581969
+every layer (C = 60),oracle optimum (DP),3,3,-0.00801951,-0.0126168,-0.00346937
+"optimum, widths 2/3/8 (B)",oracle optimum (DP),3,3,-0.00202052,-0.00651331,0.00221041
+near uniform,oracle optimum (DP),3,3,-0.00461673,-0.00876082,-0.0006201
+"optimum, widths <= 6",oracle optimum (DP),1,3,-0.00338196,-0.00711088,0.00043834
+"optimum, widths <= 8",oracle optimum (DP),3,3,-0.00308294,-0.00806237,0.00195192
+"optimum, widths <= 10 (A)",oracle optimum (DP),1,3,0.00173969,-0.00181405,0.00548477
+"optimum, widths <= 12",oracle optimum (DP),1,3,-0.00692305,-0.0105315,-0.00322501
+"optimum, widths <= 15",oracle optimum (DP),1,3,0.00774739,0.00382354,0.0117099
+learned ST from uniform,oracle optimum (DP),3,3,0.00687589,-0.00130818,0.0138632
+search best,oracle optimum (DP),2,3,-0.00318169,-0.00873023,0.00218997
+pairs optimum 0-80,oracle optimum (DP),1,3,-0.00543286,-0.00906378,-0.00166536
