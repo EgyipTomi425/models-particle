@@ -60,7 +60,15 @@ Ahol nincs másképp jelölve, val_opt; a végén lévő egyszeri zárt teszt (2
   - Az absolute koordinátás szegmentálónak (a kiolvasás-vizsgálat modelljének) 0., 1. és 2. seedje van. Teszten a kiválasztási pontszám 0,1885 / 0,1878 / 0,1884.
   - Az absolute koordinátás impulzus- és szögmodellnek a 0. seedje van. A teszt párokon (30 000 zápor, külön sorokkal)
     az impulzus MAE 3,90 GeV/c (R² 0,897, medián |hiba| 1,83 GeV/c), a θ MAE pedig 1,11 mrad (medián 0,63 mrad).
-  - A hat trans/local modell újratanítása az írás idején még futott (seed 0).
+  - A hat trans/local modellnek a 0. seedje van.
+  - Mind a kilenc teszteredménye (`lib/cache/retrained/pp_k0.2/*/test/metrics.json`; szegmentálás: energiával súlyozott
+    voxel-MAE; szög: θ MAE, zárójelben a medián; impulzus: MAE és R²):
+
+    | modell | absolute | trans | local |
+    |---|---|---|---|
+    | szegmentálás | 0,0990 / 0,0975 / 0,0986 (seed 0/1/2) | 0,1171 | 0,1498 |
+    | θ polárszög | 1,11 mrad (0,63) | 20,6 mrad (8,4) | 2,43 mrad (0,99) |
+    | impulzus | 3,90 GeV/c, R² 0,897 | 3,42 GeV/c, R² 0,914 | 3,33 GeV/c, R² 0,918 |
 - **Contribution time nélkül:**
   - a szögmodell időcsatornája és az energiamodell idő-jellemzője ki van kapcsolva (`USE_TIME_CHANNEL`, `USE_TIME_FEATURE`);
   - a szegmentáció sosem használta.

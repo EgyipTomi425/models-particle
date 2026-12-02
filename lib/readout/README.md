@@ -57,7 +57,15 @@ Val_opt unless stated otherwise; the single locked test at the end (2026-12-02) 
   - Segmentation in absolute coordinates, the model of the readout study, has seeds 0, 1 and 2. Test selection score 0.1885 / 0.1878 / 0.1884.
   - The momentum and angle models in absolute coordinates have seed 0. On the test pairs (30,000 showers, separate
     rows), the momentum MAE is 3.90 GeV/c (R² 0.897, median |error| 1.83 GeV/c) and the θ MAE 1.11 mrad (median 0.63 mrad).
-  - The six trans/local models were still being retrained (seed 0) when this was written.
+  - The six trans/local models have seed 0.
+  - Test results of all nine (`lib/cache/retrained/pp_k0.2/*/test/metrics.json`; segmentation: energy-weighted voxel MAE;
+    angle: θ MAE, median in brackets; momentum: MAE and R²):
+
+    | model | absolute | trans | local |
+    |---|---|---|---|
+    | segmentation | 0.0990 / 0.0975 / 0.0986 (seeds 0/1/2) | 0.1171 | 0.1498 |
+    | polar angle θ | 1.11 mrad (0.63) | 20.6 mrad (8.4) | 2.43 mrad (0.99) |
+    | momentum | 3.90 GeV/c, R² 0.897 | 3.42 GeV/c, R² 0.914 | 3.33 GeV/c, R² 0.918 |
 - **No contribution time:**
   - the angle model's time channel and the energy model's time hit feature are off (`USE_TIME_CHANNEL`, `USE_TIME_FEATURE`);
   - segmentation never used it.
