@@ -1,5 +1,558 @@
 **English** | [Magyar](README.hu.md)
 
+# Phase I on the balanced pairs (2026-12-01/02): the readout measured with the retrained old models
+
+This part follows issue #3, phase I as written, on new data and with the retrained old models. The earlier steps
+below used my own networks on the old 0–20 GeV/c combined files and single seeds. Their numbers are not comparable
+with this part, and this part supersedes them.
+
+## Summary (what the measurements show; the physics conclusions are the team's)
+
+Val_opt unless stated otherwise; the single locked test at the end (2026-12-02) agrees with the measured points below.
+
+1. **Metric.** The issue's channel-level MAE_w is not partition-invariant: it falls when channels are merged even
+   without any new information. The main metric here is MAE_w60, with the per-cell truth.
+2. **The old model, frozen (the issue's pipeline).**
+   - 13 channels cost +0.012 … +0.024 MAE_w60.
+   - The issue's control check fails: the loss is there even for showers more than 1 m apart.
+   - The model has never seen channel plateaus.
+3. **The old model, fine-tuned per partition** (1 epoch; the 60 layers the same way).
+   - The control check passes, and 13 channels cost +0.0016 … +0.0026 MAE_w60 (1–1.6 %).
+   - The momentum estimator's σ68 grows from 10.5 % to 11.5 … 12.0 % (DP ≤ 6 the best).
+   - The angle estimator's σ68 grows from 1.00 to 1.13 … 1.30 mrad (2-layer first channels the best, near uniform the
+     worst).
+4. **The choice of the partition matters little:** the reasonable 13-channel partitions lie within 0.001–0.0015 of each
+   other for every model.
+   - The robust choice is **DP ≤ 6 (3 3 3 3 3 4 5 6 6 6 6 6 6)**:
+     - largest regret 0.0004 over five model runs and 35 partitions (0.0008 with the fine-tuned old model, on 7);
+     - the best in all three frozen seeds;
+     - the best 13-channel partition for the momentum estimator.
+   - The issue's ±1 refinement (frozen model, 3 seeds, a move only when its paired interval excludes 0) moved DP ≤ 6
+     in three steps to **P*_I = 3 4 2 3 3 4 6 5 6 6 5 7 6**: 0.17213 instead of 0.17255, −0.0004.
+   - Averaged over three seeds of the new architecture, DP ≤ 6 is also its best 13-channel partition (+0.0003 against
+     its 60 layers).
+5. **The oracle.**
+   - Its own optimum (a 23-layer last channel) is behind in every run.
+   - Relaxing the limit on the widest channel lowers η, but no model gets better.
+   - The issue's "front coarse" 2/3/8 ordering is the worst hardware ordering for all models but one.
+6. **Phase II.**
+   - A (≤ 10 layers): the optimum 3 2 2 2 2 2 3 3 4 7 10 10 10 costs +0.0012 MAE_w60 frozen, and nothing fine-tuned.
+   - B (2/3/8): after the swap refinement, the best ordering is hw best #3 = 3 2 2 2 3 2 3 3 8 8 8 8 8; no swap improves it
+     significantly. Against P*_I it costs +0.0012 MAE_w60 frozen.
+7. **The new architecture at the detector's resolution** (the issue's option C, step 4).
+   - xyclsz3 reaches MAE_w60 0.105–0.109 at 60 layers (old model 0.161) and halves the energy error.
+   - It uses the depth, so 13 channels cost it more: about +0.0045 (4.5 %).
+
+## Data
+
+- **Pairs:** the balanced proton pairs `pp_k0.2` (`lib/pairgen`).
+  - 100,000 pairs: 70,000 train, 15,000 val_opt, 15,000 test.
+  - Every 1-GeV/c momentum cell from 0 to 80 GeV/c has the same number of pairs, and the cell-Jaccard overlap classes 0–40 % share each cell.
+  - No shower is in two splits.
+- **Shared cells:** a cell hit by both showers is one cell with E_A + E_B, as a readout sees it. The truth is the energy-weighted A share.
+
+## Models (step 2)
+
+- **Which:** the lib's nine old models (segmentation, polar angle θ, momentum; each in absolute, trans and local coordinates), with the old architectures, input transformations and training settings, retrained on these pairs (`lib/scripts/retrain_old_models.py`).
+  - Segmentation in absolute coordinates, the model of the readout study, has seeds 0, 1 and 2. Test selection score 0.1885 / 0.1878 / 0.1884.
+  - The momentum and angle models in absolute coordinates have seed 0. On the test pairs (30,000 showers, separate
+    rows), the momentum MAE is 3.90 GeV/c (R² 0.897, median |error| 1.83 GeV/c) and the θ MAE 1.11 mrad (median 0.63 mrad).
+  - The six trans/local models were still being retrained (seed 0) when this was written.
+- **No contribution time:**
+  - the angle model's time channel and the energy model's time hit feature are off (`USE_TIME_CHANNEL`, `USE_TIME_FEATURE`);
+  - segmentation never used it.
+- **Trans/local segmentation:** these frames place every hit in the frame of the particle that made it, so they use the truth labels as input. They are retrained, but not used for the readout study.
+
+## Readout (the issue's pipeline, `lib/pairgen/readout.py`)
+
+1. Per tower and channel, the linear energies of the channel's layers are summed (A and B kept apart for the truth).
+   - A zero-suppression threshold would act on the sum only; none is applied here.
+   - There is no per-layer calibration: all 60 layers have the same sampling structure.
+2. Uniform Broadcast: every layer of the channel gets E_chan / w_c.
+3. Then the model's own transformations run unchanged: standardised coordinates, 32³ voxels, energy scaling.
+
+The frozen segmentation model predicts per voxel. A channel cell's prediction is the mean over its broadcast hits.
+
+## Metrics (issue section 3.1, `lib/scripts/readout13_frozen.py`)
+
+Per event, in the better of the two A/B orientations (the networks label the showers arbitrarily):
+- MAE_w = Σ E_chan |f̂_A − f_A| / E_tot;
+- the reconstructed shower energy Ê_A = Σ f̂_A E_chan relative to E_A: median |Ê_A / E_A − 1| and the mean bias;
+- the decisiveness ⟨|2 f̂_A − 1|⟩.
+
+They are reported by momentum and shower distance D, with paired bootstrap intervals. The control sample is the
+events without a tower shared by A and B, where no partition can mix anything.
+
+**MAE_w60, the main metric.** The issue's MAE_w compares the channel prediction with the channel truth. But the
+channel truth changes with the partition: a wide channel averages A and B, so a model predicting that average is
+counted as right.
+- MAE_w therefore rewards coarsening even when no information is added. Averaging the frozen model's 60-layer
+  predictions over the channels of the oracle optimum lowers MAE_w from 0.1610 to 0.1566, while MAE_w60 stays at
+  0.1610 (`lib/scripts/readout13_metric_check.py`, seed 0, val_opt).
+- MAE_w60 gives every original cell (tower × layer) of a channel the channel's prediction and compares it with that
+  cell's own truth: Σ E_cell |f̂_chan − f_cell| / E_tot. The truth is the same for every partition, and the mixing a
+  channel causes counts as error.
+- MAE_w is still reported in the tables.
+
+## Protocols: what "the model with the readout" means
+
+The same partitions are measured in five ways, to separate the information the readout loses from what the model
+was trained on:
+
+| protocol | model | what it shows |
+|---|---|---|
+| frozen | the old 60-layer segmentation model, readout → Uniform Broadcast → its own transforms (the issue's pipeline) | the issue's question as written; includes the model never having seen channel plateaus |
+| profile broadcast | as frozen, with the channel energy spread by the train-mean depth profile | whether the broadcast choice changes the ranking |
+| fine-tuned (ft) | the old model, 1 epoch on 20k train pairs read out with that one partition, LR 1e-4; the 60 layers fine-tuned the same way as the control | the cost of the partition once the model has seen it |
+| readout-aware | the old architecture retrained from scratch on readouts of mixed partitions (60 layers, Dirichlet 13-channel, 2/3/8 orderings, shortlist ± 1 layer) | one model for all partitions; it ranked the 35 start partitions of the search |
+| new architecture | step 4 (below), trained on the same mix | whether a stronger model ranks the partitions the same way |
+
+## The old model, frozen (the issue's pipeline): three seeds (`lib/scripts/readout13_seeds.py`)
+
+The retrained `segmentation_absolute` with seeds 0, 1 and 2, val_opt (15,000 pairs), Uniform Broadcast. Δ is
+the difference to the 60-layer reference, seed by seed on the same events, averaged over the seeds. The issue's control
+is D > 1000 mm (4,750 events). The full table is in `results/readout13/pp_k0.2/frozen_val_seeds/summary.md`.
+
+| partition | widths | MAE_w60, seeds 0 / 1 / 2 | Δ vs 60 layers [95 %] | Δ on the control D > 1000 mm | best in seeds |
+|---|---|---|---|---|---|
+| 60 layers (reference) | 60 × 1 | 0.1610 / 0.1597 / 0.1612 | – | – | – |
+| DP, widest channel ≤ 6 | 3 3 3 3 3 4 5 6 6 6 6 6 6 | 0.1725 / 0.1726 / 0.1726 | +0.0119 [+0.0114, +0.0125] | +0.0037 [+0.0030, +0.0044] | 3/3 |
+| DP, widest channel ≤ 8 | 3 3 2 2 2 3 3 4 6 8 8 8 8 | 0.1731 / 0.1731 / 0.1732 | +0.0125 [+0.0119, +0.0130] | +0.0043 [+0.0036, +0.0050] | 0/3 |
+| hw best #1 (2/3/8) | 3 2 2 2 2 3 3 3 8 8 8 8 8 | 0.1735 / 0.1735 / 0.1731 | +0.0127 [+0.0121, +0.0133] | +0.0048 [+0.0040, +0.0056] | 0/3 |
+| near uniform | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0.1731 / 0.1735 / 0.1740 | +0.0129 [+0.0123, +0.0135] | +0.0043 [+0.0036, +0.0051] | 0/3 |
+| equal energy quantiles | 3 3 1 2 2 2 2 3 3 4 5 9 21 | 0.1731 / 0.1745 / 0.1732 | +0.0129 [+0.0123, +0.0135] | +0.0056 [+0.0048, +0.0064] | 0/3 |
+| DP, widest channel ≤ 10 (phase II A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0.1735 / 0.1740 / 0.1737 | +0.0131 [+0.0125, +0.0137] | +0.0052 [+0.0045, +0.0060] | 0/3 |
+| hw front fine (issue) | 2 2 2 2 3 3 3 3 8 8 8 8 8 | 0.1741 / 0.1738 / 0.1736 | +0.0132 [+0.0126, +0.0138] | +0.0053 [+0.0045, +0.0061] | 0/3 |
+| DP optimum (oracle) | 3 2 2 2 2 2 2 2 3 4 5 8 23 | 0.1737 / 0.1754 / 0.1741 | +0.0138 [+0.0131, +0.0144] | +0.0069 [+0.0061, +0.0078] | 0/3 |
+| hw front coarse (issue) | 8 8 8 8 8 3 3 3 3 2 2 2 2 | 0.1815 / 0.1822 / 0.1812 | +0.0210 [+0.0203, +0.0218] | +0.0098 [+0.0088, +0.0109] | 0/3 |
+| DP l_var=0 l_shape=4 | 1 1 1 1 1 2 2 2 2 3 4 7 33 | 0.1839 / 0.1882 / 0.1811 | +0.0237 [+0.0229, +0.0246] | +0.0190 [+0.0177, +0.0202] | 0/3 |
+
+- **The control check of the issue fails for this protocol.** On events whose showers are more than 1 m apart, every
+  partition still loses +0.004 to +0.019. The frozen model has never seen channel plateaus, so a large part of its
+  loss is not the information the partition removes.
+- **The ranking is stable over the seeds.** DP ≤ 6 is the best 13-channel partition in all three seeds.
+- **The broadcast does not matter.** With the channel energy spread by the train-mean depth profile instead of
+  uniformly (seed 0, 9 partitions), the per-event MAE_w60 moves by 0.001 on average. The means change by at most 0.0001
+  (0.001 for the 33-layer back channel), and the order is the same (Spearman 0.98).
+
+**Why the partitions differ so little for this model.** Averaging the frozen model's own 60-layer predictions over the
+channels of a partition, with no new run, changes MAE_w60 by at most 0.00004 for all 26 shortlisted 13-channel
+partitions, and by 0.0009 even for one channel of all 60 layers. Over the same averaging, MAE_w falls by 0.0044–0.0095
+(`metric_check.md`, seed 0). The model's predictions hardly change with the depth
+inside a tower, so it uses little longitudinal information. The truth does depend on the depth: the oracle mixed share
+is 0.026 with 60 layers and 0.072 with one channel.
+
+## The old model, fine-tuned per partition: three seeds
+
+Each partition got the same short fine-tuning: 1 epoch on 20,000 train pairs read out with it, LR 1e-4, the checkpoint
+chosen on 3,000 other train pairs. The 60 layers were fine-tuned the same way as the control. Table:
+`results/readout13/pp_k0.2/ft_val_seeds/summary.md`.
+
+| partition | MAE_w60, seeds 0 / 1 / 2 | Δ vs 60 layers (fine-tuned) [95 %] | Δ on the control D > 1000 mm |
+|---|---|---|---|
+| 60 layers (reference, fine-tuned) | 0.1608 / 0.1593 / 0.1610 | – | – |
+| equal energy quantiles | 0.1621 / 0.1610 / 0.1627 | +0.0016 [+0.0010, +0.0021] | −0.0000 [−0.0004, +0.0003] |
+| DP, widest channel ≤ 10 | 0.1618 / 0.1613 / 0.1628 | +0.0016 [+0.0011, +0.0022] | −0.0002 [−0.0006, +0.0002] |
+| hw best #1 (2/3/8) | 0.1626 / 0.1612 / 0.1630 | +0.0019 [+0.0014, +0.0025] | +0.0001 [−0.0002, +0.0005] |
+| hw front fine (issue) | 0.1627 / 0.1628 / 0.1624 | +0.0023 [+0.0017, +0.0029] | +0.0000 [−0.0004, +0.0004] |
+| DP, widest channel ≤ 6 | 0.1628 / 0.1624 / 0.1628 | +0.0023 [+0.0018, +0.0029] | +0.0001 [−0.0003, +0.0005] |
+| near uniform | 0.1626 / 0.1622 / 0.1632 | +0.0023 [+0.0017, +0.0030] | −0.0003 [−0.0006, +0.0001] |
+| DP optimum (oracle) | 0.1642 / 0.1623 / 0.1623 | +0.0026 [+0.0020, +0.0032] | +0.0001 [−0.0003, +0.0005] |
+
+- **The issue's control check passes.** On the control sample every Δ is zero within its interval: after the
+  fine-tuning, the loss comes from the events where the partition really mixes A and B.
+- **Cost of 13 channels for this model:** +0.0016 to +0.0026 MAE_w60 (1–1.6 % of the 60-layer value).
+- **No partition wins in all seeds.** The best per seed is quantiles, DP ≤ 10 and the DP optimum in turn. The
+  differences inside this group (≤ 0.001) are of the size of the seed spread.
+
+## The widest channel (always 13 channels): `lib/scripts/readout13_width_table.py`
+
+The oracle optimum with every channel at most W layers wide, for W = 5 … 20 and without a limit. W = 10 is the
+issue's phase II A. Val_opt, seed 0, Δ to the W ≤ 6 partition of the same model:
+
+| widest channel ≤ W | widths, front to back | η (oracle) | frozen old model | Δ | xyclsz2 | Δ | xyclsz3 | Δ |
+|---|---|---|---|---|---|---|---|---|
+| 5 | 5 3 3 4 5 5 5 5 5 5 5 5 5 | 0.279 | 0.1732 | +0.0006 | 0.1401 | +0.0006 | 0.1107 | +0.0010 |
+| 6 | 3 3 3 3 3 4 5 6 6 6 6 6 6 | 0.245 | 0.1725 | – | 0.1395 | – | 0.1097 | – |
+| 7 | 3 3 2 2 3 3 4 5 7 7 7 7 7 | 0.229 | 0.1734 | +0.0009 | 0.1401 | +0.0006 | 0.1099 | +0.0001 |
+| 8 | 3 3 2 2 2 3 3 4 6 8 8 8 8 | 0.219 | 0.1731 | +0.0005 | 0.1402 | +0.0007 | 0.1098 | +0.0001 |
+| 9 | 3 2 2 2 2 3 3 4 5 7 9 9 9 | 0.213 | 0.1730 | +0.0005 | 0.1404 | +0.0009 | 0.1095 | −0.0003 |
+| 10 (phase II A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0.208 | 0.1735 | +0.0010 | 0.1408 | +0.0013 | 0.1098 | +0.0001 |
+| 12 | 3 2 2 2 2 2 3 3 4 5 8 12 12 | 0.202 | 0.1732 | +0.0006 | 0.1409 | +0.0014 | 0.1097 | −0.0000 |
+| 15 | 3 2 2 2 2 2 2 3 3 4 7 13 15 | 0.197 | 0.1737 | +0.0012 | 0.1409 | +0.0015 | 0.1098 | +0.0001 |
+| 20 | 3 2 2 2 2 2 2 3 3 4 6 9 20 | 0.193 | 0.1732 | +0.0006 | 0.1409 | +0.0014 | 0.1098 | +0.0001 |
+| no limit (DP optimum) | 3 2 2 2 2 2 2 2 3 4 5 8 23 | 0.192 | 0.1737 | +0.0012 | 0.1413 | +0.0018 | 0.1100 | +0.0003 |
+
+- The oracle's η falls monotonically as the limit is relaxed, but no model gets better without a limit.
+- For the frozen old model and xyclsz2 the no-limit optimum is significantly worse than W ≤ 6. For xyclsz3 every limit
+  from 6 to 20 gives the same result within ±0.0003; only W ≤ 5, which forces a 5-layer first channel, is worse.
+- Intervals (paired bootstrap 95 %): `results/readout13/pp_k0.2/width_table.md`.
+
+## The issue's control sample and the loss split by the mixing (issue section 3.3)
+
+**The control sample.**
+- The issue takes D > 1000 mm as the ΔO = 0 sample and asks to check that these events have O1 = 0, i.e. that A and B
+  share no tower.
+- They do not all: 4,748 of the 20,632 train events with D > 1000 mm (23 %) share a tower (val 1,037 of 4,750, test
+  1,092 of 4,799).
+- The exact ΔO = 0 sample for every partition is the events with no shared tower (O1 = 0): 22.9 % of train, 25 % of
+  val_opt and test. Both samples are reported; the tables call the latter "control".
+
+**The oracle on the overlapping events.**
+- Conditioned on O1 > 0 (77.1 % of the train pairs): O60 = 0.0337 and O1 = 0.0934 instead of 0.0260 and 0.0720.
+- Every O is multiplied by the same factor 1.297, so η does not change.
+
+**The loss split by the mixing** (`lib/scripts/readout13_decompose.py`, MAE_w60, seeds 0–2, val_opt).
+- 28 % of the events have ΔO = 0 for a typical shortlisted partition.
+- **Frozen model:** the loss is already there at ΔO = 0 (+0.006 … +0.022), and its correlation with ΔO is negative
+  (−0.09 … −0.16).
+- **Fine-tuned model:** the loss at ΔO = 0 is zero within ±0.0005, and the correlation with ΔO is positive
+  (+0.04 … +0.07).
+- **Not monotone in ΔO, unlike the issue's expectation.** For DP ≤ 6 fine-tuned, by ΔO bin [0, 1e-12) / (0, 0.002) /
+  [0.002, 0.005) / [0.005, 0.01) / [0.01, 0.02) / ≥ 0.02 the loss is
+  −0.0002 / −0.0003 / +0.009 / +0.014 / +0.002 / +0.003.
+  It peaks at small mixing and is low where the mixing is largest. There the showers overlap so much that the
+  60-layer model's own error is already 0.35–0.41 (overlap classes 30–40).
+
+**By momentum and distance** (`lib/scripts/readout13_bins.py`; fine-tuned old model, 3 seeds; tables in
+`ft_val_seeds/bins.md` and `frozen_val_seeds/bins.md`).
+
+| events | DP ≤ 6 | DP ≤ 10 | hw best #1 | near uniform | DP optimum |
+|---|---|---|---|---|---|
+| larger momentum 0–20 GeV/c (974) | −0.0010 | −0.0007 | −0.0006 | −0.0012 | −0.0005 |
+| larger momentum 20–40 GeV/c (2,807) | −0.0012 | −0.0011 | −0.0008 | −0.0010 | −0.0004 |
+| larger momentum 40–80 GeV/c (11,219) | +0.0035 | +0.0025 | +0.0028 | +0.0035 | +0.0036 |
+| D < 100 mm (4,075) | −0.0030 | −0.0031 | −0.0031 | −0.0030 | −0.0031 |
+| D 100–300 mm (3,225) | +0.0116 | +0.0090 | +0.0099 | +0.0120 | +0.0118 |
+| D 300–1000 mm (2,950) | +0.0031 | +0.0030 | +0.0031 | +0.0034 | +0.0045 |
+| D > 1000 mm (4,750) | +0.0001 | −0.0002 | +0.0001 | −0.0003 | +0.0001 |
+
+- The table gives the MAE_w60 difference to the fine-tuned 60 layers.
+- The cost sits in the pairs with a shower above 40 GeV/c and at shower distances of 100–300 mm.
+- For nearly coincident showers (D < 100 mm), MAE_w60 is slightly lower after the readout. Their energy split gets worse
+  at the same time: the median abs(Ê_A/E_A − 1) goes from 0.53 to 0.71–0.76.
+
+## Which partition is near the best for every model (`lib/scripts/readout13_consensus.py`)
+
+For each run (model and protocol), the regret of a partition is its MAE_w60 minus that of the run's best partition,
+paired over the val_opt events. The runs:
+- the frozen old model (3 seeds);
+- the readout-aware old model;
+- xyclsz v1;
+- xyclsz2 and xyclsz3 (the caches of their evolutionary searches, which hold every start partition).
+
+35 partitions were evaluated by all of them; they are matched by their widths. The table is sorted by the largest
+regret over the runs (minimax), first rows:
+
+| partition | widths | frozen (3 seeds) | aware | v1 | v2 | v3 | largest regret | runs where it ties the best |
+|---|---|---|---|---|---|---|---|---|
+| DP, widest channel ≤ 6 | 3 3 3 3 3 4 5 6 6 6 6 6 6 | 0 | +0.0004 | 0 | 0 | +0.0003 | **+0.0004** | 4/5 |
+| DP, widest channel ≤ 8 | 3 3 2 2 2 3 3 4 6 8 8 8 8 | +0.0006 | +0.0003 | +0.0006 | +0.0007 | +0.0004 | +0.0007 | 0/5 |
+| DP, widest channel ≤ 7 | 3 3 2 2 3 3 4 5 7 7 7 7 7 | +0.0009 | +0.0003 | +0.0002 | +0.0006 | +0.0005 | +0.0009 | 1/5 |
+| DP, widest channel ≤ 9 | 3 2 2 2 2 3 3 4 5 7 9 9 9 | +0.0004 | +0.0006 | +0.0006 | +0.0009 | +0.0001 | +0.0009 | 2/5 |
+| best 2/3/8 orderings (hw #1 … #10, Pareto, front fine) | e.g. 3 2 2 2 2 3 3 3 8 8 8 8 8 | +0.0008 … +0.0015 | +0.0003 … +0.0006 | +0.0001 … +0.0010 | +0.0009 … +0.0013 | +0.0001 … +0.0007 | +0.0012 … +0.0015 | 0–2/5 |
+| DP, widest channel ≤ 10 (phase II A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | +0.0012 | +0.0003 | +0.0007 | +0.0013 | +0.0004 | +0.0013 | 0/5 |
+
+Full table: `results/readout13/pp_k0.2/consensus_frozen3_aware_v1_v2_v3_bywidths.md`. On the 7 partitions that were
+also fine-tuned, adding the fine-tuned old model (3 seeds) as a sixth run: DP ≤ 6 has the largest regret 0.0008 (from
+the fine-tuned run), DP ≤ 10 and the best 2/3/8 ordering 0.0013, the oracle optimum 0.0019
+(`consensus_frozen3_ft3_v1_v2_v3.md`).
+
+- **The differences between reasonable partitions are small for every model:** ≤ 0.001–0.0015 MAE_w60, against
+  0.0016–0.0026 for the whole 60 → 13 cost of the fine-tuned old model.
+- **The 2/3/8 constraint costs about 0.001 MAE_w60** against the best free partition.
+- **The robust losers are the same for all but one model:**
+  - the issue's "front coarse" ordering (8 8 8 8 8 3 3 3 3 2 2 2 2): +0.008 … +0.010; the readout-aware old model is
+    the exception;
+  - partitions with a very long back channel (28–33 layers): +0.002 … +0.012;
+  - for xyclsz3, a coarse front: near uniform +0.002, W ≤ 5 +0.001.
+- **The readout-aware old model is nearly indifferent:** all 35 partitions lie within 0.001.
+
+## The momentum and angle models under the readout (the Teams critique)
+
+The retrained `energy_absolute` and `angle_absolute`, seed 0, see each shower's own readout: its channel sums, Uniform
+Broadcast, then their own transformations. This assumes a perfect segmentation and isolates what the readout does to the
+estimators.
+
+| partition | momentum σ68 (relative), frozen | median, frozen | momentum σ68, fine-tuned | median, fine-tuned |
+|---|---|---|---|---|
+| 60 layers (reference) | 0.104 | +0.002 | 0.105 | +0.006 |
+| DP, widest channel ≤ 6 | 0.803 | +0.509 | **0.115** | +0.004 |
+| near uniform | 0.803 | +0.495 | 0.115 | −0.000 |
+| DP, widest channel ≤ 10 | 1.086 | +0.631 | 0.117 | +0.004 |
+| hw best #1 (2/3/8) | 0.959 | +0.576 | 0.117 | +0.005 |
+| DP optimum (oracle) | 1.273 | +0.686 | 0.120 | −0.003 |
+| hw front fine (issue) | 0.938 | +0.570 | 0.116 | −0.002 |
+
+- **Frozen, the momentum model breaks down on a readout:** the median is +50 … +81 % (front coarse +64 %, DP with a
+  33-layer back channel +81 %). It never saw broadcast hits; this
+  is the out-of-distribution effect of the segmentation model, much stronger.
+- **After the same short fine-tuning as the segmentation model** (1 epoch, 20,000 train pairs, the 60 layers as the
+  control), the bias is gone and σ68 grows from 10.5 % to 11.5 … 12.0 %.
+- **DP ≤ 6 is again the best 13-channel partition, and the oracle optimum the worst.** The oracle optimum's last channel
+  is 23 layers.
+- **The polar-angle model** (θ error, mrad):
+
+| partition | σ68, frozen | median, frozen | σ68, fine-tuned | median, fine-tuned |
+|---|---|---|---|---|
+| 60 layers (reference) | 1.006 | +0.011 | 1.003 | +0.010 |
+| DP, widest channel ≤ 6 | 1.353 | +0.567 | 1.154 | +0.048 |
+| hw front fine (issue) | – | – | 1.128 | +0.049 |
+| DP optimum (oracle) | – | – | 1.129 | +0.037 |
+| DP, widest channel ≤ 10 | – | – | 1.131 | +0.041 |
+| hw best #1 (2/3/8) | – | – | 1.143 | +0.032 |
+| near uniform | – | – | 1.296 | +0.047 |
+
+  - Frozen, the angle gets a bias of +0.57 mrad.
+  - Fine-tuned, σ68 grows from 1.00 to 1.13 … 1.30 mrad.
+  - Here the partitions whose first channels are 2 layers wide do best, and near uniform (5-layer front channels) is
+    clearly the worst. For the angle, the first layers matter; for the momentum, DP ≤ 6 is the best.
+  - The frozen angle model was evaluated only for these two partitions: the lib's 8× test-time augmentation made each
+    evaluation take 23 minutes, and it has since been switched off in the evaluator.
+
+## Oracle and shortlist (train pairs, `lib/scripts/readout13_oracle.py`)
+
+- O60 = 0.0260 and O1 = 0.0720 (the mixed energy share with 60 layers and with one channel).
+- 22.9 % of the train events have no tower shared by A and B. These are the control sample.
+- The issue's two further additive costs are computed per interval (definitions in the script):
+  - W_var-f: the energy-weighted spread of the A share inside a channel;
+  - W_shape: how far the uniform broadcast is from the true depth profile.
+- The optima of O + l_var W_var-f + l_shape W_shape (DP over a grid of weights) are all on the Pareto front: 9 partitions. With the three analytic baselines of the issue they form the shortlist:
+
+| partition | widths, front to back | η | W_var-f | W_shape |
+|---|---|---|---|---|
+| DP l_var=0 l_shape=0 | 3 2 2 2 2 2 2 2 3 4 5 8 23 | 0.192 | 0.00634 | 0.00435 |
+| DP l_var=0 l_shape=0.1 | 2 2 2 2 2 2 2 2 3 4 5 8 24 | 0.193 | 0.00635 | 0.00400 |
+| DP l_var=0 l_shape=0.5 | 1 2 2 2 2 2 2 2 3 3 5 8 26 | 0.198 | 0.00655 | 0.00380 |
+| DP l_var=0.25 l_shape=1 | 1 1 2 2 2 2 2 2 3 3 5 8 27 | 0.205 | 0.00675 | 0.00362 |
+| DP l_var=0 l_shape=1 | 1 1 1 2 2 2 2 2 3 3 5 8 28 | 0.212 | 0.00699 | 0.00350 |
+| DP l_var=0 l_shape=2 | 1 1 1 1 2 2 2 2 3 3 5 8 29 | 0.220 | 0.00723 | 0.00341 |
+| DP l_var=0.5 l_shape=4 | 1 1 1 1 1 2 2 2 3 3 5 8 30 | 0.228 | 0.00750 | 0.00335 |
+| DP l_var=0.1 l_shape=4 | 1 1 1 1 1 2 2 2 3 3 4 7 32 | 0.229 | 0.00754 | 0.00335 |
+| DP l_var=0 l_shape=4 | 1 1 1 1 1 2 2 2 2 3 4 7 33 | 0.233 | 0.00765 | 0.00333 |
+| near uniform | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0.305 | 0.01000 | 0.00677 |
+| front-dense geometric (ratio 1.25) | 1 1 1 2 2 3 3 4 5 7 8 10 13 | 0.234 | 0.00770 | 0.00392 |
+| equal energy quantiles | 3 3 1 2 2 2 2 3 3 4 5 9 21 | 0.198 | 0.00655 | 0.00455 |
+
+**The optimum depends on the event mix** (`lib/scripts/readout13_oracle_groups.py`). Per overlap class and per larger
+momentum of the pair, each group with its own O60 and O1:
+
+| group | events | optimum, widths | η of the optimum | η of the overall optimum | no shared tower |
+|---|---|---|---|---|---|
+| all | 70000 | 3 2 2 2 2 2 2 2 3 4 5 8 23 | 0.192 | 0.192 | 0.229 |
+| class 0 % | 17544 | 5 2 4 3 3 4 2 4 5 6 8 6 8 | 0.019 | 0.046 | 0.914 |
+| class 10 % | 17563 | 3 4 3 3 3 3 3 4 4 5 5 7 13 | 0.110 | 0.136 | 0.000 |
+| class 20 % | 17086 | 2 3 2 2 2 2 3 3 3 4 5 8 21 | 0.187 | 0.190 | 0.000 |
+| class 30 % | 13648 | 3 2 2 2 2 2 2 2 3 3 4 7 26 | 0.192 | 0.194 | 0.000 |
+| class 40 % | 4159 | 2 2 2 1 1 1 2 2 2 2 3 5 35 | 0.187 | 0.203 | 0.000 |
+| larger p 0-20 GeV/c | 4544 | 1 1 1 1 1 1 1 2 2 2 3 5 39 | 0.132 | 0.188 | 0.279 |
+| larger p 20-40 GeV/c | 13169 | 2 2 2 2 2 2 2 2 2 3 4 7 28 | 0.170 | 0.175 | 0.250 |
+| larger p 40-80.01 GeV/c | 52287 | 3 2 2 2 2 2 2 3 3 4 5 8 22 | 0.196 | 0.197 | 0.220 |
+
+- Low momenta (showers are short) want a fine front and a long back channel (39 layers); high momenta want a shorter back channel (22).
+- Two thirds of the balanced pairs have the larger momentum above 40 GeV/c, so the overall optimum follows that group.
+
+## Step 4: a new architecture at the detector's own resolution (`lib/readout/xyclsz.py`, `lib/scripts/arch_pairs.py`)
+
+The user's idea: x–y convolutions per layer (slice), one CLS token per slice, then a model along z. No data-derived
+normalisation or standardisation:
+- the inputs are in physical units: cell energy and energy per layer in MeV, the channel's mean depth and width in
+  layers / 60, the tower position in m;
+- the network sees the readout directly: one token per occupied tower × channel cell, at the detector's resolution
+  (no voxel grid, no broadcast).
+
+**Training and data:**
+- GPU-resident showers and pairs (`lib/readout/showers.PairStore`, no DataLoader), the same balanced train pairs as
+  the old models;
+- an energy-weighted binary cross-entropy that does not depend on which shower is called A;
+- 8 epochs, one-cycle LR 3e-4;
+- every batch is read out with a partition drawn from the same mix as the readout-aware old model.
+
+**Evaluation:** the same val_opt events and metrics as the old models (MAE_w60, MAE_w, Ê_A). The event information is
+derived from the shower store and checked against the old model's evaluation: the same pairs, overlap classes and
+control flags, with D within 1e-6 mm.
+
+**Versions:**
+1. **xyclsz (v1):**
+   - three 3×3 x–y convolution blocks on the tower lattice among the cells of the same channel, with weights
+     modulated by the channel's depth and width;
+   - attention pooling of every slice into one CLS token, plus the slice's energy, energy-weighted centre and spread;
+   - a 4-layer transformer over the CLS tokens of an event (along z);
+   - the slice context back to its cells, depth attention per tower, one more x–y step, and a per-cell head.
+   - 1.06 M parameters.
+   - The cells had no absolute position, so a cell could not tell which of two separate showers it belongs to.
+2. **xyclsz2:** v1 plus the tower position (x, y in m) as input, and at the return step each cell's offset from the
+   energy centre of its slice and of the whole event.
+3. **xyclsz3:** v2 with the per-cell head replaced by two slots per event (slot attention): two learned starting slots
+   compete for the cells over three rounds (weights log(1 + E/MeV)), and a cell's A share is its final attention to
+   slot A against slot B. The aim is to assign a whole shower together.
+
+**Results (val_opt, seed 0, 8 epochs each, ~1–1.5 h on the shared GPU).** MAE_w60 at 60 layers and on readouts,
+next to the retrained old model:
+
+| model | parameters | MAE_w60, 60 layers | MAE_w60, 13-channel readouts | median abs(Ê_A/E_A − 1), 60 layers |
+|---|---|---|---|---|
+| old FractionResUNet3D (frozen, seed 0) | 5.66 M | 0.1610 | 0.1725 … 0.1839 | 0.0456 |
+| xyclsz v1 | 1.06 M | 0.1612 | 0.1555 … 0.1595 | 0.0702 |
+| xyclsz2 | 1.06 M | 0.1427 | 0.1395 … 0.1428 (front coarse 0.1452) | 0.0452 |
+| xyclsz3 | 1.17 M | **0.1092** | 0.1094 … 0.1116 (front coarse 0.1184) | **0.0228** |
+
+By overlap class, at 60 layers (old model / xyclsz3):
+
+| class | events | MAE_w60 | median abs(Ê_A/E_A − 1) |
+|---|---|---|---|
+| 0 % | 4,074 | 0.0025 / 0.0051 | 0.0001 / 0.0006 |
+| 10 % | 4,076 | 0.0419 / 0.0394 | 0.0091 / 0.0108 |
+| 20 % | 3,676 | 0.3017 / 0.1916 | 0.3133 / 0.0755 |
+| 30 % | 2,783 | 0.3472 / 0.2362 | 0.6054 / 0.0951 |
+| 40 % | 391 | 0.4076 / 0.2440 | 0.8252 / 0.0770 |
+
+- **v1:** at 60 layers it was no better than the old model (0.1612), and its 60-layer value was above its readout
+  values, so it did not use the full input.
+- **v2:** the cell positions helped (0.1427), but it was still behind the old model on pairs that share no or few cells
+  (classes 0/10: 0.019/0.079).
+- **v3:** the two slots fixed classes 0/10 and improved every overlapping class.
+- **The readout's cost with v3:** for v3, 60 layers is the best input. A 13-channel readout costs it +0.0002 … +0.002,
+  except the issue's front-coarse ordering (+0.009).
+
+**Energy split in overlapping pairs** (classes 20/30/40, 60 layers), median Ê_A/E_A − 1 when A is the larger / the
+smaller shower:
+- the old model: +0.10/−0.34, +0.30/−0.69, +0.51/−0.86 (the larger shower takes energy from the smaller);
+- xyclsz3: −0.03/+0.06, −0.03/+0.05, −0.05/+0.10.
+
+The decisiveness ⟨|2f̂ − 1|⟩ against the truth (0.95/0.88/0.78):
+- the old model: 0.71/0.80/0.88;
+- xyclsz3: 0.71/0.59/0.45. Where the showers overlap strongly, xyclsz3 splits cells more evenly than the truth.
+
+**The readout's cost for a dedicated model.** xyclsz3 trained on one partition only, 8 epochs each, val_opt, seed 0:
+
+| trained on | evaluated on | MAE_w60 | median abs(Ê_A/E_A − 1) |
+|---|---|---|---|
+| 60 layers only | 60 layers | **0.1052** | 0.0201 |
+| DP ≤ 6 only | DP ≤ 6 | 0.1101 | 0.0212 |
+| mixed partitions | DP ≤ 6 | 0.1097 | 0.0211 |
+| hw best #1 only | hw best #1 | 0.1096 | 0.0213 |
+| DP ≤ 6 only, per-channel x–y filters (xyclsz4) | DP ≤ 6 | 0.1259 | 0.0308 |
+
+- For this model, 13 channels cost about +0.0045 … +0.005 MAE_w60 (4–5 %) against the dedicated 60-layer model. The old
+  model, fine-tuned, pays +0.0023 (1.4 %); it uses less of the depth to begin with.
+- A model trained on mixed partitions is as good on DP ≤ 6 as one trained on DP ≤ 6 alone (0.1097 vs 0.1101). On
+  60 layers the dedicated model is better (0.1052 vs 0.1092).
+- With a dedicated model, the 2/3/8 ordering hw best #1 is as good as DP ≤ 6: 0.1096 vs 0.1101, one training seed
+  each.
+- Own x–y filters for every channel (xyclsz4, 5.1 M parameters, the user's variant) did worse than the shared filters
+  modulated by the channel's depth and width: 0.1259 vs 0.1101, with the same 8 epochs. Its training loss also stayed
+  higher. With this budget the sharing helps.
+
+**How much the models use depth** (diagnostic only, not candidates). Reading out fewer channels, xyclsz v1:
+- MAE_w60: 0.244 with 1 channel, 0.219 with 2, 0.198 with 3, 0.171 with 6, 0.157 with 13;
+- the floor (a perfect channel prediction): 0.068, 0.062, 0.054, 0.040, 0.026.
+
+For the old frozen model, averaging its own 60-layer predictions over one channel of all 60 layers changes MAE_w60 by
+only 0.0009 (see above). The new architecture uses the longitudinal information; the old one hardly does.
+
+## The locked test (`lib/scripts/readout13_test.sh`, run once on 2026-12-02)
+
+The final list was fixed before the test, from val_opt alone:
+- P*_I, the issue's ±1 result;
+- DP ≤ 6, the cross-model choice;
+- DP ≤ 10 (phase II A);
+- hw best #3 (phase II B) and hw best #1;
+- the issue's baselines: near uniform, front fine, front coarse;
+- the oracle optimum, equal energy quantiles and front-dense geometric.
+
+Each was evaluated once on the 15,000 test pairs, with every model of the study; the new architectures in fp32.
+
+**The old model, frozen, 3 seeds** (`frozen_test_final_seeds/summary.md`):
+
+| partition | MAE_w60, seeds 0 / 1 / 2 | Δ vs 60 layers [95 %] | Δ on the control D > 1000 mm |
+|---|---|---|---|
+| 60 layers (reference) | 0.1614 / 0.1600 / 0.1622 | – | – |
+| **P*_I = 3 4 2 3 3 4 6 5 6 6 5 7 6** | 0.1726 / 0.1723 / 0.1726 | +0.0113 [+0.0107, +0.0118] | +0.0035 |
+| DP ≤ 6 | 0.1727 / 0.1725 / 0.1731 | +0.0115 [+0.0110, +0.0121] | +0.0034 |
+| equal energy quantiles | 0.1726 / 0.1736 / 0.1732 | +0.0119 | +0.0046 |
+| hw best #3 (P*_2/3/8) | 0.1738 / 0.1731 / 0.1733 | +0.0121 | +0.0041 |
+| hw best #1 | 0.1738 / 0.1733 / 0.1734 | +0.0123 | +0.0044 |
+| DP ≤ 10 (P*_≤10) | 0.1736 / 0.1735 / 0.1739 | +0.0124 | +0.0046 |
+| near uniform | 0.1735 / 0.1735 / 0.1745 | +0.0126 | +0.0037 |
+| hw front fine (issue) | 0.1740 / 0.1736 / 0.1739 | +0.0126 | +0.0047 |
+| DP optimum (oracle) | 0.1733 / 0.1748 / 0.1738 | +0.0127 | +0.0058 |
+| front-dense geometric | 0.1752 / 0.1756 / 0.1754 | +0.0142 | +0.0054 |
+| hw front coarse (issue) | 0.1807 / 0.1822 / 0.1815 | +0.0203 | +0.0088 |
+
+**The old model, fine-tuned, 3 seeds** (`ft_test_final_seeds/summary.md`):
+- Δ vs the fine-tuned 60 layers (0.1606): DP ≤ 10 +0.0018, quantiles +0.0019, hw best #1 +0.0023, front fine +0.0026,
+  near uniform +0.0026, DP ≤ 6 +0.0028, the oracle optimum +0.0031.
+- On the control every Δ is 0 within ±0.0005.
+
+**The hardware price** (issue section 5.4; frozen, 3 seeds, test; `frozen_test_final_s0/hwprice.md`):
+
+| level | widths | η | MAE_w | MAE_w60 | price MAE_w60 vs P*_I [95 %] | median abs rel E_A | price [95 %] |
+|---|---|---|---|---|---|---|---|
+| 60 layers | 60 × 1 | 0 | 0.1612 | 0.1612 | −0.0113 [−0.0118, −0.0107] | 0.0457 | −0.0128 |
+| P*_I | 3 4 2 3 3 4 6 5 6 6 5 7 6 | 0.251 | 0.1666 | 0.1725 | – | 0.0585 | – |
+| P*_≤10 (A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0.208 | 0.1684 | 0.1737 | +0.0012 [+0.0009, +0.0015] | 0.0633 | +0.0048 [+0.0021, +0.0078] |
+| P*_2/3/8 (B) | 3 2 2 2 3 2 3 3 8 8 8 8 8 | 0.225 | 0.1677 | 0.1734 | +0.0009 [+0.0006, +0.0011] | 0.0610 | +0.0025 [−0.0004, +0.0055] |
+| uniform 13 | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0.305 | 0.1670 | 0.1738 | +0.0013 [+0.0011, +0.0016] | 0.0625 | +0.0040 [+0.0011, +0.0070] |
+
+**Across all models on test** (`consensus_frozen3_aware_v2_v3s0_v3s1_v3s2_test.md`; 11 partitions; frozen old 3 seeds,
+readout-aware, xyclsz2, xyclsz3 × 3 seeds): **DP ≤ 6 has the smallest largest regret, 0.0003, and ties the best in 5 of
+the 6 runs.**
+- P*_I 0.0006; the best 2/3/8 orderings 0.0012; DP ≤ 10 0.0013; front fine 0.0013; quantiles 0.0014;
+  the oracle optimum 0.0017; near uniform 0.0022; front-dense 0.0029; front coarse 0.0090.
+- With the fine-tuned old model as a seventh run (7 partitions): DP ≤ 6 0.0009, tied in 6 of 7.
+
+**The new architecture on test** (fp32):
+- xyclsz3 on mixed readouts, 3 seeds: 60 layers 0.1139; DP ≤ 6 0.1139; front-dense 0.1139; P*_I 0.1142; hw best #3/#1
+  0.1146; near uniform 0.1154; front coarse 0.1218.
+- Dedicated models: 60 layers only 0.1053; DP ≤ 6 only 0.1100; hw best #1 only 0.1093; xyclsz4 (per-channel filters) 0.1266.
+- xyclsz2: 0.1423. The old frozen model at 60 layers: 0.1612.
+
+**The momentum and angle models on test** (fine-tuned, seed 0):
+- Momentum σ68: 60 layers 0.104; DP ≤ 6 0.115; front fine 0.115; near uniform 0.116; hw best #1 0.117; DP ≤ 10 0.117;
+  the oracle optimum 0.120.
+- Angle σ68: 60 layers 1.00 mrad; front fine 1.12; the oracle optimum 1.13; DP ≤ 10 1.14; hw best #1 1.14; DP ≤ 6 1.15;
+  near uniform 1.28.
+- Frozen, on test the momentum median is again +50 % (P*_I +0.515, DP ≤ 6 +0.511), and the angle median +0.4 … +0.95 mrad.
+
+The test agrees with val_opt:
+- the same partitions lead and the same ones lose;
+- the differences overlap within their intervals. For example DP ≤ 6 frozen is +0.0119 [+0.0114, +0.0125] on val
+  and +0.0115 [+0.0110, +0.0121] on test; the 2/3/8 price is +0.0012 [+0.0009, +0.0014] and
+  +0.0009 [+0.0006, +0.0011].
+
+## Limitations
+
+- **Data:** proton–proton pairs only, from the 20 % shower store (about 5,000 showers per 1-GeV/c bin), overlap classes
+  0–40 %. Mixed species (e–p, π–p) are the issue's phase 3 (their pair sets are generated: `lib/pairgen`).
+- **Seeds:** the old segmentation model has 3 seeds. The momentum and angle models have one seed each. xyclsz3 on
+  mixed readouts has 3 seeds (60 layers 0.1095–0.1177 on test, a large spread). The dedicated xyclsz3/xyclsz4 models
+  have one seed each.
+- **The ±1 refinement:** the DP ≤ 8 start was stopped after two accepted steps (0.17259, behind P*_I 0.17213) to fix the
+  list before the test; DP ≤ 9 was not run.
+- **The fine-tuning protocol:** 1 epoch at LR 1e-4. A different budget could order the top group differently; its spread
+  over seeds is of the same size as the differences inside the group.
+- **No physics conclusion is drawn here.** The tables give what each model measured on the stated data.
+
+## Files (all run from the repository root)
+
+| what | script | results under `lib/readout/results/readout13/pp_k0.2/` |
+|---|---|---|
+| frozen / profile / fine-tuned evaluation | `lib/scripts/readout13_frozen.py`, `readout13_finetune.py` (`--task segmentation/energy/angle`) | `frozen_val*`, `frozen_test_final*` |
+| seeds, pairwise, consensus, width table | `readout13_seeds.py`, `readout13_pairwise.py`, `readout13_consensus.py`, `readout13_width_table.py` | `*_seeds/summary.md`, `consensus_*.md`, `width_table.md` |
+| issue ±1 / swap refinement | `readout13_search.py` | `search_issue_pm1*/`, `search_issue_swap/` (`path.csv`) |
+| evolutionary search | `readout13_evolve.py` | `evolve_*/final.csv`, `lineage.csv` |
+| ΔO decomposition, momentum / distance bins | `readout13_decompose.py`, `readout13_bins.py` | `*_seeds/decomposition_mae_w60.md`, `bins.md` |
+| hardware price | `readout13_hwprice.py` | `frozen_val_pstar_val/hwprice.md`, `frozen_test_final_s0/hwprice.md` |
+| new architecture | `lib/readout/xyclsz.py`, `lib/scripts/arch_pairs.py`, `arch_compare.py` | `arch_*_val/`, `arch_*_final_test/` |
+| retraining of the old models | `retrain_old_models.py` (`--readout-aug`, `--test-only`) | `lib/cache/retrained/` (not versioned) |
+| locked test | `readout13_test.sh` | `*test_final*`, `*final_test*` |
+| pair capacity count | `lib/pairgen/balanced_pairs.cu --count-only` | `lib/cache/pairgen_out/pp_k0.2_count/` |
+
+The per-event files (`per_event.npz`) and the checkpoints stay local; the summaries (`.md`, `.csv`) are versioned.
+
+---
+
 # Readout channels (particle issue #3), step 1: the overlap oracle
 
 How much energy of two overlapping showers (A and B) a partition of the 60 tile layers into C contiguous readout

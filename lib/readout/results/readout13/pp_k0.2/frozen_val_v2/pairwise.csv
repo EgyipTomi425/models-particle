@@ -1,0 +1,29 @@
+a,b,mean_diff,ci_lo,ci_hi
+DP widths <= 6,DP widths <= 8,-0.00051642,-0.000922375,-8.20014e-05
+DP widths <= 6,equal energy quantiles,-0.000540092,-0.00109719,3.58696e-05
+DP widths <= 6,near uniform,-0.00059172,-0.000988243,-0.000139238
+DP widths <= 6,hw best #3,-0.000909361,-0.001344,-0.000444862
+DP widths <= 6,hw best #1,-0.000956747,-0.00140807,-0.000476103
+DP widths <= 6,hw best #6,-0.000960879,-0.0013935,-0.00052637
+DP widths <= 6,DP widths <= 10,-0.000988095,-0.00146242,-0.000510239
+DP widths <= 8,equal energy quantiles,-2.36721e-05,-0.000533723,0.000499365
+DP widths <= 8,near uniform,-7.53005e-05,-0.000560248,0.000423595
+DP widths <= 8,hw best #3,-0.000392941,-0.0007875,-6.10936e-06
+DP widths <= 8,hw best #1,-0.000440327,-0.00085052,-5.28334e-05
+DP widths <= 8,hw best #6,-0.00044446,-0.000760572,-0.000127945
+DP widths <= 8,DP widths <= 10,-0.000471675,-0.000882913,-4.52605e-05
+equal energy quantiles,near uniform,-5.16283e-05,-0.0006737,0.000603232
+equal energy quantiles,hw best #3,-0.000369269,-0.000927278,0.000161509
+equal energy quantiles,hw best #1,-0.000416655,-0.000998874,0.000127077
+equal energy quantiles,hw best #6,-0.000420787,-0.000967284,0.000102703
+equal energy quantiles,DP widths <= 10,-0.000448003,-0.000931863,1.56424e-05
+near uniform,hw best #3,-0.000317641,-0.000861694,0.000227932
+near uniform,hw best #1,-0.000365027,-0.000917774,0.000160657
+near uniform,hw best #6,-0.000369159,-0.000877128,0.000143769
+near uniform,DP widths <= 10,-0.000396375,-0.000971168,0.000153203
+hw best #3,hw best #1,-4.73858e-05,-0.000241192,0.000139539
+hw best #3,hw best #6,-5.15181e-05,-0.000337233,0.00023726
+hw best #3,DP widths <= 10,-7.87337e-05,-0.000470695,0.000330139
+hw best #1,hw best #6,-4.1323e-06,-0.000289158,0.000286907
+hw best #1,DP widths <= 10,-3.13479e-05,-0.000419436,0.000371421
+hw best #6,DP widths <= 10,-2.72156e-05,-0.000405179,0.000378631

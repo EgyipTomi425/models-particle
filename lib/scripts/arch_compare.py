@@ -87,6 +87,8 @@ def main():
     ap.add_argument("--set", default="pp_k0.2")
     ap.add_argument("--runs", nargs="+", required=True)
     ap.add_argument("--n-boot", type=int, default=1000)
+    ap.add_argument("--split-name", default="val_opt", help="the split of the folders, for the text only")
+    ap.add_argument("--tag", default="", help="appended to the output name")
     a = ap.parse_args()
     names, runs, pair, overlap = [], [], None, None
     for r in a.runs:
@@ -103,7 +105,7 @@ def main():
     rng = np.random.default_rng(0)
     idx = rng.integers(0, len(pair), (a.n_boot, len(pair)))
     seeds = ", ".join(f"{n}: {runs[i][common[0]]['n_seeds']} seed(s)" for i, n in enumerate(names))
-    lines = [f"Runs ({seeds}); {len(pair):,} val_opt events. Δ = run − {names[0]}, paired over the events, bootstrap 95 %.", ""]
+    lines = [f"Runs ({seeds}); {len(pair):,} {a.split_name} events. Δ = run − {names[0]}, paired over the events, bootstrap 95 %.", ""]
     head = "| partition | " + " | ".join(f"MAE_w60 {n}" for n in names) + " | " + " | ".join(f"Δ {n}" for n in names[1:])
     head += " | " + " | ".join(f"median abs rel E_A {n}" for n in names) + " | " + " | ".join(f"Δ median {n}" for n in names[1:]) + " |"
     lines += [head, "|" + "---|" * (head.count("|") - 1)]
@@ -126,7 +128,7 @@ def main():
             s = overlap == c
             lines.append(f"| {lab} | {int(c)} | {int(s.sum()):,} | " + " | ".join(f"{r[lab]['mae_w60'][s].mean():.4f}" for r in runs) + " | "
                          + " | ".join(f"{np.median(r[lab]['abs_rel_A'][s]):.4f}" for r in runs) + " |")
-    out = RES / a.set / f"arch_compare_{'_'.join(names)}.md"
+    out = RES / a.set / f"arch_compare_{'_'.join(names)}{a.tag}.md"
     out.write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     print(f"\nwritten to {out}")

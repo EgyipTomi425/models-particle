@@ -1,5 +1,567 @@
 [English](README.md) | **Magyar**
 
+# I. fázis a kiegyensúlyozott párokon (2026-12-01/02): a kiolvasás mérése a visszatanított régi modellekkel
+
+Ez a rész a 3-as issue I. fázisát követi, ahogy le van írva, új adaton és a visszatanított régi modellekkel. A lenti
+korábbi lépések a saját hálóimmal készültek a régi, 0–20 GeV/c-s kombinált fájlokon, egy-egy seeddel. Azok a számok
+nem összevethetők ezzel a résszel, és ez a rész felülírja őket.
+
+## Összefoglaló (amit a mérések mutatnak; a fizikai következtetések a csapatéi)
+
+Ahol nincs másképp jelölve, val_opt; a végén lévő egyszeri zárt teszt (2026-12-02) megerősíti az alábbi mért pontokat.
+
+1. **Mérőszám.** Az issue csatornaszintű MAE_w-je nem felosztásfüggetlen: csatornák összevonásakor akkor is csökken,
+   ha semmi új információ nem kerül be. A fő mérőszám itt a cellaszintű igazsággal számolt MAE_w60.
+2. **A régi modell befagyasztva (az issue csővezetéke).**
+   - A 13 csatorna ára +0,012 … +0,024 MAE_w60.
+   - Az issue kontroll-ellenőrzése elbukik: a veszteség az 1 m-nél távolabbi záporoknál is ott van.
+   - A modell sosem látott csatorna-platókat.
+3. **A régi modell felosztásonként finomhangolva** (1 epoch; a 60 réteg ugyanígy).
+   - A kontroll rendben van, a 13 csatorna ára +0,0016 … +0,0026 MAE_w60 (1–1,6%).
+   - Az impulzusbecslő σ68-a 10,5%-ról 11,5 … 12,0%-ra nő (a DP ≤ 6 a legjobb).
+   - A szögbecslő σ68-a 1,00-ről 1,13 … 1,30 mrad-ra nő (a 2 rétegű első csatornák a legjobbak, a közel egyenletes a
+     legrosszabb).
+4. **A felosztás megválasztása kevéssé számít:** az értelmes 13 csatornás felosztások minden modellnél 0,001–0,0015-ön
+   belül vannak egymáshoz.
+   - A robusztus választás a **DP ≤ 6 (3 3 3 3 3 4 5 6 6 6 6 6 6)**:
+     - legnagyobb lemaradása 0,0004 öt modellfutáson és 35 felosztáson (a finomhangolt régi modellel együtt 0,0008, 7
+       felosztáson);
+     - mindhárom befagyasztott seedben a legjobb;
+     - az impulzusbecslőnek is a legjobb 13 csatornás felosztás.
+   - Az issue ±1-es finomítása (befagyasztott modell, 3 seed, csak akkor lép, ha a párosított intervallum kizárja a
+     0-t) három lépésben a **P*_I = 3 4 2 3 3 4 6 5 6 6 5 7 6** felosztáshoz vitte a DP ≤ 6-ot: 0,17213 a 0,17255 helyett,
+     −0,0004.
+   - Az új architektúra három seedjére átlagolva neki is a DP ≤ 6 a legjobb 13 csatornás felosztása (+0,0003 a saját
+     60 rétegéhez képest).
+5. **Az orákulum.**
+   - A saját optimuma (23 rétegű utolsó csatornával) minden futásban lemarad.
+   - A legszélesebb csatornára adott korlát lazításával az η csökken, de egyik modell sem javul.
+   - Az issue „front coarse” 2/3/8 sorrendje egy modell kivételével mindenhol a legrosszabb hardveres sorrend.
+6. **II. fázis.**
+   - A (≤ 10 réteg): az optimum, 3 2 2 2 2 2 3 3 4 7 10 10 10, befagyasztva +0,0012 MAE_w60-ba kerül, finomhangolva
+     semmibe.
+   - B (2/3/8): a cserés finomítás után a legjobb sorrend a hw best #3 = 3 2 2 2 3 2 3 3 8 8 8 8 8; egyetlen csere sem
+     javít rajta szignifikánsan. A P*_I-hoz képest befagyasztva +0,0012 MAE_w60-ba kerül.
+7. **Új architektúra a detektor felbontásán** (az issue C opciója, 4. lépés).
+   - Az xyclsz3 60 rétegen 0,105–0,109 MAE_w60-at ér el (a régi modell 0,161), és felére csökkenti az energiahibát.
+   - Mivel használja a mélységet, a 13 csatorna neki többe kerül: kb. +0,0045-be (4,5%).
+
+## Adat
+
+- **Párok:** a kiegyensúlyozott proton párok, `pp_k0.2` (`lib/pairgen`).
+  - 100 000 pár: 70 000 tanító, 15 000 val_opt, 15 000 teszt.
+  - 0 és 80 GeV/c között minden 1 GeV/c-s impulzuscellában ugyanannyi pár van, és a cellán a 0–40 %-os cella-Jaccard átfedési osztályok osztoznak.
+  - Egyetlen zápor sincs két halmazban.
+- **Közös cellák:** a két zápor által elért cella egy cella E_A + E_B energiával, ahogy egy kiolvasás látja. Az igazság az energiával súlyozott A-arány.
+
+## Modellek (2. lépés)
+
+- **Melyek:** a lib kilenc régi modellje (szegmentáció, θ polárszög, impulzus; mindegyik absolute, trans és local koordinátákban), a régi architektúrával, bemeneti transzformációkkal és tanítási beállításokkal, ezeken a párokon újratanítva (`lib/scripts/retrain_old_models.py`).
+  - Az absolute koordinátás szegmentálónak (a kiolvasás-vizsgálat modelljének) 0., 1. és 2. seedje van. Teszten a kiválasztási pontszám 0,1885 / 0,1878 / 0,1884.
+  - Az absolute koordinátás impulzus- és szögmodellnek a 0. seedje van. A teszt párokon (30 000 zápor, külön sorokkal)
+    az impulzus MAE 3,90 GeV/c (R² 0,897, medián |hiba| 1,83 GeV/c), a θ MAE pedig 1,11 mrad (medián 0,63 mrad).
+  - A hat trans/local modell újratanítása az írás idején még futott (seed 0).
+- **Contribution time nélkül:**
+  - a szögmodell időcsatornája és az energiamodell idő-jellemzője ki van kapcsolva (`USE_TIME_CHANNEL`, `USE_TIME_FEATURE`);
+  - a szegmentáció sosem használta.
+- **Trans/local szegmentáció:** ezek a keretek minden találatot az őt keltő részecske keretében ábrázolnak, tehát bemenetként használják az igazságot. Visszatanítom őket, de a kiolvasás vizsgálatában nem használhatók.
+
+## Kiolvasás (az issue csővezetéke, `lib/pairgen/readout.py`)
+
+1. Tornyonként és csatornánként összeadódnak a csatorna rétegeinek lineáris energiái (A és B külön az igazsághoz).
+   - Zéró-elnyomási küszöb csak az összegre hatna; itt nincs.
+   - Rétegenkénti kalibráció nincs: mind a 60 réteg mintavételezése azonos.
+2. Uniform Broadcast: a csatorna minden rétege E_chan / w_c energiát kap.
+3. Ezután változatlanul futnak a modell saját transzformációi: sztenderdizált koordináták, 32³ voxel, energiaskálázás.
+
+A befagyasztott szegmentációs modell voxelenként jósol. Egy csatornacella jóslata a visszavetített találatai átlaga.
+
+## Mérőszámok (az issue 3.1 pontja, `lib/scripts/readout13_frozen.py`)
+
+Eseményenként, a jobban illő A/B-irányításban (a hálók tetszőlegesen címkézik a két záport):
+- MAE_w = Σ E_chan |f̂_A − f_A| / E_tot;
+- a rekonstruált zápor-energia, Ê_A = Σ f̂_A E_chan, E_A-hoz viszonyítva: medián |Ê_A / E_A − 1| és az átlagos torzítás;
+- a határozottság, ⟨|2 f̂_A − 1|⟩.
+
+Impulzus és zápor-távolság (D) szerint is, párosított bootstrap intervallumokkal. A kontrollminta azok az események,
+ahol A és B nem oszt tornyot: ott egyetlen felosztás sem kever össze semmit.
+
+**MAE_w60, a fő mérőszám.** Az issue MAE_w-je a csatorna jóslatát a csatorna igazságával veti össze. A csatorna
+igazsága azonban a felosztással együtt változik: egy széles csatorna átlagolja A-t és B-t, így az ezt az átlagot jósló
+modell „helyesnek” számít.
+- A MAE_w ezért akkor is a durvítást jutalmazza, ha semmi új információ nem kerül be. Ha a befagyasztott modell saját
+  60 rétegű jóslatait az orákulum-optimum csatornáira átlagoljuk, a MAE_w 0,1610-ről 0,1566-ra csökken, a MAE_w60
+  viszont 0,1610 marad (`lib/scripts/readout13_metric_check.py`, seed 0, val_opt).
+- A MAE_w60 egy csatorna minden eredeti cellájának (torony × réteg) a csatorna jóslatát adja, és ezt a cella saját
+  igazságával veti össze: Σ E_cella |f̂_csatorna − f_cella| / E_tot. Az igazság minden felosztásra ugyanaz, és a csatorna
+  okozta keveredés hibának számít.
+- A MAE_w-t a táblázatok továbbra is közlik.
+
+## Protokollok: mit jelent „a modell a kiolvasással”
+
+Ugyanazokat a felosztásokat ötféleképpen mérjük, hogy szétváljon a kiolvasás okozta információvesztés attól, amire a
+modellt tanították:
+
+| protokoll | modell | mit mutat |
+|---|---|---|
+| befagyasztott | a régi 60 rétegű szegmentáló modell: kiolvasás → Uniform Broadcast → a saját transzformációi (az issue csővezetéke) | az issue kérdése szó szerint; benne van az is, hogy a modell sosem látott csatorna-platókat |
+| profil-visszavetítés | mint a befagyasztott, de a csatorna energiáját a tanító átlagos mélységprofilja osztja szét | megváltoztatja-e a visszavetítés módja a sorrendet |
+| finomhangolt (ft) | a régi modell, 1 epoch 20 ezer tanító páron az adott felosztás kiolvasásával, LR 1e-4; kontrollként a 60 réteg ugyanígy finomhangolva | a felosztás ára, ha a modell már látta |
+| kiolvasásra felkészített | a régi architektúra nulláról, vegyes felosztások kiolvasásán tanítva (60 réteg, Dirichlet 13 csatorna, 2/3/8 sorrendek, jelöltek ±1 réteg) | egy modell minden felosztásra; ez rangsorolta a keresés 35 kezdő felosztását |
+| új architektúra | a 4. lépés (lent), ugyanazon a keveréken tanítva | egy erősebb modell is ugyanígy rangsorol-e |
+
+## A régi modell befagyasztva (az issue csővezetéke): három seed (`lib/scripts/readout13_seeds.py`)
+
+A betanított `segmentation_absolute` a 0., 1. és 2. seeddel, val_opt (15 000 pár), Uniform Broadcast. A Δ a 60 rétegű
+referenciától vett eltérés, seedenként ugyanazokon az eseményeken, a seedekre átlagolva. Az issue kontrollja a
+D > 1000 mm (4750 esemény). A teljes táblázat: `results/readout13/pp_k0.2/frozen_val_seeds/summary.md`.
+
+| felosztás | szélességek | MAE_w60, seed 0 / 1 / 2 | Δ a 60 réteghez [95 %] | Δ a D > 1000 mm kontrollon | hány seedben a legjobb |
+|---|---|---|---|---|---|
+| 60 réteg (referencia) | 60 × 1 | 0,1610 / 0,1597 / 0,1612 | – | – | – |
+| DP, legszélesebb csatorna ≤ 6 | 3 3 3 3 3 4 5 6 6 6 6 6 6 | 0,1725 / 0,1726 / 0,1726 | +0,0119 [+0,0114, +0,0125] | +0,0037 [+0,0030, +0,0044] | 3/3 |
+| DP, legszélesebb csatorna ≤ 8 | 3 3 2 2 2 3 3 4 6 8 8 8 8 | 0,1731 / 0,1731 / 0,1732 | +0,0125 [+0,0119, +0,0130] | +0,0043 [+0,0036, +0,0050] | 0/3 |
+| hw best #1 (2/3/8) | 3 2 2 2 2 3 3 3 8 8 8 8 8 | 0,1735 / 0,1735 / 0,1731 | +0,0127 [+0,0121, +0,0133] | +0,0048 [+0,0040, +0,0056] | 0/3 |
+| közel egyenletes | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0,1731 / 0,1735 / 0,1740 | +0,0129 [+0,0123, +0,0135] | +0,0043 [+0,0036, +0,0051] | 0/3 |
+| egyenlő energia-kvantilisek | 3 3 1 2 2 2 2 3 3 4 5 9 21 | 0,1731 / 0,1745 / 0,1732 | +0,0129 [+0,0123, +0,0135] | +0,0056 [+0,0048, +0,0064] | 0/3 |
+| DP, legszélesebb csatorna ≤ 10 (II. fázis A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0,1735 / 0,1740 / 0,1737 | +0,0131 [+0,0125, +0,0137] | +0,0052 [+0,0045, +0,0060] | 0/3 |
+| hw front fine (issue) | 2 2 2 2 3 3 3 3 8 8 8 8 8 | 0,1741 / 0,1738 / 0,1736 | +0,0132 [+0,0126, +0,0138] | +0,0053 [+0,0045, +0,0061] | 0/3 |
+| DP-optimum (orákulum) | 3 2 2 2 2 2 2 2 3 4 5 8 23 | 0,1737 / 0,1754 / 0,1741 | +0,0138 [+0,0131, +0,0144] | +0,0069 [+0,0061, +0,0078] | 0/3 |
+| hw front coarse (issue) | 8 8 8 8 8 3 3 3 3 2 2 2 2 | 0,1815 / 0,1822 / 0,1812 | +0,0210 [+0,0203, +0,0218] | +0,0098 [+0,0088, +0,0109] | 0/3 |
+| DP l_var=0 l_shape=4 | 1 1 1 1 1 2 2 2 2 3 4 7 33 | 0,1839 / 0,1882 / 0,1811 | +0,0237 [+0,0229, +0,0246] | +0,0190 [+0,0177, +0,0202] | 0/3 |
+
+- **Ebben a protokollban az issue kontroll-ellenőrzése elbukik.** Ha a két zápor több mint 1 m-re van egymástól, minden
+  felosztás akkor is veszít +0,004 és +0,019 között. A befagyasztott modell sosem látott csatorna-platókat, így a
+  vesztesége nagyrészt nem a felosztás által elvett információ.
+- **A sorrend a seedeken át stabil.** A DP ≤ 6 mindhárom seedben a legjobb 13 csatornás felosztás.
+- **A visszavetítés módja nem számít.** Ha a csatorna energiáját a tanító átlagos mélységprofilja osztja szét az
+  egyenletes helyett (seed 0, 9 felosztás), az eseményenkénti MAE_w60 átlagosan 0,001-gyel mozdul. Az átlagok legfeljebb
+  0,0001-gyel változnak (a 33 rétegű hátsó csatornánál 0,001-gyel), és a sorrend ugyanaz (Spearman 0,98).
+
+**Miért különböznek ilyen kevéssé a felosztások ennél a modellnél?** Ha a befagyasztott modell saját 60 rétegű
+jóslatait egy felosztás csatornáira átlagoljuk (új futtatás nélkül), a MAE_w60 mind a 26 jelölt 13 csatornás
+felosztásnál legfeljebb 0,00004-gyel változik, és még egyetlen, mind a 60 réteget összefogó csatornánál is csak
+0,0009-cel. Ugyanezzel az átlagolással a MAE_w 0,0044–0,0095-tel csökken (`metric_check.md`, seed 0). A modell jóslatai
+egy tornyon belül alig változnak a mélységgel, vagyis kevés hosszirányú információt használ. Az igazság viszont függ a
+mélységtől: az orákulum szerint az összekevert energia aránya 0,026 60 réteggel és 0,072 egy csatornával.
+
+## A régi modell felosztásonként finomhangolva: három seed
+
+Minden felosztás ugyanazt a rövid finomhangolást kapta: 1 epoch 20 000, vele kiolvasott tanító páron, LR 1e-4; a
+checkpointot 3000 másik tanító pár alapján választottuk. Kontrollként a 60 réteg ugyanígy finomhangolva. Táblázat:
+`results/readout13/pp_k0.2/ft_val_seeds/summary.md`.
+
+| felosztás | MAE_w60, seed 0 / 1 / 2 | Δ a (finomhangolt) 60 réteghez [95 %] | Δ a D > 1000 mm kontrollon |
+|---|---|---|---|
+| 60 réteg (referencia, finomhangolva) | 0,1608 / 0,1593 / 0,1610 | – | – |
+| egyenlő energia-kvantilisek | 0,1621 / 0,1610 / 0,1627 | +0,0016 [+0,0010, +0,0021] | −0,0000 [−0,0004, +0,0003] |
+| DP, legszélesebb csatorna ≤ 10 | 0,1618 / 0,1613 / 0,1628 | +0,0016 [+0,0011, +0,0022] | −0,0002 [−0,0006, +0,0002] |
+| hw best #1 (2/3/8) | 0,1626 / 0,1612 / 0,1630 | +0,0019 [+0,0014, +0,0025] | +0,0001 [−0,0002, +0,0005] |
+| hw front fine (issue) | 0,1627 / 0,1628 / 0,1624 | +0,0023 [+0,0017, +0,0029] | +0,0000 [−0,0004, +0,0004] |
+| DP, legszélesebb csatorna ≤ 6 | 0,1628 / 0,1624 / 0,1628 | +0,0023 [+0,0018, +0,0029] | +0,0001 [−0,0003, +0,0005] |
+| közel egyenletes | 0,1626 / 0,1622 / 0,1632 | +0,0023 [+0,0017, +0,0030] | −0,0003 [−0,0006, +0,0001] |
+| DP-optimum (orákulum) | 0,1642 / 0,1623 / 0,1623 | +0,0026 [+0,0020, +0,0032] | +0,0001 [−0,0003, +0,0005] |
+
+- **Az issue kontroll-ellenőrzése itt rendben van.** A kontrollmintán minden Δ nulla a saját intervallumán belül: a
+  finomhangolás után a veszteség azokból az eseményekből jön, ahol a felosztás tényleg összekeveri A-t és B-t.
+- **A 13 csatorna ára ennél a modellnél** +0,0016 és +0,0026 MAE_w60 között van (a 60 rétegű érték 1–1,6%-a).
+- **Egyik felosztás sem nyer minden seedben.** Seedenként felváltva a kvantilis, a DP ≤ 10 és a DP-optimum a legjobb.
+  A csoporton belüli különbségek (≤ 0,001) a seedek közötti szórás nagyságrendjébe esnek.
+
+## A legszélesebb csatorna (mindig 13 csatorna): `lib/scripts/readout13_width_table.py`
+
+Az orákulum-optimum, ha minden csatorna legfeljebb W réteg széles (W = 5 … 20), és korlát nélkül. A W = 10 az issue
+II. fázisának A pontja. Val_opt, seed 0; Δ ugyanannak a modellnek a W ≤ 6 felosztásához képest:
+
+| legszélesebb csatorna ≤ W | szélességek, elölről hátra | η (orákulum) | befagyasztott régi modell | Δ | xyclsz2 | Δ | xyclsz3 | Δ |
+|---|---|---|---|---|---|---|---|---|
+| 5 | 5 3 3 4 5 5 5 5 5 5 5 5 5 | 0,279 | 0,1732 | +0,0006 | 0,1401 | +0,0006 | 0,1107 | +0,0010 |
+| 6 | 3 3 3 3 3 4 5 6 6 6 6 6 6 | 0,245 | 0,1725 | – | 0,1395 | – | 0,1097 | – |
+| 7 | 3 3 2 2 3 3 4 5 7 7 7 7 7 | 0,229 | 0,1734 | +0,0009 | 0,1401 | +0,0006 | 0,1099 | +0,0001 |
+| 8 | 3 3 2 2 2 3 3 4 6 8 8 8 8 | 0,219 | 0,1731 | +0,0005 | 0,1402 | +0,0007 | 0,1098 | +0,0001 |
+| 9 | 3 2 2 2 2 3 3 4 5 7 9 9 9 | 0,213 | 0,1730 | +0,0005 | 0,1404 | +0,0009 | 0,1095 | −0,0003 |
+| 10 (II. fázis A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0,208 | 0,1735 | +0,0010 | 0,1408 | +0,0013 | 0,1098 | +0,0001 |
+| 12 | 3 2 2 2 2 2 3 3 4 5 8 12 12 | 0,202 | 0,1732 | +0,0006 | 0,1409 | +0,0014 | 0,1097 | −0,0000 |
+| 15 | 3 2 2 2 2 2 2 3 3 4 7 13 15 | 0,197 | 0,1737 | +0,0012 | 0,1409 | +0,0015 | 0,1098 | +0,0001 |
+| 20 | 3 2 2 2 2 2 2 3 3 4 6 9 20 | 0,193 | 0,1732 | +0,0006 | 0,1409 | +0,0014 | 0,1098 | +0,0001 |
+| nincs korlát (DP-optimum) | 3 2 2 2 2 2 2 2 3 4 5 8 23 | 0,192 | 0,1737 | +0,0012 | 0,1413 | +0,0018 | 0,1100 | +0,0003 |
+
+- Az orákulum η-ja a korlát lazításával monoton csökken, de egyik modell sem javul korlát nélkül.
+- A befagyasztott régi modellnél és az xyclsz2-nél a korlát nélküli optimum szignifikánsan rosszabb a W ≤ 6-nál. Az
+  xyclsz3-nál 6 és 20 között minden korlát ±0,0003-on belül ugyanazt adja; csak a W ≤ 5 rosszabb, mert 5 rétegű első
+  csatornát kényszerít.
+- Az intervallumok (párosított bootstrap, 95%): `results/readout13/pp_k0.2/width_table.md`.
+
+## Az issue kontrollmintája és a veszteség a keveredés szerint (az issue 3.3 pontja)
+
+**A kontrollminta.**
+- Az issue a D > 1000 mm eseményeket veszi ΔO = 0 mintának, és kéri annak ellenőrzését, hogy ezeknél O1 = 0, vagyis A
+  és B nem oszt tornyot.
+- Nem mindegyiknél teljesül: a D > 1000 mm-es 20 632 tanító eseményből 4748 (23%) oszt tornyot (val 1037/4750, test
+  1092/4799).
+- Minden felosztásra a pontos ΔO = 0 minta a közös torony nélküli események (O1 = 0): a train 22,9%-a, a val_opt és a
+  test 25%-a. Mindkét mintát közöljük; a táblázatokban a „kontroll” az utóbbi.
+
+**Az orákulum csak az átfedő eseményeken.**
+- O1 > 0 feltétellel (a tanító párok 77,1%-a): O60 = 0,0337 és O1 = 0,0934 (0,0260 és 0,0720 helyett).
+- Minden O ugyanazzal az 1,297-es szorzóval nő, így az η nem változik.
+
+**A veszteség a keveredés szerint** (`lib/scripts/readout13_decompose.py`, MAE_w60, seed 0–2, val_opt).
+- Egy tipikus jelölt felosztásnál az események 28%-ánál ΔO = 0.
+- **Befagyasztott modell:** a veszteség már ΔO = 0-nál megvan (+0,006 … +0,022), és a ΔO-val negatívan korrelál
+  (−0,09 … −0,16).
+- **Finomhangolt modell:** a veszteség ΔO = 0-nál ±0,0005-ön belül nulla, és a ΔO-val pozitívan korrelál
+  (+0,04 … +0,07).
+- **A ΔO-ban nem monoton, ellentétben az issue várakozásával.** A finomhangolt DP ≤ 6-nál, ΔO-binenként
+  [0, 1e-12) / (0, 0,002) / [0,002, 0,005) / [0,005, 0,01) / [0,01, 0,02) / ≥ 0,02 a veszteség
+  −0,0002 / −0,0003 / +0,009 / +0,014 / +0,002 / +0,003.
+  Kis keveredésnél van a csúcs, a legnagyobb keveredésnél alacsony. Ott a záporok annyira átfednek, hogy a 60 rétegű
+  modell saját hibája már 0,35–0,41 (30–40%-os átfedési osztály).
+
+**Impulzus és távolság szerint** (`lib/scripts/readout13_bins.py`; finomhangolt régi modell, 3 seed; táblázatok:
+`ft_val_seeds/bins.md` és `frozen_val_seeds/bins.md`).
+
+| események | DP ≤ 6 | DP ≤ 10 | hw best #1 | közel egyenletes | DP-optimum |
+|---|---|---|---|---|---|
+| nagyobb impulzus 0–20 GeV/c (974) | −0,0010 | −0,0007 | −0,0006 | −0,0012 | −0,0005 |
+| nagyobb impulzus 20–40 GeV/c (2807) | −0,0012 | −0,0011 | −0,0008 | −0,0010 | −0,0004 |
+| nagyobb impulzus 40–80 GeV/c (11 219) | +0,0035 | +0,0025 | +0,0028 | +0,0035 | +0,0036 |
+| D < 100 mm (4075) | −0,0030 | −0,0031 | −0,0031 | −0,0030 | −0,0031 |
+| D 100–300 mm (3225) | +0,0116 | +0,0090 | +0,0099 | +0,0120 | +0,0118 |
+| D 300–1000 mm (2950) | +0,0031 | +0,0030 | +0,0031 | +0,0034 | +0,0045 |
+| D > 1000 mm (4750) | +0,0001 | −0,0002 | +0,0001 | −0,0003 | +0,0001 |
+
+- A táblázat a MAE_w60 eltérését mutatja a finomhangolt 60 réteghez képest.
+- Az ár azokban a párokban jelentkezik, ahol az egyik zápor 40 GeV/c fölötti, és ahol a záporok 100–300 mm-re vannak
+  egymástól.
+- Szinte egybeeső záporoknál (D < 100 mm) a MAE_w60 a kiolvasás után kicsit kisebb. Közben az energiamegosztásuk
+  romlik: a medián abs(Ê_A/E_A − 1) 0,53-ról 0,71–0,76-ra nő.
+
+## Melyik felosztás van minden modellnél közel a legjobbhoz (`lib/scripts/readout13_consensus.py`)
+
+Minden futásnál (modell és protokoll) egy felosztás lemaradása a MAE_w60-ja mínusz a futás legjobb felosztásáé, a
+val_opt eseményeken párosítva. A futások:
+- a befagyasztott régi modell (3 seed);
+- a kiolvasásra felkészített régi modell;
+- az xyclsz v1;
+- az xyclsz2 és az xyclsz3 (evolúciós keresésük gyorsítótára, amely minden kezdő felosztást tartalmaz).
+
+Mindegyik 35 felosztást értékelt ki; ezeket a szélességeik alapján párosítjuk. A táblázat a futásokon vett legnagyobb
+lemaradás (minimax) szerint rendez; az első sorok:
+
+| felosztás | szélességek | befagyasztott (3 seed) | felkészített | v1 | v2 | v3 | legnagyobb lemaradás | hány futásban holtverseny a legjobbal |
+|---|---|---|---|---|---|---|---|---|
+| DP, legszélesebb csatorna ≤ 6 | 3 3 3 3 3 4 5 6 6 6 6 6 6 | 0 | +0,0004 | 0 | 0 | +0,0003 | **+0,0004** | 4/5 |
+| DP, legszélesebb csatorna ≤ 8 | 3 3 2 2 2 3 3 4 6 8 8 8 8 | +0,0006 | +0,0003 | +0,0006 | +0,0007 | +0,0004 | +0,0007 | 0/5 |
+| DP, legszélesebb csatorna ≤ 7 | 3 3 2 2 3 3 4 5 7 7 7 7 7 | +0,0009 | +0,0003 | +0,0002 | +0,0006 | +0,0005 | +0,0009 | 1/5 |
+| DP, legszélesebb csatorna ≤ 9 | 3 2 2 2 2 3 3 4 5 7 9 9 9 | +0,0004 | +0,0006 | +0,0006 | +0,0009 | +0,0001 | +0,0009 | 2/5 |
+| legjobb 2/3/8 sorrendek (hw #1 … #10, Pareto, front fine) | pl. 3 2 2 2 2 3 3 3 8 8 8 8 8 | +0,0008 … +0,0015 | +0,0003 … +0,0006 | +0,0001 … +0,0010 | +0,0009 … +0,0013 | +0,0001 … +0,0007 | +0,0012 … +0,0015 | 0–2/5 |
+| DP, legszélesebb csatorna ≤ 10 (II. fázis A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | +0,0012 | +0,0003 | +0,0007 | +0,0013 | +0,0004 | +0,0013 | 0/5 |
+
+Teljes táblázat: `results/readout13/pp_k0.2/consensus_frozen3_aware_v1_v2_v3_bywidths.md`. A 7 finomhangolt
+felosztásra hatodik futásként a finomhangolt régi modellt (3 seed) is hozzávéve: a DP ≤ 6 legnagyobb lemaradása 0,0008
+(a finomhangolt futásból), a DP ≤ 10-é és a legjobb 2/3/8 sorrendé 0,0013, az orákulum-optimumé 0,0019
+(`consensus_frozen3_ft3_v1_v2_v3.md`).
+
+- **Az értelmes felosztások közötti különbség minden modellnél kicsi:** ≤ 0,001–0,0015 MAE_w60, miközben a finomhangolt
+  régi modellnél a teljes 60 → 13 ár 0,0016–0,0026.
+- **A 2/3/8 megkötés ára kb. 0,001 MAE_w60** a legjobb szabad felosztáshoz képest.
+- **A biztos vesztesek egy modell kivételével mindenütt ugyanazok:**
+  - az issue „front coarse” sorrendje (8 8 8 8 8 3 3 3 3 2 2 2 2): +0,008 … +0,010; a kivétel a kiolvasásra
+    felkészített régi modell;
+  - a nagyon hosszú (28–33 rétegű) hátsó csatornás felosztások: +0,002 … +0,012;
+  - az xyclsz3-nál a durva eleje: közel egyenletes +0,002, W ≤ 5 +0,001.
+- **A kiolvasásra felkészített régi modell szinte közömbös:** mind a 35 felosztás 0,001-en belül van.
+
+## Az impulzus- és a szögbecslő a kiolvasás után (a Teams-kritika)
+
+A betanított `energy_absolute` és `angle_absolute` (seed 0) mindegyik záporból a saját kiolvasását kapja: a
+csatornaösszegeket, Uniform Broadcastot, majd a saját transzformációikat. Ez tökéletes szegmentálást feltételez, így
+csak az látszik, mit tesz a kiolvasás a becslőkkel.
+
+| felosztás | impulzus σ68 (relatív), befagyasztva | medián, befagyasztva | impulzus σ68, finomhangolva | medián, finomhangolva |
+|---|---|---|---|---|
+| 60 réteg (referencia) | 0,104 | +0,002 | 0,105 | +0,006 |
+| DP, legszélesebb csatorna ≤ 6 | 0,803 | +0,509 | **0,115** | +0,004 |
+| közel egyenletes | 0,803 | +0,495 | 0,115 | −0,000 |
+| DP, legszélesebb csatorna ≤ 10 | 1,086 | +0,631 | 0,117 | +0,004 |
+| hw best #1 (2/3/8) | 0,959 | +0,576 | 0,117 | +0,005 |
+| DP-optimum (orákulum) | 1,273 | +0,686 | 0,120 | −0,003 |
+| hw front fine (issue) | 0,938 | +0,570 | 0,116 | −0,002 |
+
+- **Befagyasztva az impulzusbecslő szétesik a kiolvasáson:** a medián +50 … +81% (front coarse +64%, a 33 rétegű hátsó
+  csatornás DP +81%). Sosem látott visszavetített találatokat; ez ugyanaz az eloszláson kívüli hatás, mint a
+  szegmentálónál, csak sokkal erősebben.
+- **Ugyanazzal a rövid finomhangolással, mint a szegmentáló** (1 epoch, 20 000 tanító pár, kontrollként a 60 réteg) a
+  torzítás eltűnik, a σ68 pedig 10,5%-ról 11,5 … 12,0%-ra nő.
+- **Itt is a DP ≤ 6 a legjobb 13 csatornás felosztás, és az orákulum-optimum a legrosszabb.** Az orákulum-optimum utolsó
+  csatornája 23 rétegű.
+- **A polárszög-becslő** (θ hibája, mrad):
+
+| felosztás | σ68, befagyasztva | medián, befagyasztva | σ68, finomhangolva | medián, finomhangolva |
+|---|---|---|---|---|
+| 60 réteg (referencia) | 1,006 | +0,011 | 1,003 | +0,010 |
+| DP, legszélesebb csatorna ≤ 6 | 1,353 | +0,567 | 1,154 | +0,048 |
+| hw front fine (issue) | – | – | 1,128 | +0,049 |
+| DP-optimum (orákulum) | – | – | 1,129 | +0,037 |
+| DP, legszélesebb csatorna ≤ 10 | – | – | 1,131 | +0,041 |
+| hw best #1 (2/3/8) | – | – | 1,143 | +0,032 |
+| közel egyenletes | – | – | 1,296 | +0,047 |
+
+  - Befagyasztva a szög +0,57 mrad torzítást kap.
+  - Finomhangolva a σ68 1,00-ről 1,13 … 1,30 mrad-ra nő.
+  - Itt azok a felosztások a legjobbak, amelyeknek az első csatornái 2 rétegűek, a közel egyenletes (5 rétegű első
+    csatornák) pedig egyértelműen a legrosszabb. A szögnél az első rétegek számítanak, az impulzusnál a DP ≤ 6 a legjobb.
+  - A befagyasztott szögmodellt csak ezen a két felosztáson mértük: a lib 8-szoros teszt-idejű augmentációja miatt egy
+    kiértékelés 23 percig tartott; azóta ez a kiértékelőben ki van kapcsolva.
+
+## Orákulum és jelöltlista (tanító párok, `lib/scripts/readout13_oracle.py`)
+
+- O60 = 0,0260 és O1 = 0,0720 (az összekevert energia aránya 60 réteggel és egyetlen csatornával).
+- A tanító események 22,9 %-ában A és B nem oszt tornyot. Ezek a kontrollminta.
+- Az issue két további additív költségét is számolom intervallumonként (definíciók a szkriptben):
+  - W_var-f: az A-arány energiával súlyozott szórása a csatornán belül;
+  - W_shape: mennyire tér el az egyenletes visszavetítés a valódi mélységi profiltól.
+- Az O + l_var W_var-f + l_shape W_shape optimumai (DP egy súlyrácson) mind a Pareto-fronton vannak: 9 felosztás. Az issue három analitikus alapfelosztásával együtt ezek adják a jelöltlistát:
+
+| felosztás | szélességek, elölről hátra | η | W_var-f | W_shape |
+|---|---|---|---|---|
+| DP, l_var=0 l_shape=0 | 3 2 2 2 2 2 2 2 3 4 5 8 23 | 0,192 | 0,00634 | 0,00435 |
+| DP, l_var=0 l_shape=0.1 | 2 2 2 2 2 2 2 2 3 4 5 8 24 | 0,193 | 0,00635 | 0,00400 |
+| DP, l_var=0 l_shape=0.5 | 1 2 2 2 2 2 2 2 3 3 5 8 26 | 0,198 | 0,00655 | 0,00380 |
+| DP, l_var=0.25 l_shape=1 | 1 1 2 2 2 2 2 2 3 3 5 8 27 | 0,205 | 0,00675 | 0,00362 |
+| DP, l_var=0 l_shape=1 | 1 1 1 2 2 2 2 2 3 3 5 8 28 | 0,212 | 0,00699 | 0,00350 |
+| DP, l_var=0 l_shape=2 | 1 1 1 1 2 2 2 2 3 3 5 8 29 | 0,220 | 0,00723 | 0,00341 |
+| DP, l_var=0.5 l_shape=4 | 1 1 1 1 1 2 2 2 3 3 5 8 30 | 0,228 | 0,00750 | 0,00335 |
+| DP, l_var=0.1 l_shape=4 | 1 1 1 1 1 2 2 2 3 3 4 7 32 | 0,229 | 0,00754 | 0,00335 |
+| DP, l_var=0 l_shape=4 | 1 1 1 1 1 2 2 2 2 3 4 7 33 | 0,233 | 0,00765 | 0,00333 |
+| közel egyenletes | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0,305 | 0,01000 | 0,00677 |
+| elöl sűrűbb geometriai (arány 1,25) | 1 1 1 2 2 3 3 4 5 7 8 10 13 | 0,234 | 0,00770 | 0,00392 |
+| egyenlő energiakvantilisek | 3 3 1 2 2 2 2 3 3 4 5 9 21 | 0,198 | 0,00655 | 0,00455 |
+
+**Az optimum függ az eseménykeveréktől** (`lib/scripts/readout13_oracle_groups.py`). Átfedési osztályonként és a pár
+nagyobbik impulzusa szerint, minden csoport a saját O60-jával és O1-ével:
+
+| csoport | események | optimum, szélességek | az optimum η-ja | az összesített optimum η-ja | nincs közös torony |
+|---|---|---|---|---|---|
+| mind | 70000 | 3 2 2 2 2 2 2 2 3 4 5 8 23 | 0,192 | 0,192 | 0,229 |
+| osztály 0 % | 17544 | 5 2 4 3 3 4 2 4 5 6 8 6 8 | 0,019 | 0,046 | 0,914 |
+| osztály 10 % | 17563 | 3 4 3 3 3 3 3 4 4 5 5 7 13 | 0,110 | 0,136 | 0,000 |
+| osztály 20 % | 17086 | 2 3 2 2 2 2 3 3 3 4 5 8 21 | 0,187 | 0,190 | 0,000 |
+| osztály 30 % | 13648 | 3 2 2 2 2 2 2 2 3 3 4 7 26 | 0,192 | 0,194 | 0,000 |
+| osztály 40 % | 4159 | 2 2 2 1 1 1 2 2 2 2 3 5 35 | 0,187 | 0,203 | 0,000 |
+| nagyobb p 0-20 GeV/c | 4544 | 1 1 1 1 1 1 1 2 2 2 3 5 39 | 0,132 | 0,188 | 0,279 |
+| nagyobb p 20-40 GeV/c | 13169 | 2 2 2 2 2 2 2 2 2 3 4 7 28 | 0,170 | 0,175 | 0,250 |
+| nagyobb p 40-80.01 GeV/c | 52287 | 3 2 2 2 2 2 2 3 3 4 5 8 22 | 0,196 | 0,197 | 0,220 |
+
+- Kis impulzusnál (a záporok rövidek) finom eleje és hosszú hátsó csatorna (39 réteg) az optimális, nagy impulzusnál rövidebb hátsó csatorna (22).
+- A kiegyensúlyozott párok kétharmadában a nagyobbik impulzus 40 GeV/c fölött van, így az összesített optimum ezt a csoportot követi.
+
+## 4. lépés: új architektúra a detektor saját felbontásán (`lib/readout/xyclsz.py`, `lib/scripts/arch_pairs.py`)
+
+A felhasználó ötlete: rétegenként (szeletenként) x–y konvolúció, szeletenként egy CLS-token, majd egy modell a z
+mentén. Adatból számolt normalizálás vagy standardizálás nincs:
+- a bemenetek fizikai egységben vannak: cellaenergia és rétegenkénti energia MeV-ben, a csatorna átlagos mélysége és
+  szélessége (réteg / 60), a torony helye m-ben;
+- a háló közvetlenül a kiolvasást látja: foglalt torony × csatorna cellánként egy token, a detektor felbontásán (nincs
+  voxelrács és nincs visszavetítés).
+
+**Tanítás és adat:**
+- a záporok és párok a GPU-n vannak (`lib/readout/showers.PairStore`, DataLoader nélkül), ugyanazokon a kiegyensúlyozott
+  tanító párokon, mint a régi modellek;
+- energiával súlyozott bináris keresztentrópia, amely nem függ attól, melyik zápor az A;
+- 8 epoch, one-cycle LR 3e-4;
+- minden batch kiolvasása ugyanabból a felosztás-keverékből jön, mint a kiolvasásra felkészített régi modellé.
+
+**Kiértékelés:** ugyanazok a val_opt események és mérőszámok, mint a régi modelleknél (MAE_w60, MAE_w, Ê_A). Az
+eseményadatok a zápor-tárolóból jönnek, a régi modell kiértékelésével egyeztetve: ugyanazok a párok, átfedési
+osztályok és kontrolljelzők, a D 1e-6 mm-en belül.
+
+**Változatok:**
+1. **xyclsz (v1):**
+   - három 3×3-as x–y konvolúciós blokk a toronyrácson, ugyanazon csatorna cellái között, a csatorna mélységével és
+     szélességével modulált súlyokkal;
+   - minden szelet figyelmes összegzése egy CLS-tokenbe, plusz a szelet energiája, energiával súlyozott középpontja és
+     szórása;
+   - 4 rétegű transformer egy esemény CLS-tokenjei fölött (a z mentén);
+   - a szelet-kontextus vissza a cellákhoz, tornyonkénti mélységi figyelem, még egy x–y lépés és cellánkénti fej.
+   - 1,06 millió paraméter.
+   - A cellák nem ismerték az abszolút helyüket, így nem tudták eldönteni, két különálló zápor közül melyikhez tartoznak.
+2. **xyclsz2:** a v1, plusz a torony helye (x, y m-ben) bemenetként, és visszafelé minden cella eltolása a szelet és az
+   egész esemény energia-középpontjától.
+3. **xyclsz3:** a v2, a cellánkénti fej helyett eseményenként két „slottal” (slot attention): két tanult kezdő slot három
+   körben verseng a cellákért (súly log(1 + E/MeV)), és egy cella A-részesedése a végső A-slotra és B-slotra irányuló
+   figyelmének aránya. A cél, hogy egy zápor egyben kerüljön az egyik slotba.
+
+**Eredmények (val_opt, seed 0, egyenként 8 epoch, ~1–1,5 óra a megosztott GPU-n).** MAE_w60 60 rétegen és kiolvasáson,
+a betanított régi modell mellett:
+
+| modell | paraméter | MAE_w60, 60 réteg | MAE_w60, 13 csatornás kiolvasások | medián abs(Ê_A/E_A − 1), 60 réteg |
+|---|---|---|---|---|
+| régi FractionResUNet3D (befagyasztva, seed 0) | 5,66 M | 0,1610 | 0,1725 … 0,1839 | 0,0456 |
+| xyclsz v1 | 1,06 M | 0,1612 | 0,1555 … 0,1595 | 0,0702 |
+| xyclsz2 | 1,06 M | 0,1427 | 0,1395 … 0,1428 (front coarse 0,1452) | 0,0452 |
+| xyclsz3 | 1,17 M | **0,1092** | 0,1094 … 0,1116 (front coarse 0,1184) | **0,0228** |
+
+Átfedési osztályonként, 60 rétegen (régi modell / xyclsz3):
+
+| osztály | esemény | MAE_w60 | medián abs(Ê_A/E_A − 1) |
+|---|---|---|---|
+| 0% | 4074 | 0,0025 / 0,0051 | 0,0001 / 0,0006 |
+| 10% | 4076 | 0,0419 / 0,0394 | 0,0091 / 0,0108 |
+| 20% | 3676 | 0,3017 / 0,1916 | 0,3133 / 0,0755 |
+| 30% | 2783 | 0,3472 / 0,2362 | 0,6054 / 0,0951 |
+| 40% | 391 | 0,4076 / 0,2440 | 0,8252 / 0,0770 |
+
+- **v1:** 60 rétegen nem volt jobb a régi modellnél (0,1612), és a 60 rétegű értéke a kiolvasási értékei fölött volt,
+  vagyis nem használta ki a teljes bemenetet.
+- **v2:** a cellák helye segített (0,1427), de a közös cellát nem vagy alig tartalmazó párokon még elmaradt a régi
+  modelltől (0. és 10. osztály: 0,019 és 0,079).
+- **v3:** a két slot rendbe tette a 0. és 10. osztályt, és minden átfedő osztályban javított.
+- **A kiolvasás ára a v3-nál:** a v3-nak a 60 réteg a legjobb bemenet. Egy 13 csatornás kiolvasás +0,0002 … +0,002-be
+  kerül neki, kivéve az issue „front coarse” sorrendjét (+0,009).
+
+**Energiamegosztás átfedő pároknál** (20., 30., 40. osztály, 60 réteg), a medián Ê_A/E_A − 1, ha A a nagyobb, illetve a
+kisebb zápor:
+- a régi modell: +0,10/−0,34, +0,30/−0,69, +0,51/−0,86 (a nagyobb zápor energiát visz el a kisebbtől);
+- az xyclsz3: −0,03/+0,06, −0,03/+0,05, −0,05/+0,10.
+
+A határozottság, ⟨|2f̂ − 1|⟩, az igazsághoz (0,95, 0,88, 0,78) képest:
+- a régi modell: 0,71, 0,80, 0,88;
+- az xyclsz3: 0,71, 0,59, 0,45. Erős átfedésnél az xyclsz3 egyenletesebben osztja meg a cellákat, mint az igazság.
+
+**A kiolvasás ára egy dedikált modellnél.** Az xyclsz3 egyetlen felosztáson tanítva, egyenként 8 epoch, val_opt, seed 0:
+
+| amin tanítva | amin mérve | MAE_w60 | medián abs(Ê_A/E_A − 1) |
+|---|---|---|---|
+| csak 60 réteg | 60 réteg | **0,1052** | 0,0201 |
+| csak DP ≤ 6 | DP ≤ 6 | 0,1101 | 0,0212 |
+| vegyes felosztások | DP ≤ 6 | 0,1097 | 0,0211 |
+| csak hw best #1 | hw best #1 | 0,1096 | 0,0213 |
+| csak DP ≤ 6, csatornánként saját x–y szűrők (xyclsz4) | DP ≤ 6 | 0,1259 | 0,0308 |
+
+- Ennél a modellnél a 13 csatorna ára kb. +0,0045 … +0,005 MAE_w60 (4–5%) a dedikált 60 rétegű modellhez képest. A régi
+  modell finomhangolva +0,0023-at (1,4%) fizet; ő eleve kevesebbet használ a mélységből.
+- A vegyes felosztásokon tanított modell DP ≤ 6-on ugyanolyan jó, mint a csak DP ≤ 6-on tanított (0,1097 vs 0,1101).
+  60 rétegen a dedikált modell a jobb (0,1052 vs 0,1092).
+- Dedikált modellel a hw best #1 2/3/8 sorrend ugyanolyan jó, mint a DP ≤ 6: 0,1096 vs 0,1101, mindkettő egy tanítási
+  seeddel.
+- A csatornánként saját x–y szűrők (xyclsz4, 5,1 M paraméter, a felhasználó változata) rosszabbul szerepeltek, mint a
+  csatorna mélységével és szélességével hangolt közös szűrők: 0,1259 vs 0,1101, ugyanannyi, 8 epoch után. A tanítási
+  vesztesége is magasabb maradt. Ezzel a kerettel a közös szűrő előnyösebb.
+
+**Mennyire használják a modellek a mélységet** (csak diagnosztika, nem jelöltek). Kevesebb csatornát kiolvasva, az
+xyclsz v1-gyel:
+- MAE_w60: 0,244 1 csatornával, 0,219 2-vel, 0,198 3-mal, 0,171 6-tal, 0,157 13-mal;
+- a padló (tökéletes csatornajóslat): 0,068, 0,062, 0,054, 0,040, 0,026.
+
+A befagyasztott régi modellnél, ha a saját 60 rétegű jóslatait egyetlen, mind a 60 réteget összefogó csatornára
+átlagoljuk, a MAE_w60 csak 0,0009-cel változik (lásd fent). Az új architektúra használja a hosszirányú információt, a
+régi alig.
+
+## A zárt teszt (`lib/scripts/readout13_test.sh`, egyszer lefuttatva 2026-12-02-án)
+
+A végső listát a teszt előtt, kizárólag a val_opt alapján rögzítettük:
+- a P*_I, az issue ±1-es eredménye;
+- a DP ≤ 6, a modellek közötti választás;
+- a DP ≤ 10 (II. fázis A);
+- a hw best #3 (II. fázis B) és a hw best #1;
+- az issue alapvonalai: közel egyenletes, front fine, front coarse;
+- az orákulum-optimum, az egyenlő energia-kvantilisek és a front-dense geometric.
+
+Mindegyiket egyszer értékeltük ki a 15 000 teszt páron, a vizsgálat összes modelljével; az új architektúrákat fp32-ben.
+
+**A régi modell befagyasztva, 3 seed** (`frozen_test_final_seeds/summary.md`):
+
+| felosztás | MAE_w60, seed 0 / 1 / 2 | Δ a 60 réteghez [95 %] | Δ a D > 1000 mm kontrollon |
+|---|---|---|---|
+| 60 réteg (referencia) | 0,1614 / 0,1600 / 0,1622 | – | – |
+| **P*_I = 3 4 2 3 3 4 6 5 6 6 5 7 6** | 0,1726 / 0,1723 / 0,1726 | +0,0113 [+0,0107, +0,0118] | +0,0035 |
+| DP ≤ 6 | 0,1727 / 0,1725 / 0,1731 | +0,0115 [+0,0110, +0,0121] | +0,0034 |
+| egyenlő energia-kvantilisek | 0,1726 / 0,1736 / 0,1732 | +0,0119 | +0,0046 |
+| hw best #3 (P*_2/3/8) | 0,1738 / 0,1731 / 0,1733 | +0,0121 | +0,0041 |
+| hw best #1 | 0,1738 / 0,1733 / 0,1734 | +0,0123 | +0,0044 |
+| DP ≤ 10 (P*_≤10) | 0,1736 / 0,1735 / 0,1739 | +0,0124 | +0,0046 |
+| közel egyenletes | 0,1735 / 0,1735 / 0,1745 | +0,0126 | +0,0037 |
+| hw front fine (issue) | 0,1740 / 0,1736 / 0,1739 | +0,0126 | +0,0047 |
+| DP-optimum (orákulum) | 0,1733 / 0,1748 / 0,1738 | +0,0127 | +0,0058 |
+| front-dense geometric | 0,1752 / 0,1756 / 0,1754 | +0,0142 | +0,0054 |
+| hw front coarse (issue) | 0,1807 / 0,1822 / 0,1815 | +0,0203 | +0,0088 |
+
+**A régi modell finomhangolva, 3 seed** (`ft_test_final_seeds/summary.md`):
+- Δ a finomhangolt 60 réteghez (0,1606) képest: DP ≤ 10 +0,0018, kvantilisek +0,0019, hw best #1 +0,0023, front fine
+  +0,0026, közel egyenletes +0,0026, DP ≤ 6 +0,0028, az orákulum-optimum +0,0031.
+- A kontrollon minden Δ 0 ±0,0005-ön belül.
+
+**A hardverár** (az issue 5.4 pontja; befagyasztva, 3 seed, teszt; `frozen_test_final_s0/hwprice.md`):
+
+| szint | szélességek | η | MAE_w | MAE_w60 | ár MAE_w60-ban a P*_I-hoz [95 %] | medián abs rel E_A | ár [95 %] |
+|---|---|---|---|---|---|---|---|
+| 60 réteg | 60 × 1 | 0 | 0,1612 | 0,1612 | −0,0113 [−0,0118, −0,0107] | 0,0457 | −0,0128 |
+| P*_I | 3 4 2 3 3 4 6 5 6 6 5 7 6 | 0,251 | 0,1666 | 0,1725 | – | 0,0585 | – |
+| P*_≤10 (A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0,208 | 0,1684 | 0,1737 | +0,0012 [+0,0009, +0,0015] | 0,0633 | +0,0048 [+0,0021, +0,0078] |
+| P*_2/3/8 (B) | 3 2 2 2 3 2 3 3 8 8 8 8 8 | 0,225 | 0,1677 | 0,1734 | +0,0009 [+0,0006, +0,0011] | 0,0610 | +0,0025 [−0,0004, +0,0055] |
+| egyenletes 13 | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0,305 | 0,1670 | 0,1738 | +0,0013 [+0,0011, +0,0016] | 0,0625 | +0,0040 [+0,0011, +0,0070] |
+
+**Az összes modellen a teszten** (`consensus_frozen3_aware_v2_v3s0_v3s1_v3s2_test.md`; 11 felosztás; befagyasztott régi
+modell 3 seed, kiolvasásra felkészített, xyclsz2, xyclsz3 × 3 seed): **a DP ≤ 6 legnagyobb lemaradása a legkisebb,
+0,0003, és 6 futásból 5-ben holtverseny a legjobbal.**
+- P*_I 0,0006; a legjobb 2/3/8 sorrendek 0,0012; DP ≤ 10 0,0013; front fine 0,0013; kvantilisek 0,0014;
+  az orákulum-optimum 0,0017; közel egyenletes 0,0022; front-dense 0,0029; front coarse 0,0090.
+- A finomhangolt régi modellel hetedik futásként (7 felosztás): DP ≤ 6 0,0009, 7-ből 6-ban holtverseny.
+
+**Az új architektúra a teszten** (fp32):
+- xyclsz3 vegyes kiolvasásokon, 3 seed: 60 réteg 0,1139; DP ≤ 6 0,1139; front-dense 0,1139; P*_I 0,1142; hw best #3/#1
+  0,1146; közel egyenletes 0,1154; front coarse 0,1218.
+- Dedikált modellek: csak 60 réteg 0,1053; csak DP ≤ 6 0,1100; csak hw best #1 0,1093; xyclsz4 (csatornánkénti
+  szűrők) 0,1266.
+- xyclsz2: 0,1423. A befagyasztott régi modell 60 rétegen: 0,1612.
+
+**Az impulzus- és a szögbecslő a teszten** (finomhangolva, seed 0):
+- Impulzus σ68: 60 réteg 0,104; DP ≤ 6 0,115; front fine 0,115; közel egyenletes 0,116; hw best #1 0,117; DP ≤ 10 0,117;
+  az orákulum-optimum 0,120.
+- Szög σ68: 60 réteg 1,00 mrad; front fine 1,12; az orákulum-optimum 1,13; DP ≤ 10 1,14; hw best #1 1,14; DP ≤ 6 1,15;
+  közel egyenletes 1,28.
+- Befagyasztva a teszten az impulzus mediánja ismét +50% (P*_I +0,515, DP ≤ 6 +0,511), a szögé +0,4 … +0,95 mrad.
+
+A teszt egyezik a val_opt-tal:
+- ugyanazok a felosztások vezetnek, és ugyanazok maradnak le;
+- a különbségek intervallumai átfednek. Például a befagyasztott DP ≤ 6 a val-on +0,0119 [+0,0114, +0,0125], a teszten
+  +0,0115 [+0,0110, +0,0121]; a 2/3/8 ára +0,0012 [+0,0009, +0,0014], illetve +0,0009 [+0,0006, +0,0011].
+
+## Korlátok
+
+- **Adat:** csak proton–proton párok, a 20%-os zápor-tárolóból (1 GeV/c-s binenként kb. 5000 zápor), 0–40%-os átfedési
+  osztályok. A vegyes részecskéjű párok (e–p, π–p) az issue 3. fázisa (a párkészleteik elkészültek: `lib/pairgen`).
+- **Seedek:** a régi szegmentáló modellnek 3 seedje van, az impulzus- és a szögmodellnek egy-egy. Az xyclsz3-nak vegyes
+  kiolvasásokon 3 seedje van (60 rétegen a teszten 0,1095–0,1177, nagy szórással). A dedikált xyclsz3/xyclsz4 modellek
+  egy-egy seeddel futottak.
+- **A ±1-es finomítás:** a DP ≤ 8 kezdőpontot két elfogadott lépés után leállítottuk (0,17259, a P*_I 0,17213-ja mögött),
+  hogy a lista a teszt előtt rögzüljön; a DP ≤ 9 nem futott.
+- **A finomhangolási protokoll:** 1 epoch, LR 1e-4. Más keret a csúcscsoportot másképp rendezheti; a seedek közötti
+  szórása akkora, mint a csoporton belüli különbségek.
+- **Fizikai következtetést itt nem vonunk le.** A táblázatok azt mutatják, mit mért az egyes modell a megadott adaton.
+
+## Fájlok (mindegyik a repó gyökeréből fut)
+
+| mi | szkript | eredmények a `lib/readout/results/readout13/pp_k0.2/` alatt |
+|---|---|---|
+| befagyasztott / profil / finomhangolt kiértékelés | `lib/scripts/readout13_frozen.py`, `readout13_finetune.py` (`--task segmentation/energy/angle`) | `frozen_val*`, `frozen_test_final*` |
+| seedek, páros összevetés, konszenzus, szélességtábla | `readout13_seeds.py`, `readout13_pairwise.py`, `readout13_consensus.py`, `readout13_width_table.py` | `*_seeds/summary.md`, `consensus_*.md`, `width_table.md` |
+| az issue ±1-es és cserés finomítása | `readout13_search.py` | `search_issue_pm1*/`, `search_issue_swap/` (`path.csv`) |
+| evolúciós keresés | `readout13_evolve.py` | `evolve_*/final.csv`, `lineage.csv` |
+| ΔO szerinti felbontás, impulzus- és távolságbinek | `readout13_decompose.py`, `readout13_bins.py` | `*_seeds/decomposition_mae_w60.md`, `bins.md` |
+| hardverár | `readout13_hwprice.py` | `frozen_val_pstar_val/hwprice.md`, `frozen_test_final_s0/hwprice.md` |
+| új architektúra | `lib/readout/xyclsz.py`, `lib/scripts/arch_pairs.py`, `arch_compare.py` | `arch_*_val/`, `arch_*_final_test/` |
+| a régi modellek újratanítása | `retrain_old_models.py` (`--readout-aug`, `--test-only`) | `lib/cache/retrained/` (nincs verziózva) |
+| zárt teszt | `readout13_test.sh` | `*test_final*`, `*final_test*` |
+| párkapacitás-számlálás | `lib/pairgen/balanced_pairs.cu --count-only` | `lib/cache/pairgen_out/pp_k0.2_count/` |
+
+Az eseményenkénti fájlok (`per_event.npz`) és a checkpointok helyben maradnak; az összesítők (`.md`, `.csv`) verziózva
+vannak.
+
+---
+
 # Kiolvasási csatornák (részecske-issue #3), 1. lépés: az átfedési mérték
 
 Mennyi energiát kever össze két átfedő zápor (A és B) energiájából egy kiolvasási cellán belül a 60 csemperéteg C

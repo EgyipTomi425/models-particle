@@ -35,6 +35,7 @@ def main():
     ap.add_argument("--by-widths", action="store_true",
                     help="match the runs' partitions by their widths (needed for evolutionary-search caches, labelled by widths)")
     ap.add_argument("--tag", default="", help="appended to the output name")
+    ap.add_argument("--split-name", default="val_opt", help="the split of the folders, for the text only")
     a = ap.parse_args()
     names, runs, pair = [], [], None
     for r in a.runs:
@@ -73,7 +74,7 @@ def main():
         rev = {v: k for k, v in widths_of.names.items()}
         df["partition"] = [f"{rev[w]} ({w.replace('-', ' ')})" if w in rev else w.replace("-", " ") for w in df.partition]
     df.to_csv(out.with_suffix(".csv"), index=False, float_format="%.6g")
-    lines = [f"Runs: {', '.join(names)}; {len(pair):,} val_opt events; {len(common)} partitions evaluated by all runs.",
+    lines = [f"Runs: {', '.join(names)}; {len(pair):,} {a.split_name} events; {len(common)} partitions evaluated by all runs.",
              "Regret = mean MAE_w60 minus that of the run's best partition [paired bootstrap 95 %]; * = indistinguishable "
              "from the run's best. Sorted by the largest regret over the runs.", ""]
     head = "| partition | " + " | ".join(f"regret {n}" for n in names) + " | max regret | runs tied with the best | max regret, median abs rel E_A |"

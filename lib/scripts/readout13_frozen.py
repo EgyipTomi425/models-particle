@@ -211,7 +211,9 @@ def main():
                 log(t0, f"no checkpoints for {key}")
                 continue
             package = registry.package(task)
-            apply_overrides(package.config, {"SEPARATE_SHARED_HITS": False})
+            # USE_TTA_FINAL_EVAL off: only the plain predictions are used here; the 8x test-time augmentation of the
+            # lib's validate() made one angle evaluation take ~23 min instead of ~3 min
+            apply_overrides(package.config, {"SEPARATE_SHARED_HITS": False, "USE_TTA_FINAL_EVAL": False})
             if task == "segmentation" and frame == "absolute":
                 if a.broadcast == "profile":
                     from lib.pairgen import readout_var as rv

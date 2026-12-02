@@ -1,0 +1,29 @@
+a,b,mean_diff,ci_lo,ci_hi
+DP widths <= 10,equal energy quantiles,-0.000311775,-0.000731514,9.1741e-05
+DP widths <= 10,hw best #1,-0.000872055,-0.00131494,-0.00044829
+DP widths <= 10,near uniform,-0.000881133,-0.00132116,-0.000432577
+DP widths <= 10,hw front fine (issue),-0.00098245,-0.00142701,-0.000564334
+DP widths <= 10,DP widths <= 6,-0.00109708,-0.00154803,-0.00064401
+DP widths <= 10,DP l_var=0 l_shape=0,-0.00245701,-0.00298974,-0.00192988
+DP widths <= 10,DP l_var=0 l_shape=4,-0.00382019,-0.00439389,-0.00326378
+equal energy quantiles,hw best #1,-0.00056028,-0.00104351,-8.46451e-05
+equal energy quantiles,near uniform,-0.000569357,-0.00103886,-9.74817e-05
+equal energy quantiles,hw front fine (issue),-0.000670675,-0.00111761,-0.000235505
+equal energy quantiles,DP widths <= 6,-0.000785307,-0.0011989,-0.000402178
+equal energy quantiles,DP l_var=0 l_shape=0,-0.00214523,-0.00262925,-0.00169981
+equal energy quantiles,DP l_var=0 l_shape=4,-0.00350841,-0.00403469,-0.00300348
+hw best #1,near uniform,-9.07768e-06,-0.000421019,0.000401186
+hw best #1,hw front fine (issue),-0.000110395,-0.000530621,0.000306792
+hw best #1,DP widths <= 6,-0.000225027,-0.000669848,0.000220976
+hw best #1,DP l_var=0 l_shape=0,-0.00158495,-0.00211975,-0.00107533
+hw best #1,DP l_var=0 l_shape=4,-0.00294813,-0.00349339,-0.00243805
+near uniform,hw front fine (issue),-0.000101317,-0.00052668,0.000304954
+near uniform,DP widths <= 6,-0.00021595,-0.00064324,0.000186927
+near uniform,DP l_var=0 l_shape=0,-0.00157588,-0.00210338,-0.00107817
+near uniform,DP l_var=0 l_shape=4,-0.00293905,-0.00347918,-0.00242363
+hw front fine (issue),DP widths <= 6,-0.000114632,-0.00053553,0.000320491
+hw front fine (issue),DP l_var=0 l_shape=0,-0.00147456,-0.00200882,-0.000920824
+hw front fine (issue),DP l_var=0 l_shape=4,-0.00283774,-0.0033929,-0.00227468
+DP widths <= 6,DP l_var=0 l_shape=0,-0.00135993,-0.00178139,-0.000933574
+DP widths <= 6,DP l_var=0 l_shape=4,-0.0027231,-0.00319589,-0.00225901
+DP l_var=0 l_shape=0,DP l_var=0 l_shape=4,-0.00136318,-0.00179029,-0.000933122

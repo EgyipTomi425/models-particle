@@ -104,7 +104,9 @@ def finetune_single(a):
     t0 = time.time()
     cuts = ro.IDENTITY if a.widths == "identity" else np.concatenate([[0], np.cumsum([int(w) for w in a.widths.split(",")])])
     package = registry.package(a.task)
-    apply_overrides(package.config, {"NUM_EPOCHS": a.epochs, "LR": a.lr, "SEED": 1042 + a.seed})
+    # SEPARATE_SHARED_HITS off as in readout13_frozen.py: the per-shower table has no A+B rows to split (the angle
+    # pipeline would otherwise demand a cellID column; the energy pipeline found nothing to split)
+    apply_overrides(package.config, {"SEPARATE_SHARED_HITS": False, "NUM_EPOCHS": a.epochs, "LR": a.lr, "SEED": 1042 + a.seed})
     cfg = package.config
     name = f"{a.task}_absolute"
     src = LIB / "cache" / "retrained" / a.set / f"{name}_seed{a.seed}" / f"{name}.pth"

@@ -30,6 +30,7 @@ def main():
     ap.add_argument("--folder", required=True, help="per_event.npz of readout13_frozen.py with the levels as partition labels")
     ap.add_argument("--levels", required=True, help="LABEL=w1,...;... in table order; the second level is P*_I")
     ap.add_argument("--n-boot", type=int, default=2000)
+    ap.add_argument("--split-name", default="val_opt", help="the split of the folders, for the text only")
     a = ap.parse_args()
     levels = []
     for e in a.levels.split(";"):
@@ -98,7 +99,7 @@ def main():
     out = RES / a.set / a.folder.split("+")[0]
     df.to_csv(out / "hwprice.csv", index=False, float_format="%.6g")
     fmt = lambda r, k: (f"{r[k]:+.4f} [{r[k + '_lo']:+.4f}, {r[k + '_hi']:+.4f}]" if k in r and pd.notna(r.get(k)) else "–")  # noqa: E731
-    lines = [f"Hardware price (issue section 5.4). Val_opt, {n:,} events ({int(ctl.sum()):,} in the control: no shared tower); "
+    lines = [f"Hardware price (issue section 5.4). {a.split_name}, {n:,} events ({int(ctl.sum()):,} in the control: no shared tower); "
              f"seeds per level: {', '.join(str(int(s)) for s in df.seeds)}. O and eta on the train pairs; O on the overlapping "
              f"events (O1 > 0) = O x {f_ov:.3f}. Price = level minus P*_I ({ref_lab}), paired bootstrap 95 %.", "",
              "| level | widths | O | O, overlapping | η | MAE_w | MAE_w60 | median abs rel E_A | same, overlapping events | bias of the larger shower (median Ê/E − 1), overlapping events | price MAE_w60 | price median abs rel E_A |",
