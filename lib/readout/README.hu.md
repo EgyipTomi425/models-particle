@@ -18,6 +18,10 @@ Ahol nincs másképp jelölve, val_opt; a végén lévő egyszeri zárt teszt (2
    - A modell sosem látott csatorna-platókat.
 3. **A régi modell felosztásonként finomhangolva** (1 epoch; a 60 réteg ugyanígy).
    - A kontroll rendben van, a 13 csatorna ára +0,0016 … +0,0026 MAE_w60 (1–1,6%).
+   - Ennek a nyereségnek ára van, amit a MAE_w60 nem mutat: a finomhangolt háló az összevont cellákat a nagyobb
+     zápornak adja. A közös tornyú eseményeken a kisebb zápor energiájának mediánban 39–47%-át elveszíti (befagyasztva
+     0,5–0,7%-át, 60 rétegen 3–4%-át); a kiolvasásra felkészített modell 52–55%-át; az új architektúránál nincs ilyen
+     torzítás (teszt fejezet, „Az energiaszétosztás”).
    - Az impulzusbecslő σ68-a 10,5%-ról 11,5 … 12,0%-ra nő (a DP ≤ 6 a legjobb).
    - A szögbecslő σ68-a 1,00-ről 1,13 … 1,30 mrad-ra nő (a 2 rétegű első csatornák a legjobbak, a közel egyenletes a
      legrosszabb).
@@ -508,6 +512,27 @@ Mindegyiket egyszer értékeltük ki a 15 000 teszt páron, a vizsgálat összes
 - Δ a finomhangolt 60 réteghez (0,1606) képest: DP ≤ 10 +0,0018, kvantilisek +0,0019, hw best #1 +0,0023, front fine
   +0,0026, közel egyenletes +0,0026, DP ≤ 6 +0,0028, az orákulum-optimum +0,0031.
 - A kontrollon minden Δ 0 ±0,0005-ön belül.
+
+**Az energiaszétosztás** (ellenőrizve 2026-12-02; teszt, a 11 244 közös tornyú esemény; a kisebb és a nagyobb impulzusú
+zápor előjeles Ê/E − 1 mediánja; a statisztika seedenként, majd a seedek átlaga; a befagyasztott és a finomhangolt régi
+modellnél a val 0,01-en belül egyezik):
+
+| modell | felosztás | kisebb zápor | nagyobb zápor | határozottság | medián abs rel E_A |
+|---|---|---|---|---|---|
+| régi, befagyasztva (3 seed) | 60 réteg / hw best #1 / DP ≤ 6 | −0,040 / −0,005 / −0,006 | +0,013 / +0,002 / +0,003 | 0,84 / 0,78 / 0,78 | 0,214 / 0,196 / 0,200 |
+| régi, finomhangolva (3 seed) | 60 réteg / hw best #1 / DP ≤ 6 | −0,034 / −0,392 / −0,465 | +0,011 / +0,065 / +0,073 | 0,84 / 0,92 / 0,92 | 0,208 / 0,368 / 0,381 |
+| régi, kiolvasásra felkészített (seed 0) | 60 réteg / hw best #1 / DP ≤ 6 | −0,087 / −0,517 / −0,552 | +0,027 / +0,089 / +0,094 | 0,85 / 0,92 / 0,92 | 0,280 / 0,408 / 0,411 |
+| xyclsz3, vegyes kiolvasások (3 seed)¹ | 60 réteg / hw best #1 / DP ≤ 6 | +0,010 / +0,013 / +0,013 | −0,004 / −0,006 / −0,006 | 0,75 | 0,050 / 0,049 / 0,049 |
+| xyclsz3, dedikált (seed 0)¹ | 60 réteg / hw best #1 / DP ≤ 6 | +0,007 / +0,008 / +0,010 | −0,003 / −0,003 / −0,004 | 0,77 / 0,76 / 0,76 | 0,042 / 0,045 / 0,045 |
+
+¹ Csak E_A-ból, azokon az eseményeken, ahol A a kisebb (nagyobb) zápor; A és B címkéje véletlen.
+
+- 13 csatornás bemeneten tanítva a régi háló az összevont cellákat a nagyobb zápornak adja: a MAE_w60-a csökken, de a
+  kisebb zápor energiájának nagy részét elveszíti. A fenti finomhangolt MAE_w60-árak ezt nem mutatják.
+- A 13 csatornán befagyasztott régi hálónál és az új architektúránál, bármely kiolvasáson, nincs ilyen torzítás.
+- Valószínű ok, nem teszteltük: a régi veszteség főleg energiával és átfedéssel súlyozott abszolút hibákból áll. Azokon a
+  voxeleken, amelyeket az összevont bemenet nem különböztet meg, az abszolút hiba a medián aránynál a legkisebb, azaz
+  mindent egy zápornak adva. Az új háló energiával súlyozott keresztentrópiája az átlagos aránynál a legkisebb.
 
 **A hardverár** (az issue 5.4 pontja; befagyasztva, 3 seed, teszt; `frozen_test_final_s0/hwprice.md`):
 

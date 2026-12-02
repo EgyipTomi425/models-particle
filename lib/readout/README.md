@@ -18,6 +18,9 @@ Val_opt unless stated otherwise; the single locked test at the end (2026-12-02) 
    - The model has never seen channel plateaus.
 3. **The old model, fine-tuned per partition** (1 epoch; the 60 layers the same way).
    - The control check passes, and 13 channels cost +0.0016 … +0.0026 MAE_w60 (1–1.6 %).
+   - This gain has a price the MAE_w60 does not show: the fine-tuned network hands merged cells to the larger shower.
+     On events with shared towers the smaller shower loses a median 39–47 % of its energy (frozen 0.5–0.7 %, 60 layers
+     3–4 %); the readout-aware model 52–55 %; the new architecture has no such bias (test section, "The energy split").
    - The momentum estimator's σ68 grows from 10.5 % to 11.5 … 12.0 % (DP ≤ 6 the best).
    - The angle estimator's σ68 grows from 1.00 to 1.13 … 1.30 mrad (2-layer first channels the best, near uniform the
      worst).
@@ -501,6 +504,27 @@ Each was evaluated once on the 15,000 test pairs, with every model of the study;
 - Δ vs the fine-tuned 60 layers (0.1606): DP ≤ 10 +0.0018, quantiles +0.0019, hw best #1 +0.0023, front fine +0.0026,
   near uniform +0.0026, DP ≤ 6 +0.0028, the oracle optimum +0.0031.
 - On the control every Δ is 0 within ±0.0005.
+
+**The energy split** (checked 2026-12-02; test, the 11,244 events with shared towers; median signed Ê/E − 1 of the shower
+with the smaller and the larger momentum; the statistic per seed, then the mean over the seeds; for the old frozen and
+fine-tuned models val agrees within 0.01):
+
+| model | partition | smaller shower | larger shower | decisiveness | median abs rel E_A |
+|---|---|---|---|---|---|
+| old, frozen (3 seeds) | 60 layers / hw best #1 / DP ≤ 6 | −0.040 / −0.005 / −0.006 | +0.013 / +0.002 / +0.003 | 0.84 / 0.78 / 0.78 | 0.214 / 0.196 / 0.200 |
+| old, fine-tuned (3 seeds) | 60 layers / hw best #1 / DP ≤ 6 | −0.034 / −0.392 / −0.465 | +0.011 / +0.065 / +0.073 | 0.84 / 0.92 / 0.92 | 0.208 / 0.368 / 0.381 |
+| old, readout-aware (seed 0) | 60 layers / hw best #1 / DP ≤ 6 | −0.087 / −0.517 / −0.552 | +0.027 / +0.089 / +0.094 | 0.85 / 0.92 / 0.92 | 0.280 / 0.408 / 0.411 |
+| xyclsz3, mixed readouts (3 seeds)¹ | 60 layers / hw best #1 / DP ≤ 6 | +0.010 / +0.013 / +0.013 | −0.004 / −0.006 / −0.006 | 0.75 | 0.050 / 0.049 / 0.049 |
+| xyclsz3, dedicated (seed 0)¹ | 60 layers / hw best #1 / DP ≤ 6 | +0.007 / +0.008 / +0.010 | −0.003 / −0.003 / −0.004 | 0.77 / 0.76 / 0.76 | 0.042 / 0.045 / 0.045 |
+
+¹ From E_A alone, on the events where A is the smaller (larger) shower; A and B are labelled at random.
+
+- Trained on 13-channel input, the old network hands the merged cells to the larger shower: its MAE_w60 falls, but the
+  smaller shower loses a large part of its energy. The fine-tuned MAE_w60 costs above do not show this.
+- The old network frozen on 13 channels, and the new architecture on any readout, have no such bias.
+- A probable cause, not tested: the old loss consists mostly of energy- and overlap-weighted absolute errors. For voxels
+  that the merged input cannot tell apart, an absolute error is smallest at the median share, i.e. all to one shower.
+  The new network's energy-weighted cross-entropy is smallest at the mean share.
 
 **The hardware price** (issue section 5.4; frozen, 3 seeds, test; `frozen_test_final_s0/hwprice.md`):
 
