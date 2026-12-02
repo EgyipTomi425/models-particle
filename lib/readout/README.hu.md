@@ -187,6 +187,10 @@ predikciót adnak, mint a régi hálók, 4,8–6,0-szor kevesebb paraméterrel (
 - Eredmények a `lib/readout/results/readout13/pp_k0.2/` alatt: `final_table.md` és `.csv`, `speed.csv`; modellenként
   `arch_xyclsz*_cont4_final_test/` (szegmentálás) és `arch_xyreg*_cont4_test/` (impulzus, szög).
 - Checkpointok: `lib/cache/arch/pp_k0.2/` (`*_cont4.pt`, mellettük a `.json`-ban a tanítási előzmények).
+- Ennek a körnek minden checkpointja (újratanított, kiolvasásra felkészített, finomhangolt és x–y hálók), az
+  eseményenkénti eredmények és a párkészletek a `v2_2026_12` release-ben vannak (`checkpoints_proton_*.zip`,
+  `results_readout13_proton.zip`, `pairs_k0.2.zip`). A `lib/`-be kell kicsomagolni őket; a súlyok ellenőrzése:
+  `cd lib && sha256sum -c checkpoints_v2.sha256`.
 
 ---
 

@@ -187,6 +187,9 @@ predictions per second than the old networks, with 4.8–6.0 times fewer paramet
 - Results in `lib/readout/results/readout13/pp_k0.2/`: `final_table.md` and `.csv`, `speed.csv`; per model
   `arch_xyclsz*_cont4_final_test/` (segmentation) and `arch_xyreg*_cont4_test/` (momentum, angle).
 - Checkpoints: `lib/cache/arch/pp_k0.2/` (`*_cont4.pt`, with the training history in the `.json` next to them).
+- All checkpoints of this round (retrained, readout-aware, fine-tuned and x-y networks), the per-event results and
+  the pair sets are in the release `v2_2026_12` (`checkpoints_proton_*.zip`, `results_readout13_proton.zip`,
+  `pairs_k0.2.zip`). Unpack them into `lib/` and check the weights with `cd lib && sha256sum -c checkpoints_v2.sha256`.
 
 ---
 
