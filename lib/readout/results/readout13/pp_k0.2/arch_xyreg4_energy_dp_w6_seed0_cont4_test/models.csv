@@ -1,0 +1,2 @@
+partition,widths,model,seed,per_channel,sigma68,median,mean,mean_abs,sigma68_p0_10,sigma68_p10_40,sigma68_p40_80.01
+DP widths <= 6,3 3 3 3 3 4 5 6 6 6 6 6 6,energy_xy,0,True,0.0914673,0.00292676,0.0372784,0.131036,0.174746,0.0991637,0.0757043

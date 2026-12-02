@@ -1,0 +1,2 @@
+partition,widths,mae_w60,mae_w,median_abs_rel_EA
+60 layers (reference),1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1,0.10311,0.10311,0.0194651

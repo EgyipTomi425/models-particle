@@ -1,0 +1,2 @@
+partition,widths,model,seed,per_channel,sigma68,median,mean,mean_abs,sigma68_p0_10,sigma68_p10_40,sigma68_p40_80.01
+hw best #1,3 2 2 2 2 3 3 3 8 8 8 8 8,energy_xy,0,False,0.0910133,0.00195388,0.0379615,0.133409,0.163514,0.0983058,0.0757356

@@ -1,0 +1,2 @@
+partition,widths,model,seed,per_channel,sigma68,median,mean,mean_abs,sigma68_p0_10,sigma68_p10_40,sigma68_p40_80.01
+60 layers (reference),1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1,energy_xy,0,False,0.0858624,0.000562839,0.0218532,0.114595,0.155897,0.0908399,0.0711726

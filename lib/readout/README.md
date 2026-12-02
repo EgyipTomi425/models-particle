@@ -1,5 +1,195 @@
 **English** | [Magyar](README.hu.md)
 
+# Final comparison (2026-12-02): the old networks and the x-y networks on two 13-channel readouts
+
+## What was compared, and how
+
+**The two readouts.**
+- **hw#1 = 3 2 2 2 2 3 3 3 8 8 8 8 8.** Built only from 2-, 3- and 8-layer summers (the issue's phase II B). Of all
+  90,090 such orderings it has the smallest oracle loss (η 0.224, `hw238/summary.md`); its four 2-layer channels
+  follow each other. The issue's swap search with the frozen model ended at 3 2 2 2 3 2 3 3 8 8 8 8 8 (P*_2/3/8, val
+  0.17332 against 0.17335); the two are one swap apart, the swap is not significant in either direction (Δ +0.00003
+  [−0.00008, +0.00014]), and they are equal within the noise in every comparison.
+- **DP ≤ 6 = 3 3 3 3 3 4 5 6 6 6 6 6 6.** The best partition with free widths: the smallest largest regret over all
+  models and protocols, on val_opt and on test (section "Which partition is near the best for every model").
+
+**The models compared.**
+- **Old model (2026-09):** the lib's original networks, on their own data (combined events, 0–20 GeV/c), the momentum
+  and angle networks with the contribution time. Their numbers are another metric on other data and are listed only
+  for orientation.
+- **Baseline:** the same architectures retrained on the balanced pairs without the contribution time, reading all 60
+  layers (segmentation 3 seeds, momentum and angle seed 0).
+- **Old architecture, fine-tuned to the readout:** the baseline networks, 1 epoch on 20k train pairs read out with that
+  partition (segmentation 3 seeds, momentum and angle seed 0).
+- **x-y networks** (`lib/readout/xyclsz.py`), trained directly on the readout, seed 0:
+  - the input is the detector's own cells (tower × channel): energy, energy per layer, the channel's depth and width,
+    the tower position; no voxel grid and no normalisation computed from the data;
+  - every channel is one x-y slice; 3×3 convolutions run on its tower lattice, then the slice is summarised into one
+    token, and a transformer along z connects the 13 slices (the longitudinal development);
+  - segmentation: two slots split the cells of an event between the two showers; momentum and angle: one number per
+    shower from an attention-pooled summary of its slices;
+  - **shared filters:** one set of 3×3 filters for every channel, scaled and shifted per channel by a function of the
+    channel's depth and width;
+  - **per-channel filters:** every channel has its own filters of the same size, computed for all channels in one
+    grouped matrix product (`torch.nn.functional.grouped_mm`).
+
+**How the x-y networks were trained** (fixed before any result).
+- Shared filters: 8 epochs from scratch, then 4 more epochs at a lower learning rate (1e-4).
+- Per-channel filters: the same 8-epoch shared model, converted exactly into per-channel filters
+  (`per_channel_from_shared`: each channel starts with the shared filters times its own depth-and-width factors, so
+  the output is unchanged), then the same 4 epochs. Both arms see the same data in the same order with the same
+  schedule. Trained from scratch the per-channel network learned more slowly (0.1266 after 8 epochs on DP ≤ 6), so
+  this is the fair test of the extra freedom.
+- For context, the shared-filter network on all 60 layers was trained the same way (8 + 4 epochs).
+- Momentum and angle: the same showers and truth as the old models (the A and B showers of the train pairs; on test
+  the 30,000 showers of the test pairs, each alone, i.e. with perfect segmentation). Loss: momentum Huber on log p;
+  angle Huber on θ in units of 10 mrad, as the old angle model.
+
+**How to read the tables.**
+- All numbers are on the locked test pairs (15,000 pairs; 30,000 showers for momentum and angle), evaluated once.
+- **Δ vs baseline:** the row's error relative to the retrained baseline reading all 60 layers; negative is better. For
+  the x-y rows this is a 13-channel network against the old network with the full 60-layer depth resolution.
+- **Δ vs old architecture, same readout:** the x-y network against the fine-tuned old network on the same 13 channels:
+  what the new architecture adds on the same input.
+- Brackets: paired bootstrap 95 % over the events (both showers of an event together). They hold the event noise only,
+  not the spread between training seeds.
+- Parameters and predictions per second: network forward only, inputs already on the GPU, one H200, the old pipelines'
+  own evaluation batch sizes (64 events, 128 showers) and mixed precision (`lib/scripts/readout13_speed.py`,
+  `results/readout13/pp_k0.2/speed.csv`). A readout does not change the old networks' input (the 32³ grid), so the
+  fine-tuned ones run at the baseline's speed.
+
+## Results (test)
+
+**Segmentation** (15,000 test pairs). MAE_w60 is the fraction of an event's energy the network gives to the wrong
+shower, averaged over the events. The shower energy error is the median |Ê_A/E_A − 1| on the 11,244 events whose
+showers share a tower (the others are easy for every network).
+
+| model | readout | MAE_w60 | shower energy error, shared-tower events | parameters | events/s | Δ vs baseline [95 %] | Δ vs old architecture, same readout [95 %] |
+|---|---|---|---|---|---|---|---|
+| old model (2026-09) ¹ | 60 layers | (0.126) ¹ | – | 5.66 M | – | – | – |
+| baseline: old architecture, retrained | 60 layers | 0.1612 | 21.4 % | 5.66 M | 1,045 | – | – |
+| old architecture, fine-tuned | hw#1 | 0.1630 | 36.8 % | 5.66 M | 1,045 | +1.1 % [+0.8, +1.4] | – |
+| old architecture, fine-tuned | DP ≤ 6 | 0.1634 | 38.1 % | 5.66 M | 1,045 | +1.4 % [+1.0, +1.7] | – |
+| x-y, shared filters | hw#1 | 0.1061 | 4.3 % | 1.17 M | 4,105 | −34.2 % [−34.9, −33.4] | −34.9 % [−35.6, −34.1] |
+| x-y, shared filters | DP ≤ 6 | 0.1068 | 4.2 % | 1.17 M | 4,105 | −33.7 % [−34.5, −33.0] | −34.6 % [−35.4, −33.9] |
+| x-y, per-channel filters | hw#1 | 0.1060 | 4.2 % | 5.08 M | 4,367 | −34.2 % [−34.9, −33.5] | −35.0 % [−35.7, −34.2] |
+| x-y, per-channel filters | DP ≤ 6 | 0.1068 | 4.3 % | 5.08 M | 4,367 | −33.8 % [−34.5, −33.0] | −34.7 % [−35.4, −33.9] |
+| context: x-y, shared filters | 60 layers | 0.1028 | 4.0 % | 1.17 M | – | −36.2 % [−36.9, −35.5] | – |
+
+¹ The original network on its own validation set (combined 0–20 GeV/c events), energy-weighted hit-level MAE: another
+metric on other data, not comparable with the column.
+
+**Momentum** (30,000 test showers, each alone). σ68 = (q84 − q16)/2 of p̂/p − 1.
+
+| model | readout | σ68 | parameters | showers/s | Δ vs baseline [95 %] | Δ vs old architecture, same readout [95 %] |
+|---|---|---|---|---|---|---|
+| old model (2026-09) ¹ | 60 layers | (MAE 1.18 GeV/c, R² 0.879) ¹ | 5.02 M | – | – | – |
+| baseline: old architecture, retrained | 60 layers | 10.22 % | 5.02 M | 6,405 | – | – |
+| old architecture, fine-tuned | hw#1 | 11.67 % | 5.02 M | 6,405 | +14.2 % [+12.4, +15.8] | – |
+| old architecture, fine-tuned | DP ≤ 6 | 11.46 % | 5.02 M | 6,405 | +12.1 % [+10.5, +13.6] | – |
+| x-y, shared filters | hw#1 | 9.10 % | 0.83 M | 16,788 | −11.0 % [−12.6, −9.6] | −22.0 % [−23.5, −20.6] |
+| x-y, shared filters | DP ≤ 6 | 8.94 % | 0.83 M | 16,788 | −12.6 % [−14.1, −11.2] | −22.0 % [−23.3, −20.6] |
+| x-y, per-channel filters | hw#1 | 9.13 % | 3.76 M | 16,715 | −10.7 % [−12.3, −9.3] | −21.8 % [−23.3, −20.4] |
+| x-y, per-channel filters | DP ≤ 6 | 9.15 % | 3.76 M | 16,715 | −10.5 % [−12.1, −9.1] | −20.2 % [−21.5, −18.8] |
+| context: x-y, shared filters | 60 layers | 8.59 % | 0.83 M | – | −16.0 % [−17.5, −14.7] | – |
+
+¹ On its own data (0–20 GeV/c), with the contribution time; another metric, not comparable.
+
+**Polar angle θ** (30,000 test showers, each alone). σ68 of θ̂ − θ in mrad.
+
+| model | readout | σ68 (mrad) | parameters | showers/s | Δ vs baseline [95 %] | Δ vs old architecture, same readout [95 %] |
+|---|---|---|---|---|---|---|
+| old model (2026-09) ¹ | 60 layers | (MAE 1.96) ¹ | 4.72 M | – | – | – |
+| baseline: old architecture, retrained | 60 layers | 1.000 | 4.72 M | 980 | – | – |
+| old architecture, fine-tuned | hw#1 | 1.142 | 4.72 M | 980 | +14.2 % [+12.8, +15.5] | – |
+| old architecture, fine-tuned | DP ≤ 6 | 1.148 | 4.72 M | 980 | +14.7 % [+13.1, +16.1] | – |
+| x-y, shared filters | hw#1 | 1.343 | 0.83 M | 16,788 | +34.2 % [+32.0, +36.1] | +17.5 % [+15.6, +19.1] |
+| x-y, shared filters | DP ≤ 6 | 1.352 | 0.83 M | 16,788 | +35.2 % [+32.9, +37.1] | +17.8 % [+16.0, +19.6] |
+| x-y, per-channel filters | hw#1 | 1.386 | 3.76 M | 16,715 | +38.5 % [+36.6, +40.7] | +21.3 % [+19.6, +23.2] |
+| x-y, per-channel filters | DP ≤ 6 | 1.407 | 3.76 M | 16,715 | +40.6 % [+38.4, +42.7] | +22.6 % [+20.7, +24.4] |
+| context: x-y, shared filters | 60 layers | 1.161 | 0.83 M | – | +16.0 % [+14.3, +17.5] | – |
+
+¹ On its own data, with the contribution time; MAE, not σ68; not comparable.
+
+All median biases are small: momentum within ±0.4 %, angle within ±0.05 mrad.
+
+**Where the segmentation improved** (test; MAE_w60 / shower energy error, by overlap class of the pair):
+
+| model | overlap 0 % | 10 % | 20 % | 30 % | 40 % |
+|---|---|---|---|---|---|
+| events | 4,096 | 4,066 | 3,692 | 2,772 | 374 |
+| old architecture, 60 layers (baseline, 3 seeds) | 0.003 / 0.0 % | 0.041 / 0.9 % | 0.302 / 32.7 % | 0.350 / 62.5 % | 0.410 / 82.5 % |
+| old architecture fine-tuned, hw#1 (3 seeds) | 0.003 / 0.0 % | 0.042 / 0.9 % | 0.305 / 59.0 % | 0.352 / 82.0 % | 0.421 / 92.7 % |
+| x-y, shared filters, hw#1 | 0.004 / 0.0 % | 0.036 / 0.9 % | 0.188 / 6.8 % | 0.231 / 9.1 % | 0.247 / 8.3 % |
+| x-y, shared filters, 60 layers | 0.004 / 0.0 % | 0.034 / 0.9 % | 0.184 / 6.6 % | 0.224 / 8.7 % | 0.237 / 8.2 % |
+
+## What the new networks change, and how usable they are
+
+**Segmentation: the old network's problem was the overlapping showers, and that is where the x-y network gains.**
+- Showers that touch little (overlap classes 0 and 10 %) are separated well by every network.
+- For strongly overlapping showers (classes 20–40 %), the old network gives a shower's energy with a median error of
+  33–83 % even with all 60 layers, and 59–93 % after fine-tuning to 13 channels, because it then hands the merged cells
+  to the larger shower (section "The energy split"). The x-y network on 13 channels: 7–9 %.
+- Cell by cell the x-y network still gives a fifth to a quarter of the energy of strongly overlapping showers to the
+  wrong shower (MAE_w60 0.19–0.25), but these errors largely cancel in a shower's sum.
+- Over all events: the wrong-shower energy falls from 16.1 % (old network, 60 layers) to 10.6 % (x-y network, 13
+  channels), and the shower energy error on events with a shared tower from 21 % to 4 %, without a bias.
+
+**Momentum: better than the old network, even with 13 channels against 60 layers.** σ68 8.9–9.2 % with 13 channels,
+against 10.2 % for the old network with all 60 layers and 11.5–11.7 % for the old network on the same 13 channels.
+
+**Angle: the old network stays better.** The x-y angle network is 16–18 % behind it on the same input
+(1.16 against 1.00 mrad on 60 layers; 1.34–1.35 against 1.14–1.15 mrad on 13 channels). It is a first version: one
+design, one seed, 12 epochs, no data augmentation; the old angle network has 5.7 times the parameters and geometric
+angle channels at voxel level. Why the gap exists was not studied.
+
+**What the readout costs each architecture** (13 channels against its own 60 layers):
+
+| task | old architecture | x-y network (shared filters) |
+|---|---|---|
+| segmentation, MAE_w60 | +1.1 … +1.4 % (fine-tuned; energy split strongly biased) | +3.2 … +3.9 % (energy split 4.0 → 4.2–4.3 %) |
+| momentum, σ68 | +12 … +14 % | +4 … +6 % |
+| angle, σ68 | +14 … +15 % | +16 … +17 % |
+
+**Per-channel filters do not help.** With the same training, they are equal to the shared filters in segmentation
+(0.1060 against 0.1061 and 0.1068 against 0.1068), equal or slightly worse in momentum, and worse in the angle (+3–4 %).
+The shared filters, modulated by the channel's depth and width, are enough here, with 4.3–4.5 times fewer parameters.
+
+**hw#1 and DP ≤ 6 are equivalent for the x-y networks.** Their differences (segmentation 0.0007, momentum 0.16 %, angle
+0.009 mrad, in alternating directions) are of the size of the training noise; each model was trained once.
+
+**Speed.** The x-y networks run 3.9–4.2 times (segmentation), 2.6 times (momentum) and 17 times (angle) more
+predictions per second than the old networks, with 4.8–6.0 times fewer parameters (shared filters).
+
+**How usable this is now.**
+- Before: with a 13-channel readout the old segmentation either lost accuracy (+7 % MAE_w60 frozen) or, fine-tuned,
+  gave the merged energy to the larger shower; even with 60 layers its shower energies were unreliable for
+  overlapping showers.
+- Now: a 13-channel readout with the x-y network separates two overlapping proton showers better than the old network
+  with the full 60-layer depth, and gives their energies to about 4 % (median) where they share towers. The momentum of
+  a single shower is also better than before; for the angle the old network remains the choice.
+
+**Limits.**
+- One training seed per x-y model. The x-y network trained on mixed readouts spread over 0.109–0.117 MAE_w60 (60
+  layers) between three seeds on val_opt; the dedicated networks were not repeated. This is far below the gain over the old network,
+  but larger than the hw#1/DP ≤ 6 and the filter-type differences.
+- Proton–proton pairs only (mixed species, phase III, not yet), no readout threshold or noise, simulation only.
+- Momentum and angle with perfect segmentation: the chain segmentation → momentum is not measured yet.
+- The x-y momentum and angle networks are evaluated in bf16, as they were trained. Evaluated in fp32 their medians
+  move (momentum −0.5 … −2 %, angle +0.06 … +0.31 mrad) while σ68 changes by at most 0.08 percentage points or
+  0.017 mrad: their output depends on the arithmetic precision. The fp32 results are kept in
+  `arch_xyreg*_cont4_test_fp32`. The segmentation networks do not show this (MAE_w60 changes by 0.00002).
+
+**Files.**
+- Code: `lib/readout/xyclsz.py` (`XYClsZNet`, `XYClsZReg`, the shared trunk `encode`, `ChannelGroups`,
+  `per_channel_from_shared`); `lib/scripts/arch_pairs.py` (segmentation), `lib/scripts/arch_single.py` (momentum and
+  angle), `lib/scripts/readout13_speed.py`, `lib/scripts/readout13_final_table.py`.
+- Results in `lib/readout/results/readout13/pp_k0.2/`: `final_table.md` and `.csv`, `speed.csv`; per model
+  `arch_xyclsz*_cont4_final_test/` (segmentation) and `arch_xyreg*_cont4_test/` (momentum, angle).
+- Checkpoints: `lib/cache/arch/pp_k0.2/` (`*_cont4.pt`, with the training history in the `.json` next to them).
+
+---
+
 # Phase I on the balanced pairs (2026-12-01/02): the readout measured with the retrained old models
 
 This part follows issue #3, phase I as written, on new data and with the retrained old models. The earlier steps
@@ -14,7 +204,9 @@ Val_opt unless stated otherwise; the single locked test at the end (2026-12-02) 
    without any new information. The main metric here is MAE_w60, with the per-cell truth.
 2. **The old model, frozen (the issue's pipeline).**
    - 13 channels cost +0.012 … +0.024 MAE_w60.
-   - The issue's control check fails: the loss is there even for showers more than 1 m apart.
+   - The issue's control check (section 4, point 6) passes within the tolerance fixed in advance (0.01 MAE_w; near
+     uniform +0.0059 [+0.0047, +0.0072]), but the difference is not zero: the loss is there even for showers more
+     than 1 m apart.
    - The model has never seen channel plateaus.
 3. **The old model, fine-tuned per partition** (1 epoch; the 60 layers the same way).
    - The control check passes, and 13 channels cost +0.0016 … +0.0026 MAE_w60 (1–1.6 %).
@@ -147,9 +339,11 @@ is D > 1000 mm (4,750 events). The full table is in `results/readout13/pp_k0.2/f
 | hw front coarse (issue) | 8 8 8 8 8 3 3 3 3 2 2 2 2 | 0.1815 / 0.1822 / 0.1812 | +0.0210 [+0.0203, +0.0218] | +0.0098 [+0.0088, +0.0109] | 0/3 |
 | DP l_var=0 l_shape=4 | 1 1 1 1 1 2 2 2 2 3 4 7 33 | 0.1839 / 0.1882 / 0.1811 | +0.0237 [+0.0229, +0.0246] | +0.0190 [+0.0177, +0.0202] | 0/3 |
 
-- **The control check of the issue fails for this protocol.** On events whose showers are more than 1 m apart, every
-  partition still loses +0.004 to +0.019. The frozen model has never seen channel plateaus, so a large part of its
-  loss is not the information the partition removes.
+- **The control check of the issue passes only by its tolerance.** With the tolerance fixed in advance (0.01 MAE_w,
+  0.02 median |Ê_A/E_A − 1|), near uniform is within it: +0.0059 [+0.0047, +0.0072] on the val_opt events without a
+  shared tower (seed 0, `results/readout13/pp_k0.2/checks.json`). But the difference is not zero: on events whose
+  showers are more than 1 m apart every partition still loses +0.004 to +0.019 MAE_w60. The frozen model has never
+  seen channel plateaus, so a large part of its loss is not the information the partition removes.
 - **The ranking is stable over the seeds.** DP ≤ 6 is the best 13-channel partition in all three seeds.
 - **The broadcast does not matter.** With the channel energy spread by the train-mean depth profile instead of
   uniformly (seed 0, 9 partitions), the per-event MAE_w60 moves by 0.001 on average. The means change by at most 0.0001

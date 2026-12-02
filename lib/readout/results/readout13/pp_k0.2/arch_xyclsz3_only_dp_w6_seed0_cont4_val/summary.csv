@@ -1,0 +1,2 @@
+partition,widths,mae_w60,mae_w,median_abs_rel_EA
+fixed,3 3 3 3 3 4 5 6 6 6 6 6 6,0.106781,0.0974193,0.0202972

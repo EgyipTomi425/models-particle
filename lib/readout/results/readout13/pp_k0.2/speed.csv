@@ -1,0 +1,8 @@
+network,task,parameters,per_second,unit,batches
+old segmentation (FractionResUNet3D / ParticleCNNTransformer / AngleCNN3D),segmentation,5661932,1044.55,events,32
+old energy (FractionResUNet3D / ParticleCNNTransformer / AngleCNN3D),energy,5022711,6405.08,showers,32
+old angle (FractionResUNet3D / ParticleCNNTransformer / AngleCNN3D),angle,4721802,979.788,showers,32
+"x-y segmentation, shared filters",segmentation,1168706,4104.76,events,32
+"x-y segmentation, per-channel filters",segmentation,5078210,4367.43,events,32
+"x-y momentum/angle, shared filters",energy/angle,832625,16787.7,showers,32
+"x-y momentum/angle, per-channel filters",energy/angle,3764753,16715.1,showers,32

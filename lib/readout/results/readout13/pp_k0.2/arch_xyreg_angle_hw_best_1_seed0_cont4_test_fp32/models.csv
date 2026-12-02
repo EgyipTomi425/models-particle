@@ -1,0 +1,2 @@
+partition,widths,model,seed,per_channel,sigma68,median,mean,mean_abs
+hw best #1,3 2 2 2 2 3 3 3 8 8 8 8 8,angle_xy,0,False,1.35755,0.306049,0.210858,1.45328

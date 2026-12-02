@@ -1,0 +1,25 @@
+task,model,readout,metric,value,energy_split_shared,seeds,same,d_base,d_base_lo,d_base_hi,d_same,d_same_lo,d_same_hi,median,parameters,per_second
+segmentation,"baseline: old architecture, retrained",60 layers,MAE_w60,0.161219,0.214222,3,,,,,,,,,5661932,1044.55
+segmentation,"old architecture, fine-tuned",hw#1,MAE_w60,0.162994,0.368071,3,,1.10056,0.789018,1.44961,,,,,5661932,1044.55
+segmentation,"old architecture, fine-tuned",DP ≤ 6,MAE_w60,0.163414,0.381315,3,,1.36132,1.0408,1.69945,,,,,5661932,1044.55
+segmentation,"x-y, shared filters",hw#1,MAE_w60,0.106113,0.0426811,1,1,-34.1807,-34.8917,-33.4439,-34.8972,-35.633,-34.1108,,1168706,4104.76
+segmentation,"x-y, shared filters",DP ≤ 6,MAE_w60,0.106811,0.0420829,1,2,-33.7483,-34.4581,-33.0007,-34.6381,-35.3706,-33.8619,,1168706,4104.76
+segmentation,"x-y, per-channel filters",hw#1,MAE_w60,0.106021,0.0420944,1,1,-34.2381,-34.944,-33.5195,-34.9539,-35.7029,-34.1645,,5078210,4367.43
+segmentation,"x-y, per-channel filters",DP ≤ 6,MAE_w60,0.106766,0.0425904,1,2,-33.7757,-34.474,-33.0313,-34.6651,-35.4064,-33.8649,,5078210,4367.43
+segmentation,"context: x-y, shared filters",60 layers,MAE_w60,0.102797,0.0399184,1,,-36.2377,-36.9499,-35.5258,,,,,1168706,
+energy,"baseline: old architecture, retrained",60 layers,sigma68 (relative),0.102221,,1,,,,,,,,0.0014755,5022711,6405.08
+energy,"old architecture, fine-tuned",hw#1,sigma68 (relative),0.116723,,1,,14.1874,12.3586,15.7988,,,,0.00324096,5022711,6405.08
+energy,"old architecture, fine-tuned",DP ≤ 6,sigma68 (relative),0.114567,,1,,12.0777,10.4638,13.6062,,,,0.00365535,5022711,6405.08
+energy,"x-y, shared filters",hw#1,sigma68 (relative),0.0910133,,1,1,-10.9641,-12.6399,-9.59858,-22.0265,-23.4804,-20.5992,0.00195388,832625,16787.7
+energy,"x-y, shared filters",DP ≤ 6,sigma68 (relative),0.0893909,,1,2,-12.5512,-14.0923,-11.1736,-21.9749,-23.3131,-20.6225,0.00223692,832625,16787.7
+energy,"x-y, per-channel filters",hw#1,sigma68 (relative),0.091261,,1,1,-10.7218,-12.3174,-9.33074,-21.8143,-23.3051,-20.4358,0.00165387,3764753,16715.1
+energy,"x-y, per-channel filters",DP ≤ 6,sigma68 (relative),0.0914673,,1,2,-10.5199,-12.0836,-9.12933,-20.1625,-21.5256,-18.8447,0.00292676,3764753,16715.1
+energy,"context: x-y, shared filters",60 layers,sigma68 (relative),0.0858624,,1,,-16.003,-17.4743,-14.68,,,,0.000562839,832625,
+angle,"baseline: old architecture, retrained",60 layers,sigma68 (mrad),1.00032,,1,,,,,,,,0.000973365,4721802,979.788
+angle,"old architecture, fine-tuned",hw#1,sigma68 (mrad),1.14238,,1,,14.2019,12.8322,15.541,,,,0.0426578,4721802,979.788
+angle,"old architecture, fine-tuned",DP ≤ 6,sigma68 (mrad),1.14759,,1,,14.7222,13.0784,16.0569,,,,0.0458456,4721802,979.788
+angle,"x-y, shared filters",hw#1,sigma68 (mrad),1.34265,,1,1,34.2229,31.9902,36.0527,17.5312,15.6464,19.1098,0.0196909,832625,16787.7
+angle,"x-y, shared filters",DP ≤ 6,sigma68 (mrad),1.35198,,1,2,35.1548,32.9085,37.0569,17.8106,16.035,19.6005,0.000540997,832625,16787.7
+angle,"x-y, per-channel filters",hw#1,sigma68 (mrad),1.3858,,1,1,38.5362,36.5612,40.6766,21.3081,19.5815,23.1588,0.0175778,3764753,16715.1
+angle,"x-y, per-channel filters",DP ≤ 6,sigma68 (mrad),1.4066,,1,2,40.6158,38.4132,42.6643,22.5707,20.7179,24.3696,0.0166269,3764753,16715.1
+angle,"context: x-y, shared filters",60 layers,sigma68 (mrad),1.1606,,1,,16.0233,14.2696,17.4807,,,,-0.00160796,832625,

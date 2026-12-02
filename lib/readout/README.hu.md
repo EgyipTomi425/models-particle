@@ -1,5 +1,195 @@
 [English](README.md) | **Magyar**
 
+# Végső összevetés (2026-12-02): a régi hálók és az x–y hálók két 13 csatornás kiolvasáson
+
+## Mit és hogyan vetettünk össze
+
+**A két kiolvasás.**
+- **hw#1 = 3 2 2 2 2 3 3 3 8 8 8 8 8.** Csak 2-, 3- és 8-rétegű összeadókból áll (az issue II. fázisának B korlátja).
+  Mind a 90 090 ilyen sorrend közül ennek a legkisebb az orákulum-vesztesége (η 0,224, `hw238/summary.md`); a négy
+  2-rétegű csatornája egymás után jön. Az issue cserés keresése a befagyasztott modellel a 3 2 2 2 3 2 3 3 8 8 8 8 8-on
+  állt meg (P*_2/3/8, val 0,17332 a 0,17335-tel szemben); a kettő egy cserényire van egymástól, a csere egyik irányban
+  sem szignifikáns (Δ +0,00003 [−0,00008; +0,00014]), és minden összevetésben a zajon belül egyenlők.
+- **DP ≤ 6 = 3 3 3 3 3 4 5 6 6 6 6 6 6.** A legjobb szabad szélességű felosztás: az összes modellen és protokollon
+  ennek a legkisebb a legnagyobb lemaradása, a val_opt-on és a teszten is („Melyik felosztás van minden modellnél közel a
+  legjobbhoz” fejezet).
+
+**Az összevetett modellek.**
+- **Régi modell (2026-09):** a lib eredeti hálói, a saját adatukon (kombinált események, 0–20 GeV/c); az impulzus- és
+  a szögháló a contribution time-mal. A számaik más mérőszám más adaton, csak tájékoztatásul szerepelnek.
+- **Baseline:** ugyanezek az architektúrák a kiegyensúlyozott párokon, contribution time nélkül újratanítva, mind a 60
+  réteget olvasva (szegmentálás 3 seed, impulzus és szög seed 0).
+- **Régi architektúra a kiolvasásra finomhangolva:** a baseline hálók 1 epochig, 20 ezer, az adott felosztással
+  kiolvasott tanító páron (szegmentálás 3 seed, impulzus és szög seed 0).
+- **x–y hálók** (`lib/readout/xyclsz.py`), közvetlenül a kiolvasáson tanítva, seed 0:
+  - a bemenet a detektor saját cellái (torony × csatorna): energia, energia rétegenként, a csatorna mélysége és
+    szélessége, a torony helye; nincs voxelrács és nincs adatból számolt normalizálás;
+  - minden csatorna egy x–y szelet; a toronyrácsán 3×3-as konvolúciók futnak, majd a szelet egyetlen tokenné
+    sűrűsödik, és egy z menti transformer köti össze a 13 szeletet (a hosszirányú fejlődést);
+  - szegmentálás: két „slot” osztja szét az esemény celláit a két zápor között; impulzus és szög: záporonként egy szám
+    a szeletek figyelemmel összesített képéből;
+  - **közös szűrők:** egyetlen 3×3-as szűrőkészlet minden csatornára, amelyet a csatorna mélységéből és szélességéből
+    számolt tényező csatornánként skáláz és eltol;
+  - **csatornánként saját szűrők:** minden csatornának saját, azonos méretű szűrői vannak, mind a 13 csatornáé egyetlen
+    csoportos mátrixszorzásban számolva (`torch.nn.functional.grouped_mm`).
+
+**Hogyan tanultak az x–y hálók** (minden eredmény előtt rögzítve).
+- Közös szűrők: 8 epoch nulláról, majd még 4 epoch kisebb tanulási rátával (1e-4).
+- Csatornánként saját szűrők: ugyanaz a 8 epochos közös modell, pontosan átírva csatornánkénti szűrőkre
+  (`per_channel_from_shared`: minden csatorna a közös szűrőkből indul, a saját mélység- és szélességtényezőivel szorozva,
+  így a kimenet nem változik), majd ugyanaz a 4 epoch. A két ág ugyanazt az adatot ugyanabban a sorrendben, ugyanazzal
+  az ütemezéssel látja. Nulláról tanítva a csatornánkénti háló lassabban tanult (8 epoch után 0,1266 a DP ≤ 6-on), ezért
+  ez a többletszabadság tisztességes próbája.
+- Viszonyításként a közös szűrős háló a teljes 60 rétegen is így tanult (8 + 4 epoch).
+- Impulzus és szög: ugyanazok a záporok és ugyanaz az igazság, mint a régi modelleknél (a tanító párok A és B zápora; a
+  teszten a tesztpárok 30 000 zápora, mindegyik külön, azaz tökéletes szegmentálással). Veszteség: impulzus Huber a
+  log p-n; szög Huber a θ-n 10 mrad-os egységben, mint a régi szögmodellnél.
+
+**Hogyan olvasd a táblázatokat.**
+- Minden szám a zárolt tesztpárokon van (15 000 pár; impulzusnál és szögnél 30 000 zápor), egyszer kiértékelve.
+- **Δ a baseline-hoz:** a sor hibája a 60 réteget olvasó, újratanított baseline-hoz képest; a negatív a jobb. Az x–y
+  soroknál ez egy 13 csatornás háló a teljes, 60 rétegű mélységi felbontású régi hálóval szemben.
+- **Δ a régi architektúrához, ugyanazon a kiolvasáson:** az x–y háló a finomhangolt régi hálóval szemben, ugyanazon a 13
+  csatornán: ennyit ad hozzá az új architektúra ugyanabból a bemenetből.
+- Zárójelben: párosított bootstrap 95% az eseményeken (egy esemény két zápora együtt). Csak az események zaját
+  tartalmazza, a tanítási seedek közti szórást nem.
+- Paraméterszám és predikció/másodperc: csak a háló előreszámolása, a bemenet már a GPU-n, egy H200, a régi pipeline-ok
+  saját kiértékelési kötegmérete (64 esemény, 128 zápor) és vegyes pontossága (`lib/scripts/readout13_speed.py`,
+  `results/readout13/pp_k0.2/speed.csv`). A kiolvasás a régi hálók bemenetét (a 32³-as rácsot) nem változtatja, így a
+  finomhangoltak a baseline sebességével futnak.
+
+## Eredmények (teszt)
+
+**Szegmentálás** (15 000 tesztpár). A MAE_w60 az esemény energiájának az a része, amelyet a háló a rossz zápornak
+ad, az eseményekre átlagolva. A záporenergia hibája a medián |Ê_A/E_A − 1| azon a 11 244 eseményen, ahol a két zápor
+közös tornyot érint (a többi minden hálónak könnyű).
+
+| modell | kiolvasás | MAE_w60 | záporenergia hibája, közös tornyú események | paraméter | esemény/s | Δ a baseline-hoz [95%] | Δ a régi architektúrához, ugyanazon a kiolvasáson [95%] |
+|---|---|---|---|---|---|---|---|
+| régi modell (2026-09) ¹ | 60 réteg | (0,126) ¹ | – | 5,66 M | – | – | – |
+| baseline: régi architektúra, újratanítva | 60 réteg | 0,1612 | 21,4% | 5,66 M | 1 045 | – | – |
+| régi architektúra, finomhangolva | hw#1 | 0,1630 | 36,8% | 5,66 M | 1 045 | +1,1% [+0,8; +1,4] | – |
+| régi architektúra, finomhangolva | DP ≤ 6 | 0,1634 | 38,1% | 5,66 M | 1 045 | +1,4% [+1,0; +1,7] | – |
+| x–y, közös szűrők | hw#1 | 0,1061 | 4,3% | 1,17 M | 4 105 | −34,2% [−34,9; −33,4] | −34,9% [−35,6; −34,1] |
+| x–y, közös szűrők | DP ≤ 6 | 0,1068 | 4,2% | 1,17 M | 4 105 | −33,7% [−34,5; −33,0] | −34,6% [−35,4; −33,9] |
+| x–y, csatornánként saját szűrők | hw#1 | 0,1060 | 4,2% | 5,08 M | 4 367 | −34,2% [−34,9; −33,5] | −35,0% [−35,7; −34,2] |
+| x–y, csatornánként saját szűrők | DP ≤ 6 | 0,1068 | 4,3% | 5,08 M | 4 367 | −33,8% [−34,5; −33,0] | −34,7% [−35,4; −33,9] |
+| viszonyításként: x–y, közös szűrők | 60 réteg | 0,1028 | 4,0% | 1,17 M | – | −36,2% [−36,9; −35,5] | – |
+
+¹ Az eredeti háló a saját validációs halmazán (kombinált, 0–20 GeV/c-s események), energiával súlyozott találat-szintű
+MAE: más mérőszám más adaton, az oszloppal nem összevethető.
+
+**Impulzus** (30 000 tesztzápor, mindegyik külön). σ68 = a p̂/p − 1 (q84 − q16)/2-je.
+
+| modell | kiolvasás | σ68 | paraméter | zápor/s | Δ a baseline-hoz [95%] | Δ a régi architektúrához, ugyanazon a kiolvasáson [95%] |
+|---|---|---|---|---|---|---|
+| régi modell (2026-09) ¹ | 60 réteg | (MAE 1,18 GeV/c, R² 0,879) ¹ | 5,02 M | – | – | – |
+| baseline: régi architektúra, újratanítva | 60 réteg | 10,22% | 5,02 M | 6 405 | – | – |
+| régi architektúra, finomhangolva | hw#1 | 11,67% | 5,02 M | 6 405 | +14,2% [+12,4; +15,8] | – |
+| régi architektúra, finomhangolva | DP ≤ 6 | 11,46% | 5,02 M | 6 405 | +12,1% [+10,5; +13,6] | – |
+| x–y, közös szűrők | hw#1 | 9,10% | 0,83 M | 16 788 | −11,0% [−12,6; −9,6] | −22,0% [−23,5; −20,6] |
+| x–y, közös szűrők | DP ≤ 6 | 8,94% | 0,83 M | 16 788 | −12,6% [−14,1; −11,2] | −22,0% [−23,3; −20,6] |
+| x–y, csatornánként saját szűrők | hw#1 | 9,13% | 3,76 M | 16 715 | −10,7% [−12,3; −9,3] | −21,8% [−23,3; −20,4] |
+| x–y, csatornánként saját szűrők | DP ≤ 6 | 9,15% | 3,76 M | 16 715 | −10,5% [−12,1; −9,1] | −20,2% [−21,5; −18,8] |
+| viszonyításként: x–y, közös szűrők | 60 réteg | 8,59% | 0,83 M | – | −16,0% [−17,5; −14,7] | – |
+
+¹ A saját adatán (0–20 GeV/c), a contribution time-mal; más mérőszám, nem összevethető.
+
+**θ polárszög** (30 000 tesztzápor, mindegyik külön). A θ̂ − θ σ68-a mrad-ban.
+
+| modell | kiolvasás | σ68 (mrad) | paraméter | zápor/s | Δ a baseline-hoz [95%] | Δ a régi architektúrához, ugyanazon a kiolvasáson [95%] |
+|---|---|---|---|---|---|---|
+| régi modell (2026-09) ¹ | 60 réteg | (MAE 1,96) ¹ | 4,72 M | – | – | – |
+| baseline: régi architektúra, újratanítva | 60 réteg | 1,000 | 4,72 M | 980 | – | – |
+| régi architektúra, finomhangolva | hw#1 | 1,142 | 4,72 M | 980 | +14,2% [+12,8; +15,5] | – |
+| régi architektúra, finomhangolva | DP ≤ 6 | 1,148 | 4,72 M | 980 | +14,7% [+13,1; +16,1] | – |
+| x–y, közös szűrők | hw#1 | 1,343 | 0,83 M | 16 788 | +34,2% [+32,0; +36,1] | +17,5% [+15,6; +19,1] |
+| x–y, közös szűrők | DP ≤ 6 | 1,352 | 0,83 M | 16 788 | +35,2% [+32,9; +37,1] | +17,8% [+16,0; +19,6] |
+| x–y, csatornánként saját szűrők | hw#1 | 1,386 | 3,76 M | 16 715 | +38,5% [+36,6; +40,7] | +21,3% [+19,6; +23,2] |
+| x–y, csatornánként saját szűrők | DP ≤ 6 | 1,407 | 3,76 M | 16 715 | +40,6% [+38,4; +42,7] | +22,6% [+20,7; +24,4] |
+| viszonyításként: x–y, közös szűrők | 60 réteg | 1,161 | 0,83 M | – | +16,0% [+14,3; +17,5] | – |
+
+¹ A saját adatán, a contribution time-mal; MAE, nem σ68; nem összevethető.
+
+Minden medián torzítás kicsi: impulzusnál ±0,4%-on, szögnél ±0,05 mrad-on belül.
+
+**Hol javult a szegmentálás** (teszt; MAE_w60 / záporenergia hibája, a pár átfedési osztálya szerint):
+
+| modell | átfedés 0% | 10% | 20% | 30% | 40% |
+|---|---|---|---|---|---|
+| események | 4 096 | 4 066 | 3 692 | 2 772 | 374 |
+| régi architektúra, 60 réteg (baseline, 3 seed) | 0,003 / 0,0% | 0,041 / 0,9% | 0,302 / 32,7% | 0,350 / 62,5% | 0,410 / 82,5% |
+| régi architektúra finomhangolva, hw#1 (3 seed) | 0,003 / 0,0% | 0,042 / 0,9% | 0,305 / 59,0% | 0,352 / 82,0% | 0,421 / 92,7% |
+| x–y, közös szűrők, hw#1 | 0,004 / 0,0% | 0,036 / 0,9% | 0,188 / 6,8% | 0,231 / 9,1% | 0,247 / 8,3% |
+| x–y, közös szűrők, 60 réteg | 0,004 / 0,0% | 0,034 / 0,9% | 0,184 / 6,6% | 0,224 / 8,7% | 0,237 / 8,2% |
+
+## Mit változtatnak az új hálók, és mennyire használhatók
+
+**Szegmentálás: a régi háló gondja az átfedő záporok voltak, és az x–y háló épp itt nyer.**
+- A kevéssé érintkező záporokat (0 és 10%-os átfedési osztály) minden háló jól szétválasztja.
+- Erősen átfedő záporoknál (20–40%-os osztály) a régi háló egy zápor energiáját még mind a 60 réteggel is 33–83%-os
+  medián hibával adja meg, a 13 csatornára finomhangolva 59–93%-kal, mert ekkor az összevont cellákat a nagyobb
+  zápornak adja („Az energiaszétosztás” fejezet). Az x–y háló 13 csatornán: 7–9%.
+- Cellánként az x–y háló az erősen átfedő záporok energiájának ötödét-negyedét még a rossz zápornak adja (MAE_w60
+  0,19–0,25), de ezek a hibák a zápor összegében nagyrészt kioltják egymást.
+- Az összes eseményen: a rossz zápornak adott energia a 16,1%-ról (régi háló, 60 réteg) 10,6%-ra csökken (x–y háló, 13
+  csatorna), a közös tornyú események záporenergia-hibája pedig 21%-ról 4%-ra, torzítás nélkül.
+
+**Impulzus: jobb a régi hálónál, még 13 csatornával is a 60 réteggel szemben.** σ68 8,9–9,2% 13 csatornával, szemben
+a régi háló 10,2%-ával mind a 60 réteggel és 11,5–11,7%-ával ugyanazon a 13 csatornán.
+
+**Szög: a régi háló marad jobb.** Az x–y szögháló ugyanazon a bemeneten 16–18%-kal marad el tőle (60 rétegen 1,16 vs
+1,00 mrad; 13 csatornán 1,34–1,35 vs 1,14–1,15 mrad). Ez egy első változat: egyetlen terv, egy seed, 12 epoch,
+adatbővítés nélkül; a régi szögháló 5,7-szer annyi paraméteres, és voxelszinten geometriai szögcsatornákat is kap. A
+különbség okát nem vizsgáltuk.
+
+**Mennyibe kerül a kiolvasás az egyes architektúráknak** (13 csatorna a saját 60 rétegükhöz képest):
+
+| feladat | régi architektúra | x–y háló (közös szűrők) |
+|---|---|---|
+| szegmentálás, MAE_w60 | +1,1 … +1,4% (finomhangolva; az energiaszétosztás erősen torz) | +3,2 … +3,9% (energiaszétosztás 4,0 → 4,2–4,3%) |
+| impulzus, σ68 | +12 … +14% | +4 … +6% |
+| szög, σ68 | +14 … +15% | +16 … +17% |
+
+**A csatornánként saját szűrők nem segítenek.** Ugyanazzal a tanítással a szegmentálásban egyenlők a közös szűrőkkel
+(0,1060 vs 0,1061 és 0,1068 vs 0,1068), az impulzusban egyenlők vagy kicsit rosszabbak, a szögben rosszabbak (+3–4%).
+A csatorna mélységével és szélességével hangolt közös szűrők itt elegendők, 4,3–4,5-ször kevesebb paraméterrel.
+
+**A hw#1 és a DP ≤ 6 az x–y hálóknak egyenértékű.** A különbségeik (szegmentálás 0,0007, impulzus 0,16 százalékpont,
+szög 0,009 mrad, váltakozó irányban) a tanítási zaj nagyságrendjébe esnek; minden modell egyszer tanult.
+
+**Sebesség.** Az x–y hálók másodpercenként 3,9–4,2-szer (szegmentálás), 2,6-szor (impulzus) és 17-szer (szög) annyi
+predikciót adnak, mint a régi hálók, 4,8–6,0-szor kevesebb paraméterrel (közös szűrők).
+
+**Mennyire használható most.**
+- Korábban: 13 csatornás kiolvasással a régi szegmentálás vagy pontosságot vesztett (befagyasztva +7% MAE_w60), vagy
+  finomhangolva az összevont energiát a nagyobb zápornak adta; az átfedő záporok energiája még 60 réteggel sem volt
+  megbízható.
+- Most: 13 csatornás kiolvasással az x–y háló jobban szétválaszt két átfedő proton-záport, mint a régi háló a teljes 60
+  rétegű mélységgel, és ahol közös tornyot érintenek, az energiájukat kb. 4%-os (medián) hibával adja. Egy zápor
+  impulzusa is jobb, mint korábban; a szöghöz a régi háló marad a választás.
+
+**Korlátok.**
+- Az x–y modellek egy-egy seeddel tanultak. A vegyes kiolvasásokon tanított x–y háló három seed között 0,109–0,117
+  MAE_w60 között szórt a val_opt-on (60 réteg); a dedikált hálókat nem ismételtük. Ez jóval kisebb a régi hálóhoz
+  mért nyereségnél, de nagyobb a hw#1/DP ≤ 6 és a szűrőfajták közti különbségeknél.
+- Csak proton–proton párok (vegyes részecskék, III. fázis, még nem), kiolvasási küszöb és zaj nélkül, csak szimuláció.
+- Impulzus és szög tökéletes szegmentálással: a szegmentálás → impulzus láncot még nem mértük.
+- Az x–y impulzus- és szöghálókat bf16-ban értékeltük, ahogy tanultak. fp32-ben a mediánjuk elmozdul (impulzus
+  −0,5 … −2%, szög +0,06 … +0,31 mrad), miközben a σ68 legfeljebb 0,08 százalékponttal vagy 0,017 mrad-dal változik: a
+  kimenetük függ a számábrázolás pontosságától. Az fp32-es eredmények az `arch_xyreg*_cont4_test_fp32` mappákban
+  vannak. A szegmentáló hálóknál ez nem jelentkezik (a MAE_w60 0,00002-vel változik).
+
+**Fájlok.**
+- Kód: `lib/readout/xyclsz.py` (`XYClsZNet`, `XYClsZReg`, a közös törzs `encode`, `ChannelGroups`,
+  `per_channel_from_shared`); `lib/scripts/arch_pairs.py` (szegmentálás), `lib/scripts/arch_single.py` (impulzus és
+  szög), `lib/scripts/readout13_speed.py`, `lib/scripts/readout13_final_table.py`.
+- Eredmények a `lib/readout/results/readout13/pp_k0.2/` alatt: `final_table.md` és `.csv`, `speed.csv`; modellenként
+  `arch_xyclsz*_cont4_final_test/` (szegmentálás) és `arch_xyreg*_cont4_test/` (impulzus, szög).
+- Checkpointok: `lib/cache/arch/pp_k0.2/` (`*_cont4.pt`, mellettük a `.json`-ban a tanítási előzmények).
+
+---
+
 # I. fázis a kiegyensúlyozott párokon (2026-12-01/02): a kiolvasás mérése a visszatanított régi modellekkel
 
 Ez a rész a 3-as issue I. fázisát követi, ahogy le van írva, új adaton és a visszatanított régi modellekkel. A lenti
@@ -14,7 +204,9 @@ Ahol nincs másképp jelölve, val_opt; a végén lévő egyszeri zárt teszt (2
    ha semmi új információ nem kerül be. A fő mérőszám itt a cellaszintű igazsággal számolt MAE_w60.
 2. **A régi modell befagyasztva (az issue csővezetéke).**
    - A 13 csatorna ára +0,012 … +0,024 MAE_w60.
-   - Az issue kontroll-ellenőrzése elbukik: a veszteség az 1 m-nél távolabbi záporoknál is ott van.
+   - Az issue kontroll-ellenőrzése (4. fejezet, 6. pont) az előre rögzített tűrésen belül átmegy (0,01 MAE_w; közel
+     egyenletes: +0,0059 [+0,0047; +0,0072]), de az eltérés nem nulla: a veszteség az 1 m-nél távolabbi záporoknál is
+     ott van.
    - A modell sosem látott csatorna-platókat.
 3. **A régi modell felosztásonként finomhangolva** (1 epoch; a 60 réteg ugyanígy).
    - A kontroll rendben van, a 13 csatorna ára +0,0016 … +0,0026 MAE_w60 (1–1,6%).
@@ -150,9 +342,11 @@ D > 1000 mm (4750 esemény). A teljes táblázat: `results/readout13/pp_k0.2/fro
 | hw front coarse (issue) | 8 8 8 8 8 3 3 3 3 2 2 2 2 | 0,1815 / 0,1822 / 0,1812 | +0,0210 [+0,0203, +0,0218] | +0,0098 [+0,0088, +0,0109] | 0/3 |
 | DP l_var=0 l_shape=4 | 1 1 1 1 1 2 2 2 2 3 4 7 33 | 0,1839 / 0,1882 / 0,1811 | +0,0237 [+0,0229, +0,0246] | +0,0190 [+0,0177, +0,0202] | 0/3 |
 
-- **Ebben a protokollban az issue kontroll-ellenőrzése elbukik.** Ha a két zápor több mint 1 m-re van egymástól, minden
-  felosztás akkor is veszít +0,004 és +0,019 között. A befagyasztott modell sosem látott csatorna-platókat, így a
-  vesztesége nagyrészt nem a felosztás által elvett információ.
+- **Az issue kontroll-ellenőrzése csak a tűrése miatt megy át.** Az előre rögzített tűréssel (0,01 MAE_w, 0,02 a medián
+  |Ê_A/E_A − 1|-ben) a közel egyenletes felosztás belül van: +0,0059 [+0,0047; +0,0072] a val_opt közös torony nélküli
+  eseményein (seed 0, `results/readout13/pp_k0.2/checks.json`). Az eltérés viszont nem nulla: ha a két zápor több mint
+  1 m-re van egymástól, minden felosztás akkor is veszít +0,004 és +0,019 MAE_w60 között. A befagyasztott modell sosem
+  látott csatorna-platókat, így a vesztesége nagyrészt nem a felosztás által elvett információ.
 - **A sorrend a seedeken át stabil.** A DP ≤ 6 mindhárom seedben a legjobb 13 csatornás felosztás.
 - **A visszavetítés módja nem számít.** Ha a csatorna energiáját a tanító átlagos mélységprofilja osztja szét az
   egyenletes helyett (seed 0, 9 felosztás), az eseményenkénti MAE_w60 átlagosan 0,001-gyel mozdul. Az átlagok legfeljebb

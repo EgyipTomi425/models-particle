@@ -1,0 +1,2 @@
+partition,widths,model,seed,per_channel,sigma68,median,mean,mean_abs
+DP widths <= 6,3 3 3 3 3 4 5 6 6 6 6 6 6,angle_xy,0,True,1.4143,0.0197212,-0.0191944,1.45844

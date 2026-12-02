@@ -37,6 +37,12 @@
   "within": true,
   "n": 12
  },
+ "identity_60": {
+  "same_table": true,
+  "bit_identical_predictions": true,
+  "n_hits": 791570,
+  "note": "run of 2026-12-01 13:53 (seed 0, 300 val_opt pairs; lib/cache/readout13_checks.log); the later run with --skip-identity for the control check rewrote this file without it"
+ },
  "control_dO0": {
   "tol_mae_w": 0.01,
   "tol_rel_ea": 0.02,
