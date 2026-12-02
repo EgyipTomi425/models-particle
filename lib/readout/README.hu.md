@@ -38,8 +38,9 @@ Ahol nincs másképp jelölve, val_opt; a végén lévő egyszeri zárt teszt (2
    - A legszélesebb csatornára adott korlát lazításával az η csökken, de egyik modell sem javul.
    - Az issue „front coarse” 2/3/8 sorrendje egy modell kivételével mindenhol a legrosszabb hardveres sorrend.
 6. **II. fázis.**
-   - A (≤ 10 réteg): az optimum, 3 2 2 2 2 2 3 3 4 7 10 10 10, befagyasztva +0,0012 MAE_w60-ba kerül, finomhangolva
-     semmibe.
+   - A (legfeljebb 10 réteg csatornánként): az ára az issue értelmében (5.2 pont) **nulla**, mert a P*_I (legszélesebb
+     csatornája 7 rétegű) és a DP ≤ 6 eleve teljesíti. Az orákulum saját optimuma az A korláttal,
+     3 2 2 2 2 2 3 3 4 7 10 10 10, befagyasztva +0,0012 MAE_w60-nal marad el a P*_I-tól.
    - B (2/3/8): a cserés finomítás után a legjobb sorrend a hw best #3 = 3 2 2 2 3 2 3 3 8 8 8 8 8; egyetlen csere sem
      javít rajta szignifikánsan. A P*_I-hoz képest befagyasztva +0,0012 MAE_w60-ba kerül.
 7. **Új architektúra a detektor felbontásán** (az issue C opciója, 4. lépés).
@@ -69,6 +70,13 @@ Ahol nincs másképp jelölve, val_opt; a végén lévő egyszeri zárt teszt (2
     | szegmentálás | 0,0990 / 0,0975 / 0,0986 (seed 0/1/2) | 0,1171 | 0,1498 |
     | θ polárszög | 1,11 mrad (0,63) | 20,6 mrad (8,4) | 2,43 mrad (0,99) |
     | impulzus | 3,90 GeV/c, R² 0,897 | 3,42 GeV/c, R² 0,914 | 3,33 GeV/c, R² 0,918 |
+  - A 2026-09-24-i eredeti modellek (`lib/README.md`) absolute koordinátában ezt közölték: szegmentálás 0,126, θ
+    1,96 mrad, impulzus 1,18 GeV/c, R² 0,879. Ezek nem vethetők össze egy az egyben:
+    - a régebbi, kombinált proton-eseményeken mérték őket, 0–20 GeV/c-n, más átfedési összetétellel;
+    - a szög- és az impulzusmodell használta a contribution time-ot;
+    - a szegmentálás száma találat-szintű, nem voxel-szintű;
+    - az impulzus GeV/c-ben mért MAE-je nő az impulzustartománnyal (itt 0–80 GeV/c); az R² a közelebbi összevetés.
+    - Az eredeti proton-checkpointok nincsenek ebben a mappában, így ezeken a párokon nem lehetett újra kiértékelni őket.
 - **Contribution time nélkül:**
   - a szögmodell időcsatornája és az energiamodell idő-jellemzője ki van kapcsolva (`USE_TIME_CHANNEL`, `USE_TIME_FEATURE`);
   - a szegmentáció sosem használta.
@@ -132,7 +140,7 @@ D > 1000 mm (4750 esemény). A teljes táblázat: `results/readout13/pp_k0.2/fro
 | hw best #1 (2/3/8) | 3 2 2 2 2 3 3 3 8 8 8 8 8 | 0,1735 / 0,1735 / 0,1731 | +0,0127 [+0,0121, +0,0133] | +0,0048 [+0,0040, +0,0056] | 0/3 |
 | közel egyenletes | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0,1731 / 0,1735 / 0,1740 | +0,0129 [+0,0123, +0,0135] | +0,0043 [+0,0036, +0,0051] | 0/3 |
 | egyenlő energia-kvantilisek | 3 3 1 2 2 2 2 3 3 4 5 9 21 | 0,1731 / 0,1745 / 0,1732 | +0,0129 [+0,0123, +0,0135] | +0,0056 [+0,0048, +0,0064] | 0/3 |
-| DP, legszélesebb csatorna ≤ 10 (II. fázis A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0,1735 / 0,1740 / 0,1737 | +0,0131 [+0,0125, +0,0137] | +0,0052 [+0,0045, +0,0060] | 0/3 |
+| DP, legszélesebb csatorna ≤ 10 (az orákulum optimuma az A korláttal) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0,1735 / 0,1740 / 0,1737 | +0,0131 [+0,0125, +0,0137] | +0,0052 [+0,0045, +0,0060] | 0/3 |
 | hw front fine (issue) | 2 2 2 2 3 3 3 3 8 8 8 8 8 | 0,1741 / 0,1738 / 0,1736 | +0,0132 [+0,0126, +0,0138] | +0,0053 [+0,0045, +0,0061] | 0/3 |
 | DP-optimum (orákulum) | 3 2 2 2 2 2 2 2 3 4 5 8 23 | 0,1737 / 0,1754 / 0,1741 | +0,0138 [+0,0131, +0,0144] | +0,0069 [+0,0061, +0,0078] | 0/3 |
 | hw front coarse (issue) | 8 8 8 8 8 3 3 3 3 2 2 2 2 | 0,1815 / 0,1822 / 0,1812 | +0,0210 [+0,0203, +0,0218] | +0,0098 [+0,0088, +0,0109] | 0/3 |
@@ -188,7 +196,7 @@ II. fázisának A pontja. Val_opt, seed 0; Δ ugyanannak a modellnek a W ≤ 6 f
 | 7 | 3 3 2 2 3 3 4 5 7 7 7 7 7 | 0,229 | 0,1734 | +0,0009 | 0,1401 | +0,0006 | 0,1099 | +0,0001 |
 | 8 | 3 3 2 2 2 3 3 4 6 8 8 8 8 | 0,219 | 0,1731 | +0,0005 | 0,1402 | +0,0007 | 0,1098 | +0,0001 |
 | 9 | 3 2 2 2 2 3 3 4 5 7 9 9 9 | 0,213 | 0,1730 | +0,0005 | 0,1404 | +0,0009 | 0,1095 | −0,0003 |
-| 10 (II. fázis A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0,208 | 0,1735 | +0,0010 | 0,1408 | +0,0013 | 0,1098 | +0,0001 |
+| 10 (a II. fázis A korlátja) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0,208 | 0,1735 | +0,0010 | 0,1408 | +0,0013 | 0,1098 | +0,0001 |
 | 12 | 3 2 2 2 2 2 3 3 4 5 8 12 12 | 0,202 | 0,1732 | +0,0006 | 0,1409 | +0,0014 | 0,1097 | −0,0000 |
 | 15 | 3 2 2 2 2 2 2 3 3 4 7 13 15 | 0,197 | 0,1737 | +0,0012 | 0,1409 | +0,0015 | 0,1098 | +0,0001 |
 | 20 | 3 2 2 2 2 2 2 3 3 4 6 9 20 | 0,193 | 0,1732 | +0,0006 | 0,1409 | +0,0014 | 0,1098 | +0,0001 |
@@ -264,7 +272,7 @@ lemaradás (minimax) szerint rendez; az első sorok:
 | DP, legszélesebb csatorna ≤ 7 | 3 3 2 2 3 3 4 5 7 7 7 7 7 | +0,0009 | +0,0003 | +0,0002 | +0,0006 | +0,0005 | +0,0009 | 1/5 |
 | DP, legszélesebb csatorna ≤ 9 | 3 2 2 2 2 3 3 4 5 7 9 9 9 | +0,0004 | +0,0006 | +0,0006 | +0,0009 | +0,0001 | +0,0009 | 2/5 |
 | legjobb 2/3/8 sorrendek (hw #1 … #10, Pareto, front fine) | pl. 3 2 2 2 2 3 3 3 8 8 8 8 8 | +0,0008 … +0,0015 | +0,0003 … +0,0006 | +0,0001 … +0,0010 | +0,0009 … +0,0013 | +0,0001 … +0,0007 | +0,0012 … +0,0015 | 0–2/5 |
-| DP, legszélesebb csatorna ≤ 10 (II. fázis A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | +0,0012 | +0,0003 | +0,0007 | +0,0013 | +0,0004 | +0,0013 | 0/5 |
+| DP, legszélesebb csatorna ≤ 10 (az orákulum optimuma az A korláttal) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | +0,0012 | +0,0003 | +0,0007 | +0,0013 | +0,0004 | +0,0013 | 0/5 |
 
 Teljes táblázat: `results/readout13/pp_k0.2/consensus_frozen3_aware_v1_v2_v3_bywidths.md`. A 7 finomhangolt
 felosztásra hatodik futásként a finomhangolt régi modellt (3 seed) is hozzávéve: a DP ≤ 6 legnagyobb lemaradása 0,0008
@@ -472,7 +480,7 @@ régi alig.
 A végső listát a teszt előtt, kizárólag a val_opt alapján rögzítettük:
 - a P*_I, az issue ±1-es eredménye;
 - a DP ≤ 6, a modellek közötti választás;
-- a DP ≤ 10 (II. fázis A);
+- a DP ≤ 10, az orákulum optimuma a II. fázis A korlátjával (maga a P*_I is teljesíti az A-t);
 - a hw best #3 (II. fázis B) és a hw best #1;
 - az issue alapvonalai: közel egyenletes, front fine, front coarse;
 - az orákulum-optimum, az egyenlő energia-kvantilisek és a front-dense geometric.
@@ -489,7 +497,7 @@ Mindegyiket egyszer értékeltük ki a 15 000 teszt páron, a vizsgálat összes
 | egyenlő energia-kvantilisek | 0,1726 / 0,1736 / 0,1732 | +0,0119 | +0,0046 |
 | hw best #3 (P*_2/3/8) | 0,1738 / 0,1731 / 0,1733 | +0,0121 | +0,0041 |
 | hw best #1 | 0,1738 / 0,1733 / 0,1734 | +0,0123 | +0,0044 |
-| DP ≤ 10 (P*_≤10) | 0,1736 / 0,1735 / 0,1739 | +0,0124 | +0,0046 |
+| DP ≤ 10 (az orákulum optimuma az A korláttal) | 0,1736 / 0,1735 / 0,1739 | +0,0124 | +0,0046 |
 | közel egyenletes | 0,1735 / 0,1735 / 0,1745 | +0,0126 | +0,0037 |
 | hw front fine (issue) | 0,1740 / 0,1736 / 0,1739 | +0,0126 | +0,0047 |
 | DP-optimum (orákulum) | 0,1733 / 0,1748 / 0,1738 | +0,0127 | +0,0058 |
@@ -507,7 +515,7 @@ Mindegyiket egyszer értékeltük ki a 15 000 teszt páron, a vizsgálat összes
 |---|---|---|---|---|---|---|---|
 | 60 réteg | 60 × 1 | 0 | 0,1612 | 0,1612 | −0,0113 [−0,0118, −0,0107] | 0,0457 | −0,0128 |
 | P*_I | 3 4 2 3 3 4 6 5 6 6 5 7 6 | 0,251 | 0,1666 | 0,1725 | – | 0,0585 | – |
-| P*_≤10 (A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0,208 | 0,1684 | 0,1737 | +0,0012 [+0,0009, +0,0015] | 0,0633 | +0,0048 [+0,0021, +0,0078] |
+| az orákulum optimuma az A korláttal (P*_≤10 = P*_I, ár 0) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0,208 | 0,1684 | 0,1737 | +0,0012 [+0,0009, +0,0015] | 0,0633 | +0,0048 [+0,0021, +0,0078] |
 | P*_2/3/8 (B) | 3 2 2 2 3 2 3 3 8 8 8 8 8 | 0,225 | 0,1677 | 0,1734 | +0,0009 [+0,0006, +0,0011] | 0,0610 | +0,0025 [−0,0004, +0,0055] |
 | egyenletes 13 | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0,305 | 0,1670 | 0,1738 | +0,0013 [+0,0011, +0,0016] | 0,0625 | +0,0040 [+0,0011, +0,0070] |
 

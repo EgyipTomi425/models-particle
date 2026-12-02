@@ -36,7 +36,9 @@ Val_opt unless stated otherwise; the single locked test at the end (2026-12-02) 
    - Relaxing the limit on the widest channel lowers η, but no model gets better.
    - The issue's "front coarse" 2/3/8 ordering is the worst hardware ordering for all models but one.
 6. **Phase II.**
-   - A (≤ 10 layers): the optimum 3 2 2 2 2 2 3 3 4 7 10 10 10 costs +0.0012 MAE_w60 frozen, and nothing fine-tuned.
+   - A (≤ 10 layers per channel): its price is **zero** in the issue's sense (section 5.2), because P*_I (widest channel
+     7 layers) and DP ≤ 6 already satisfy it. The oracle's own optimum under A, 3 2 2 2 2 2 3 3 4 7 10 10 10, is
+     +0.0012 MAE_w60 behind P*_I frozen.
    - B (2/3/8): after the swap refinement, the best ordering is hw best #3 = 3 2 2 2 3 2 3 3 8 8 8 8 8; no swap improves it
      significantly. Against P*_I it costs +0.0012 MAE_w60 frozen.
 7. **The new architecture at the detector's resolution** (the issue's option C, step 4).
@@ -66,6 +68,13 @@ Val_opt unless stated otherwise; the single locked test at the end (2026-12-02) 
     | segmentation | 0.0990 / 0.0975 / 0.0986 (seeds 0/1/2) | 0.1171 | 0.1498 |
     | polar angle θ | 1.11 mrad (0.63) | 20.6 mrad (8.4) | 2.43 mrad (0.99) |
     | momentum | 3.90 GeV/c, R² 0.897 | 3.42 GeV/c, R² 0.914 | 3.33 GeV/c, R² 0.918 |
+  - The original models of 2026-09-24 (`lib/README.md`) reported, in absolute coordinates: segmentation 0.126, θ
+    1.96 mrad, momentum 1.18 GeV/c with R² 0.879. These cannot be compared one to one:
+    - they were measured on the older combined proton events, 0–20 GeV/c, with another overlap mix;
+    - the angle and momentum models used the contribution time;
+    - the segmentation number is hit-level, not voxel-level;
+    - the momentum MAE in GeV/c grows with the momentum range (0–80 GeV/c here); R² is the closer comparison.
+    - The original proton checkpoints are not in this folder, so they could not be re-evaluated on these pairs.
 - **No contribution time:**
   - the angle model's time channel and the energy model's time hit feature are off (`USE_TIME_CHANNEL`, `USE_TIME_FEATURE`);
   - segmentation never used it.
@@ -129,7 +138,7 @@ is D > 1000 mm (4,750 events). The full table is in `results/readout13/pp_k0.2/f
 | hw best #1 (2/3/8) | 3 2 2 2 2 3 3 3 8 8 8 8 8 | 0.1735 / 0.1735 / 0.1731 | +0.0127 [+0.0121, +0.0133] | +0.0048 [+0.0040, +0.0056] | 0/3 |
 | near uniform | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0.1731 / 0.1735 / 0.1740 | +0.0129 [+0.0123, +0.0135] | +0.0043 [+0.0036, +0.0051] | 0/3 |
 | equal energy quantiles | 3 3 1 2 2 2 2 3 3 4 5 9 21 | 0.1731 / 0.1745 / 0.1732 | +0.0129 [+0.0123, +0.0135] | +0.0056 [+0.0048, +0.0064] | 0/3 |
-| DP, widest channel ≤ 10 (phase II A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0.1735 / 0.1740 / 0.1737 | +0.0131 [+0.0125, +0.0137] | +0.0052 [+0.0045, +0.0060] | 0/3 |
+| DP, widest channel ≤ 10 (oracle optimum under A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0.1735 / 0.1740 / 0.1737 | +0.0131 [+0.0125, +0.0137] | +0.0052 [+0.0045, +0.0060] | 0/3 |
 | hw front fine (issue) | 2 2 2 2 3 3 3 3 8 8 8 8 8 | 0.1741 / 0.1738 / 0.1736 | +0.0132 [+0.0126, +0.0138] | +0.0053 [+0.0045, +0.0061] | 0/3 |
 | DP optimum (oracle) | 3 2 2 2 2 2 2 2 3 4 5 8 23 | 0.1737 / 0.1754 / 0.1741 | +0.0138 [+0.0131, +0.0144] | +0.0069 [+0.0061, +0.0078] | 0/3 |
 | hw front coarse (issue) | 8 8 8 8 8 3 3 3 3 2 2 2 2 | 0.1815 / 0.1822 / 0.1812 | +0.0210 [+0.0203, +0.0218] | +0.0098 [+0.0088, +0.0109] | 0/3 |
@@ -176,7 +185,7 @@ chosen on 3,000 other train pairs. The 60 layers were fine-tuned the same way as
 ## The widest channel (always 13 channels): `lib/scripts/readout13_width_table.py`
 
 The oracle optimum with every channel at most W layers wide, for W = 5 … 20 and without a limit. W = 10 is the
-issue's phase II A. Val_opt, seed 0, Δ to the W ≤ 6 partition of the same model:
+limit of the issue's phase II A. Val_opt, seed 0, Δ to the W ≤ 6 partition of the same model:
 
 | widest channel ≤ W | widths, front to back | η (oracle) | frozen old model | Δ | xyclsz2 | Δ | xyclsz3 | Δ |
 |---|---|---|---|---|---|---|---|---|
@@ -185,7 +194,7 @@ issue's phase II A. Val_opt, seed 0, Δ to the W ≤ 6 partition of the same mod
 | 7 | 3 3 2 2 3 3 4 5 7 7 7 7 7 | 0.229 | 0.1734 | +0.0009 | 0.1401 | +0.0006 | 0.1099 | +0.0001 |
 | 8 | 3 3 2 2 2 3 3 4 6 8 8 8 8 | 0.219 | 0.1731 | +0.0005 | 0.1402 | +0.0007 | 0.1098 | +0.0001 |
 | 9 | 3 2 2 2 2 3 3 4 5 7 9 9 9 | 0.213 | 0.1730 | +0.0005 | 0.1404 | +0.0009 | 0.1095 | −0.0003 |
-| 10 (phase II A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0.208 | 0.1735 | +0.0010 | 0.1408 | +0.0013 | 0.1098 | +0.0001 |
+| 10 (the limit of phase II A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0.208 | 0.1735 | +0.0010 | 0.1408 | +0.0013 | 0.1098 | +0.0001 |
 | 12 | 3 2 2 2 2 2 3 3 4 5 8 12 12 | 0.202 | 0.1732 | +0.0006 | 0.1409 | +0.0014 | 0.1097 | −0.0000 |
 | 15 | 3 2 2 2 2 2 2 3 3 4 7 13 15 | 0.197 | 0.1737 | +0.0012 | 0.1409 | +0.0015 | 0.1098 | +0.0001 |
 | 20 | 3 2 2 2 2 2 2 3 3 4 6 9 20 | 0.193 | 0.1732 | +0.0006 | 0.1409 | +0.0014 | 0.1098 | +0.0001 |
@@ -259,7 +268,7 @@ regret over the runs (minimax), first rows:
 | DP, widest channel ≤ 7 | 3 3 2 2 3 3 4 5 7 7 7 7 7 | +0.0009 | +0.0003 | +0.0002 | +0.0006 | +0.0005 | +0.0009 | 1/5 |
 | DP, widest channel ≤ 9 | 3 2 2 2 2 3 3 4 5 7 9 9 9 | +0.0004 | +0.0006 | +0.0006 | +0.0009 | +0.0001 | +0.0009 | 2/5 |
 | best 2/3/8 orderings (hw #1 … #10, Pareto, front fine) | e.g. 3 2 2 2 2 3 3 3 8 8 8 8 8 | +0.0008 … +0.0015 | +0.0003 … +0.0006 | +0.0001 … +0.0010 | +0.0009 … +0.0013 | +0.0001 … +0.0007 | +0.0012 … +0.0015 | 0–2/5 |
-| DP, widest channel ≤ 10 (phase II A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | +0.0012 | +0.0003 | +0.0007 | +0.0013 | +0.0004 | +0.0013 | 0/5 |
+| DP, widest channel ≤ 10 (oracle optimum under A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | +0.0012 | +0.0003 | +0.0007 | +0.0013 | +0.0004 | +0.0013 | 0/5 |
 
 Full table: `results/readout13/pp_k0.2/consensus_frozen3_aware_v1_v2_v3_bywidths.md`. On the 7 partitions that were
 also fine-tuned, adding the fine-tuned old model (3 seeds) as a sixth run: DP ≤ 6 has the largest regret 0.0008 (from
@@ -464,7 +473,7 @@ only 0.0009 (see above). The new architecture uses the longitudinal information;
 The final list was fixed before the test, from val_opt alone:
 - P*_I, the issue's ±1 result;
 - DP ≤ 6, the cross-model choice;
-- DP ≤ 10 (phase II A);
+- DP ≤ 10, the oracle's optimum under phase II A (P*_I itself satisfies A);
 - hw best #3 (phase II B) and hw best #1;
 - the issue's baselines: near uniform, front fine, front coarse;
 - the oracle optimum, equal energy quantiles and front-dense geometric.
@@ -481,7 +490,7 @@ Each was evaluated once on the 15,000 test pairs, with every model of the study;
 | equal energy quantiles | 0.1726 / 0.1736 / 0.1732 | +0.0119 | +0.0046 |
 | hw best #3 (P*_2/3/8) | 0.1738 / 0.1731 / 0.1733 | +0.0121 | +0.0041 |
 | hw best #1 | 0.1738 / 0.1733 / 0.1734 | +0.0123 | +0.0044 |
-| DP ≤ 10 (P*_≤10) | 0.1736 / 0.1735 / 0.1739 | +0.0124 | +0.0046 |
+| DP ≤ 10 (oracle optimum under A) | 0.1736 / 0.1735 / 0.1739 | +0.0124 | +0.0046 |
 | near uniform | 0.1735 / 0.1735 / 0.1745 | +0.0126 | +0.0037 |
 | hw front fine (issue) | 0.1740 / 0.1736 / 0.1739 | +0.0126 | +0.0047 |
 | DP optimum (oracle) | 0.1733 / 0.1748 / 0.1738 | +0.0127 | +0.0058 |
@@ -499,7 +508,7 @@ Each was evaluated once on the 15,000 test pairs, with every model of the study;
 |---|---|---|---|---|---|---|---|
 | 60 layers | 60 × 1 | 0 | 0.1612 | 0.1612 | −0.0113 [−0.0118, −0.0107] | 0.0457 | −0.0128 |
 | P*_I | 3 4 2 3 3 4 6 5 6 6 5 7 6 | 0.251 | 0.1666 | 0.1725 | – | 0.0585 | – |
-| P*_≤10 (A) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0.208 | 0.1684 | 0.1737 | +0.0012 [+0.0009, +0.0015] | 0.0633 | +0.0048 [+0.0021, +0.0078] |
+| oracle optimum under A (P*_≤10 = P*_I, price 0) | 3 2 2 2 2 2 3 3 4 7 10 10 10 | 0.208 | 0.1684 | 0.1737 | +0.0012 [+0.0009, +0.0015] | 0.0633 | +0.0048 [+0.0021, +0.0078] |
 | P*_2/3/8 (B) | 3 2 2 2 3 2 3 3 8 8 8 8 8 | 0.225 | 0.1677 | 0.1734 | +0.0009 [+0.0006, +0.0011] | 0.0610 | +0.0025 [−0.0004, +0.0055] |
 | uniform 13 | 5 4 5 4 5 5 4 5 5 4 5 4 5 | 0.305 | 0.1670 | 0.1738 | +0.0013 [+0.0011, +0.0016] | 0.0625 | +0.0040 [+0.0011, +0.0070] |
 
