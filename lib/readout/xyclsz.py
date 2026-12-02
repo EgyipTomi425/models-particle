@@ -21,7 +21,10 @@ cells, where the old model has 0.0025 and 0.042: telling which cluster a cell be
 decision that per-cell offsets do not give.
 
 per_channel=C (arch "xyclsz4", with pos and slots): every channel has its own x-y filters instead of the shared,
-depth-and-width-modulated ones (PerChannelSliceConv); only for one fixed partition with C channels.
+depth-and-width-modulated ones (PerChannelSliceConv); only for one fixed partition with C channels. The channels'
+filters are independent but applied together, in one grouped matrix product over all cells (torch.nn.functional.
+grouped_mm, the grouped GEMM of mixture-of-experts layers), not one channel after the other. per_channel_from_shared()
+turns a shared-filter model into a per-channel one with the same output on a fixed partition.
 
 pos=True (arch "xyclsz2"): the cells also get their tower position (x, y in m) as input, and at step 4 their offset
 from the energy centre of their slice and of the whole event (m). Without it (pos=False, the first version) a cell
@@ -30,17 +33,40 @@ val_opt the first version left an energy-weighted error of about 0.06 even on pa
 model: 0.0025), at every distance between the showers.
 """
 
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 from .net import mlp
 from .net3 import OFFSETS, DepthAttention, SliceConv, SparseFactorisedSegNet
+from .train import N_LAYERS
+
+
+class ChannelGroups:
+    """The cells of a batch grouped by their channel, built once per forward and shared by all per-channel blocks: the
+    permutation that sorts the cells by channel, its inverse, and the int32 end offset of every channel's group (the
+    jagged layout of torch.nn.functional.grouped_mm; empty channels are allowed)."""
+
+    def __init__(self, chan, n_channels):
+        self.chan = chan
+        self.order = torch.argsort(chan, stable=True)
+        self.inverse = torch.empty_like(self.order)
+        self.inverse[self.order] = torch.arange(len(chan), device=chan.device)
+        self.offs = torch.cumsum(torch.bincount(chan, minlength=n_channels), 0).to(torch.int32)
+
+    def linear(self, x, w, b):
+        """x[i] @ w[chan[i]] + b[chan[i]] for every cell i, all channels in one grouped matrix product. The product runs
+        in the autocast precision when autocast is on (as x @ w would), otherwise in the precision of x."""
+        dt = torch.get_autocast_dtype("cuda") if torch.is_autocast_enabled("cuda") else x.dtype
+        y = F.grouped_mm(x.index_select(0, self.order).to(dt), w.to(dt), offs=self.offs)
+        return y.index_select(0, self.inverse).to(x.dtype) + b.index_select(0, self.chan).to(x.dtype)
 
 
 class PerChannelSliceConv(nn.Module):
     """net3.SliceConv with its own 3x3 filters for every channel (only for one fixed partition with n_channels channels).
-    The channels are still computed together on the GPU: one matrix product per channel over that channel's cells."""
+    The filters are independent, but all channels are computed at once (ChannelGroups.linear). There is no depth-and-
+    width modulation: on a fixed partition every channel has one depth and width, which its own filters absorb."""
 
     def __init__(self, d, n_channels):
         super().__init__()
@@ -50,16 +76,11 @@ class PerChannelSliceConv(nn.Module):
         self.b1 = nn.Parameter(torch.zeros(n_channels, d))
         self.lin2 = nn.Linear(d, d)
 
-    def forward(self, h, nbr, geo, chan):
+    def forward(self, h, nbr, geo, groups):
         idx, valid = nbr
         x = self.norm(h)
         x = (torch.index_select(x, 0, idx.reshape(-1)).reshape(len(h), len(OFFSETS), -1) * valid[..., None]).reshape(len(h), -1)
-        y = x.new_empty((len(h), self.w1.shape[2]))
-        for c in range(self.w1.shape[0]):
-            sel = torch.nonzero(chan == c).squeeze(1)
-            if sel.numel():
-                y[sel] = x[sel] @ self.w1[c].to(x.dtype) + self.b1[c].to(x.dtype)
-        return h + self.lin2(F.silu(y))
+        return h + self.lin2(F.silu(groups.linear(x, self.w1, self.b1)))
 
 
 class XYClsZNet(nn.Module):
@@ -96,9 +117,9 @@ class XYClsZNet(nn.Module):
         feats = [tb["E"], tb["dens"], tb["z"], tb["w"]] + ([x, y] if self.use_pos else [])
         h = self.token(torch.stack(feats, 1))
         nbr = SparseFactorisedSegNet.neighbours(tb, tw)
-        conv_args = (tb["tok_c"],) if self.per_channel else ()
         if self.per_channel and C != self.per_channel:
             raise ValueError(f"this model has filters for {self.per_channel} channels, the readout has {C}")
+        conv_args = (ChannelGroups(tb["tok_c"], C),) if self.per_channel else ()
         for xy in self.xy:
             h = xy(h, nbr, geo, *conv_args)
         # CLS per slice: attention pooling over the cells of (event, channel)
@@ -159,3 +180,32 @@ class XYClsZNet(nn.Module):
         q = self.s_q(self.s_norm_slot(s)).float()
         logits = torch.einsum("nd,nkd->nk", k, q[b]) * scale
         return (logits[:, 0] - logits[:, 1]) * self.s_scale
+
+
+@torch.no_grad()
+def per_channel_from_shared(shared, cuts):
+    """A per-channel model (xyclsz4) with the output of the shared-filter model `shared` (xyclsz3) on the fixed partition
+    `cuts` (0 = a_0 < ... < a_C = 60). On a fixed partition every channel has one depth z_c and width w_c, so the
+    modulation of SliceConv, (1 + g_c, beta_c) = film(z_c, w_c), is a constant per channel and folds into the channel's
+    own filters: W_c = W diag(1 + g_c), b_c = (1 + g_c) b + beta_c. Trained further, the channels' filters move apart
+    only where the data pull them."""
+    cuts = np.asarray(cuts)
+    C = len(cuts) - 1
+    dev = next(shared.parameters()).device
+    z_c = torch.as_tensor((cuts[:-1] + cuts[1:]) / 2.0 / N_LAYERS, dtype=torch.float32)       # as in train.tokens
+    w_c = torch.as_tensor(np.diff(cuts).astype(np.float32)) / N_LAYERS
+    geo_c = torch.stack([z_c, w_c], 1).to(dev)
+    m = XYClsZNet(d=shared.d, xy_blocks=len(shared.xy), z_layers=len(shared.z.layers),
+                  heads=shared.z.layers[0].self_attn.num_heads, pos=shared.use_pos, slots=shared.use_slots,
+                  slot_iters=shared.slot_iters, per_channel=C).to(dev)
+    conv = ("xy.", "xy_out.")
+    res = m.load_state_dict({k: v for k, v in shared.state_dict().items() if not k.startswith(conv)}, strict=False)
+    if res.unexpected_keys or any(not k.startswith(conv) for k in res.missing_keys):
+        raise ValueError(f"the models differ outside the x-y blocks: {res}")
+    for src, dst in zip(list(shared.xy) + [shared.xy_out], list(m.xy) + [m.xy_out]):
+        g, beta = src.film(geo_c).chunk(2, 1)                                               # (C, d) each
+        dst.norm.load_state_dict(src.norm.state_dict())
+        dst.lin2.load_state_dict(src.lin2.state_dict())
+        dst.w1.copy_(src.lin1.weight.t()[None] * (1 + g)[:, None, :])
+        dst.b1.copy_(src.lin1.bias[None] * (1 + g) + beta)
+    return m
