@@ -1,0 +1,88 @@
+{
+ "species": "proton",
+ "task": "angle",
+ "readout": "hw1",
+ "features": [
+  "theta_geo",
+  "slope",
+  "depth",
+  "t10",
+  "r_rms",
+  "lgE",
+  "d_edge"
+ ],
+ "terms": [
+  "theta_geo",
+  "slope",
+  "lgE",
+  "d_edge",
+  "r_rms*lgE",
+  "r_rms*d_edge",
+  "lgE*d_edge"
+ ],
+ "n_terms": 7,
+ "formula": "0.5588*d_edge*lgE - 0.006*d_edge*r_rms + 0.9103*d_edge - 0.04479*lgE*r_rms - 3.049*lgE + 0.05515*r_rms - 0.0115*slope + 0.01863*theta_geo - 9.618",
+ "bootstrap": {
+  "resamples": 20,
+  "same_terms": 0.75,
+  "term_frequency": {
+   "theta_geo": 1.0,
+   "slope": 1.0,
+   "lgE": 1.0,
+   "d_edge": 1.0,
+   "r_rms*lgE": 1.0,
+   "r_rms*d_edge": 1.0,
+   "lgE*d_edge": 1.0
+  },
+  "kept_selection": [
+   0.32227212977398156,
+   0.3247074049865301,
+   0.32936434972245543,
+   0.3387184410046235,
+   0.3428035652172775
+  ]
+ },
+ "selection": {
+  "r2": 0.5876265391198428,
+  "mae": 3.043988784030606,
+  "s68_reference": 4.008641333224331,
+  "s68_model": 3.0632836978847853,
+  "s68_network": 1.1959123611450195,
+  "kept": 0.33609979657609507
+ },
+ "test": {
+  "r2": 0.5972452594503962,
+  "mae": 3.0243977054811366,
+  "s68_reference": 4.023809121931746,
+  "s68_model": 3.0314692535109766,
+  "s68_network": 1.196507215499878,
+  "kept": 0.3509847555237315
+ },
+ "settings": {
+  "species": [
+   "proton"
+  ],
+  "tasks": [
+   "energy",
+   "angle"
+  ],
+  "readout": "hw1",
+  "loss": "L2",
+  "maxsize": 20,
+  "niterations": 100,
+  "populations": 20,
+  "samples": 10000,
+  "tolerance": 0.02,
+  "parsimony": 0.001,
+  "seed": 42,
+  "tag": "",
+  "mode": "sparse",
+  "max_terms": 8,
+  "feature_set": "base",
+  "robust": false,
+  "boot": 20,
+  "fit_large": 100000,
+  "min_share": 0.01,
+  "term_maxsize": 10
+ }
+}

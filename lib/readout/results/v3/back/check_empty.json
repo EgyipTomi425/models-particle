@@ -1,0 +1,12 @@
+{
+ "60": {
+  "empty_channels": 1220,
+  "max_abs_phi_empty": 0.0,
+  "max_abs_phi": 0.5842258185148239
+ },
+ "hw1": {
+  "empty_channels": 151,
+  "max_abs_phi_empty": 0.0,
+  "max_abs_phi": 0.48519416018825934
+ }
+}

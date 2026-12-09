@@ -1,0 +1,90 @@
+{
+ "species": "proton",
+ "task": "energy",
+ "readout": "hw1",
+ "features": [
+  "lgE",
+  "depth",
+  "t10",
+  "f_tail",
+  "lg_rho",
+  "r_rms",
+  "d_edge"
+ ],
+ "terms": [
+  "f_tail",
+  "lg_rho",
+  "d_edge",
+  "d_edge^2",
+  "lgE*depth",
+  "lgE*r_rms",
+  "lgE*d_edge",
+  "lg_rho*d_edge"
+ ],
+ "n_terms": 8,
+ "formula": "0.004549*d_edge**2 + 0.03204*d_edge*lgE + 0.03691*d_edge*lg_rho - 0.1293*d_edge - 0.01955*depth*lgE - 0.005096*depth + 0.76*f_tail - 0.0002884*lgE*r_rms + 0.04915*lgE - 0.7097*lg_rho - 7.52e-5*r_rms + 0.8225",
+ "bootstrap": {
+  "resamples": 20,
+  "same_terms": 0.6,
+  "term_frequency": {
+   "f_tail": 0.65,
+   "lg_rho": 0.9,
+   "d_edge": 1.0,
+   "d_edge^2": 1.0,
+   "lgE*depth": 0.85,
+   "lgE*r_rms": 0.75,
+   "lgE*d_edge": 1.0,
+   "lg_rho*d_edge": 1.0
+  },
+  "kept_selection": [
+   -0.10389541912182892,
+   -0.23528504908286052,
+   -0.25082088211738574,
+   -0.20454746540271837,
+   -0.19981213955861468
+  ]
+ },
+ "selection": {
+  "r2": 0.5157160760994639,
+  "mae": 0.22661322602734468,
+  "s68_reference": 0.19119518836472163,
+  "s68_model": 0.21340859752430663,
+  "s68_network": 0.08360502410050752,
+  "kept": -0.20646319588317116
+ },
+ "test": {
+  "r2": 0.5220784154383542,
+  "mae": 0.22632365583790845,
+  "s68_reference": 0.1938875952565088,
+  "s68_model": 0.21255482783417254,
+  "s68_network": 0.08362446258932094,
+  "kept": -0.16929713609722905
+ },
+ "settings": {
+  "species": [
+   "proton"
+  ],
+  "tasks": [
+   "energy",
+   "angle"
+  ],
+  "readout": "hw1",
+  "loss": "L2",
+  "maxsize": 20,
+  "niterations": 100,
+  "populations": 20,
+  "samples": 10000,
+  "tolerance": 0.02,
+  "parsimony": 0.001,
+  "seed": 42,
+  "tag": "",
+  "mode": "sparse",
+  "max_terms": 8,
+  "feature_set": "base",
+  "robust": false,
+  "boot": 20,
+  "fit_large": 100000,
+  "min_share": 0.01,
+  "term_maxsize": 10
+ }
+}

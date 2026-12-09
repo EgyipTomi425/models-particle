@@ -1,0 +1,154 @@
+{
+ "species": "electron",
+ "task": "energy",
+ "readout": "hw1",
+ "target": "ln p\u0302 \u2212 ln g(E_vis)",
+ "features": [
+  "lgE",
+  "depth",
+  "t10",
+  "f_tail",
+  "lg_rho",
+  "r_rms",
+  "d_edge"
+ ],
+ "feature_scale": {
+  "lgE": 0.39446969122396974,
+  "depth": 1.8590944434402892,
+  "t10": 1.2843621897170638,
+  "f_tail": 0.01244968542223566,
+  "lg_rho": 0.21025991307000827,
+  "r_rms": 11.831165074045376,
+  "d_edge": 6.584767534252308
+ },
+ "settings": {
+  "species": [
+   "electron"
+  ],
+  "tasks": [
+   "energy",
+   "angle"
+  ],
+  "readout": "hw1",
+  "loss": "L1",
+  "maxsize": 25,
+  "niterations": 200,
+  "populations": 30,
+  "samples": 20000,
+  "tolerance": 0.02,
+  "parsimony": 0.001,
+  "seed": 42,
+  "tag": "",
+  "mode": "formula",
+  "max_terms": 8,
+  "feature_set": "base",
+  "robust": false,
+  "boot": 20,
+  "fit_large": 100000,
+  "min_share": 0.01,
+  "term_maxsize": 10
+ },
+ "n_fit": 20000,
+ "n_selection": 50000,
+ "n_test": 300000,
+ "chosen_complexity": 18,
+ "equation": "0.4345264703*(-0.861139697849777/(-r_rms - 0.28178853)**2 + 0.24661495/(((depth/((0.20531516/d_edge))))*(d_edge - 0.07395466)))",
+ "equation_physical": "-0.374188/(0.0845225*r_rms + 0.281789)**2 + 0.269339/(d_edge*depth*(0.151866*d_edge - 0.0739547))",
+ "fidelity": {
+  "r2": 0.3924901731452246,
+  "mae": 0.0874965569810169,
+  "target_std": 0.4467698374030829
+ },
+ "accuracy_vs_truth": {
+  "reference": 0.07899337953395358,
+  "formula": 0.07003636665349405,
+  "network": 0.048372994139462513,
+  "kept_share_of_gain": 0.2925179668728463
+ },
+ "selection_val": {
+  "reference": 0.07846379540402719,
+  "formula": 0.06977312167937987,
+  "network": 0.04801959513470529,
+  "kept_share_of_gain": 0.2854623753544535,
+  "r2": 0.3957563858607982
+ },
+ "printed_formula_digits": 6,
+ "printed_formula_max_dev_in_target_std": 3.499830897954384e-05,
+ "pareto_front": [
+  {
+   "complexity": 1,
+   "mad_selection": 0.12231512517322965,
+   "equation": "-0.019132538"
+  },
+  {
+   "complexity": 3,
+   "mad_selection": 0.12016973135324582,
+   "equation": "0.040407874 / d_edge"
+  },
+  {
+   "complexity": 4,
+   "mad_selection": 0.10634126443159334,
+   "equation": "0.034830224 / square(d_edge)"
+  },
+  {
+   "complexity": 5,
+   "mad_selection": 0.10144324930762018,
+   "equation": "0.032604314 / (d_edge - 0.14369465)"
+  },
+  {
+   "complexity": 6,
+   "mad_selection": 0.09571480647232512,
+   "equation": "square((0.31378508 / depth) / d_edge)"
+  },
+  {
+   "complexity": 8,
+   "mad_selection": 0.09103400093693709,
+   "equation": "(square(0.29330266 / d_edge) - 0.17927857) / depth"
+  },
+  {
+   "complexity": 10,
+   "mad_selection": 0.09064798982992113,
+   "equation": "((0.066079736 / square(d_edge)) - 0.15273339) / (depth + -0.30058593)"
+  },
+  {
+   "complexity": 11,
+   "mad_selection": 0.09010930468031295,
+   "equation": "((0.22132878 / square(d_edge)) - 0.59116685) / (square(depth) + 1.2895484)"
+  },
+  {
+   "complexity": 12,
+   "mad_selection": 0.08972653432453806,
+   "equation": "(((0.09082718 / square(d_edge)) - 0.35710832) / depth) + (r_rms * 0.015370344)"
+  },
+  {
+   "complexity": 14,
+   "mad_selection": 0.08894962039306573,
+   "equation": "(((r_rms * 0.12534468) + (0.082890645 / square(d_edge))) - 0.6641461) / (depth * 0.8938212)"
+  },
+  {
+   "complexity": 15,
+   "mad_selection": 0.08804576349676871,
+   "equation": "(0.99838346 / (depth / (0.08952797 / square(d_edge)))) - square(0.97901183 / (r_rms - -0.30905285))"
+  },
+  {
+   "complexity": 17,
+   "mad_selection": 0.08805668970505452,
+   "equation": "((d_edge / d_edge) / (depth / (0.089505486 / square(d_edge)))) - (0.97770625 / square(-0.31111893 - r_rms))"
+  },
+  {
+   "complexity": 18,
+   "mad_selection": 0.08710584275371451,
+   "equation": "((0.24661495 / (d_edge + -0.07395466)) / (depth / (0.20531516 / d_edge))) - square(-0.92797613 / (-0.28178853 - r_rms))"
+  },
+  {
+   "complexity": 20,
+   "mad_selection": 0.08566395229796682,
+   "equation": "(((0.34729728 / d_edge) + -0.65673965) / (depth / (0.3904422 / d_edge))) - (square(1.1392465 / (r_rms - -0.36013636)) - 0.06672422)"
+  },
+  {
+   "complexity": 22,
+   "mad_selection": 0.08555694869146464,
+   "equation": "((((0.33699378 / d_edge) + -0.6262595) / (depth / (0.40544692 / d_edge))) - (square(1.2830274 / (-0.4029323 - r_rms)) + -0.082805306)) / 1.0110754"
+  }
+ ]
+}

@@ -1,0 +1,184 @@
+{
+ "species": "electron",
+ "task": "energy",
+ "readout": "hw1",
+ "target": "ln p\u0302 \u2212 ln g(E_vis)",
+ "features": [
+  "lgE",
+  "depth",
+  "t10",
+  "f_tail",
+  "lg_rho",
+  "r_rms",
+  "d_edge"
+ ],
+ "feature_scale": {
+  "lgE": 0.3960372388164384,
+  "depth": 1.8370737806692103,
+  "t10": 1.1882862026357819,
+  "f_tail": 0.012093888895686335,
+  "lg_rho": 0.21244967859551137,
+  "r_rms": 11.962271377103635,
+  "d_edge": 6.550634902319671
+ },
+ "settings": {
+  "species": [
+   "electron"
+  ],
+  "tasks": [
+   "energy",
+   "angle"
+  ],
+  "readout": "hw1",
+  "loss": "L1",
+  "maxsize": 25,
+  "niterations": 200,
+  "populations": 30,
+  "samples": 20000,
+  "tolerance": 0.02,
+  "parsimony": 0.001,
+  "seed": 7,
+  "tag": "_seed7",
+  "mode": "formula",
+  "max_terms": 8,
+  "feature_set": "base",
+  "robust": false,
+  "boot": 20,
+  "fit_large": 100000,
+  "min_share": 0.01,
+  "term_maxsize": 10
+ },
+ "n_fit": 20000,
+ "n_selection": 50000,
+ "n_test": 300000,
+ "chosen_complexity": 21,
+ "equation": "0.4458418406*(-1.5706799*exp(-r_rms) + 0.22584337*exp(-1.677961*d_edge*sqrt(lg_rho**2))/(d_edge**2 + sqrt(f_tail)))",
+ "equation_physical": "-0.70027*exp(-0.083596*r_rms) + 0.10069*exp(-1.2057*d_edge*Abs(lg_rho))/(0.023304*d_edge**2 + 9.0932*f_tail**0.5)",
+ "fidelity": {
+  "r2": 0.43573748566032877,
+  "mae": 0.08338366685038243,
+  "target_std": 0.4467698374030829
+ },
+ "accuracy_vs_truth": {
+  "reference": 0.07899337953395358,
+  "formula": 0.06948703344031876,
+  "network": 0.048372994139462513,
+  "kept_share_of_gain": 0.31045808114959633
+ },
+ "selection_val": {
+  "reference": 0.07856379561206187,
+  "formula": 0.0691442865864055,
+  "network": 0.04817234963573535,
+  "kept_share_of_gain": 0.30993948208300803,
+  "r2": 0.4484399259885993
+ },
+ "printed_formula_digits": 5,
+ "printed_formula_max_dev_in_target_std": 4.507273811492641e-05,
+ "pareto_front": [
+  {
+   "complexity": 1,
+   "mad_selection": 0.12128956798116415,
+   "equation": "-0.017137095"
+  },
+  {
+   "complexity": 3,
+   "mad_selection": 0.11919645015598904,
+   "equation": "0.04427311 / d_edge"
+  },
+  {
+   "complexity": 4,
+   "mad_selection": 0.105458035352144,
+   "equation": "square(0.19160503 / d_edge)"
+  },
+  {
+   "complexity": 5,
+   "mad_selection": 0.10147908702971517,
+   "equation": "0.035203226 / (d_edge - 0.14392522)"
+  },
+  {
+   "complexity": 6,
+   "mad_selection": 0.09528142664094474,
+   "equation": "82.63995 / exp(d_edge * 21.344118)"
+  },
+  {
+   "complexity": 7,
+   "mad_selection": 0.09380999420502795,
+   "equation": "0.2509774 / (exp(depth) * square(d_edge))"
+  },
+  {
+   "complexity": 8,
+   "mad_selection": 0.09190800204301748,
+   "equation": "29.486202 / (depth * exp(d_edge * 13.489453))"
+  },
+  {
+   "complexity": 9,
+   "mad_selection": 0.09070538283976957,
+   "equation": "(square(0.5326944 / d_edge) + -0.96693945) / exp(depth)"
+  },
+  {
+   "complexity": 11,
+   "mad_selection": 0.09033202754269416,
+   "equation": "((0.24076778 / square(d_edge)) + -0.82036704) / exp(depth * 0.8896241)"
+  },
+  {
+   "complexity": 13,
+   "mad_selection": 0.0893451456911992,
+   "equation": "(0.21915609 / exp(sqrt(square(d_edge * (lg_rho * 1.8209214))))) / square(d_edge)"
+  },
+  {
+   "complexity": 15,
+   "mad_selection": 0.0872545532456889,
+   "equation": "(0.22893201 / exp(sqrt(square(lg_rho * 1.8408008)) * d_edge)) / (square(d_edge) + f_tail)"
+  },
+  {
+   "complexity": 16,
+   "mad_selection": 0.08691409614082539,
+   "equation": "(0.22893201 / exp(sqrt(square(lg_rho * 1.8408008)) * d_edge)) / (sqrt(f_tail) + square(d_edge))"
+  },
+  {
+   "complexity": 17,
+   "mad_selection": 0.08574182299928045,
+   "equation": "((0.2214179 / exp(sqrt(square(lg_rho)) * (d_edge * 1.7547702))) / (f_tail + square(d_edge))) + -0.029978253"
+  },
+  {
+   "complexity": 18,
+   "mad_selection": 0.08540329842578805,
+   "equation": "((0.22188738 / exp(sqrt(square((d_edge * lg_rho) * 1.7540398)))) / (sqrt(f_tail) + square(d_edge))) + -0.030213377"
+  },
+  {
+   "complexity": 19,
+   "mad_selection": 0.08540190602746585,
+   "equation": "-0.02890024 + ((0.23184055 / exp(sqrt(square(1.7363799 * ((0.34943727 + lg_rho) * d_edge))))) / (f_tail + square(d_edge)))"
+  },
+  {
+   "complexity": 20,
+   "mad_selection": 0.08317257702285127,
+   "equation": "(-1.5706799 / exp(r_rms)) + ((0.22584337 / exp((d_edge * 1.677961) * sqrt(square(lg_rho)))) / (f_tail + square(d_edge)))"
+  },
+  {
+   "complexity": 21,
+   "mad_selection": 0.0828050173086935,
+   "equation": "((0.22584337 / exp(sqrt(square(lg_rho * 1.677961)) * d_edge)) / (sqrt(f_tail) + square(d_edge))) + (-1.5706799 / exp(r_rms))"
+  },
+  {
+   "complexity": 22,
+   "mad_selection": 0.08268291948438669,
+   "equation": "((0.22584337 / exp(sqrt(square(lg_rho * 1.677961)) * d_edge)) / (sqrt(sqrt(f_tail)) + square(d_edge))) + (-1.5706799 / exp(r_rms))"
+  },
+  {
+   "complexity": 23,
+   "mad_selection": 0.08266590783390076,
+   "equation": "(-1.5706558 / exp(r_rms)) + ((0.22627898 / exp(sqrt(square((lg_rho * 1.6778013) * d_edge)))) / square(d_edge + sqrt(sqrt(sqrt(f_tail)))))"
+  },
+  {
+   "complexity": 24,
+   "mad_selection": 0.08266194983701008,
+   "equation": "((0.22627936 / exp(sqrt(square((d_edge * lg_rho) * 1.6778013)))) / square(d_edge + sqrt(sqrt(sqrt(sqrt(f_tail)))))) + (-1.5706558 / exp(r_rms))"
+  },
+  {
+   "complexity": 25,
+   "mad_selection": 0.08149500903343299,
+   "equation": "((lgE / exp(r_rms)) + ((0.22584337 / exp(sqrt(square((lg_rho * d_edge) * 1.677961)))) / square(sqrt(sqrt(sqrt(f_tail))) + d_edge))) - 0.049856417"
+  }
+ ]
+}

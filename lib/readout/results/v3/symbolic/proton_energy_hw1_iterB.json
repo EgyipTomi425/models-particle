@@ -1,0 +1,154 @@
+{
+ "species": "proton",
+ "task": "energy",
+ "readout": "hw1",
+ "target": "ln p\u0302 \u2212 ln g(E_vis)",
+ "features": [
+  "lgE",
+  "depth",
+  "t10",
+  "f_tail",
+  "lg_rho",
+  "r_rms",
+  "d_edge"
+ ],
+ "feature_scale": {
+  "lgE": 0.507825673495611,
+  "depth": 9.367295726598133,
+  "t10": 8.41153337745268,
+  "f_tail": 0.1273467425197741,
+  "lg_rho": 0.21585095506415686,
+  "r_rms": 53.799794418975566,
+  "d_edge": 6.53617820861855
+ },
+ "settings": {
+  "species": [
+   "proton"
+  ],
+  "tasks": [
+   "energy",
+   "angle"
+  ],
+  "readout": "hw1",
+  "loss": "L1",
+  "maxsize": 20,
+  "niterations": 100,
+  "populations": 20,
+  "samples": 10000,
+  "tolerance": 0.02,
+  "parsimony": 0.001,
+  "seed": 42,
+  "tag": "_iterB",
+  "mode": "formula",
+  "max_terms": 8,
+  "feature_set": "base",
+  "robust": false,
+  "boot": 20,
+  "fit_large": 100000,
+  "min_share": 0.01,
+  "term_maxsize": 10
+ },
+ "n_fit": 10000,
+ "n_selection": 50000,
+ "n_test": 300000,
+ "chosen_complexity": 11,
+ "equation": "0.5795113209*(log(0.9544467/d_edge)/(exp(d_edge + lgE) + 0.40472186))",
+ "equation_physical": "0.579511*log(6.23843/d_edge)/(exp(0.152995*d_edge + 1.96918*lgE) + 0.404722)",
+ "fidelity": {
+  "r2": 0.5108490430388501,
+  "mae": 0.18305767149206037,
+  "target_std": 0.5894764875285886
+ },
+ "accuracy_vs_truth": {
+  "reference": 0.1938875952565088,
+  "formula": 0.1384110465037422,
+  "network": 0.08362446258932094,
+  "kept_share_of_gain": 0.5031287195531978
+ },
+ "selection_val": {
+  "reference": 0.19699282856597833,
+  "formula": 0.1382565148357877,
+  "network": 0.08410311662969883,
+  "kept_share_of_gain": 0.5202981983278004,
+  "r2": 0.5263592662380792
+ },
+ "printed_formula_digits": 6,
+ "printed_formula_max_dev_in_target_std": 7.591640122316039e-06,
+ "pareto_front": [
+  {
+   "complexity": 1,
+   "mad_selection": 0.28222569470603254,
+   "equation": "-0.029109115"
+  },
+  {
+   "complexity": 3,
+   "mad_selection": 0.2657198249401622,
+   "equation": "0.16492482 / d_edge"
+  },
+  {
+   "complexity": 4,
+   "mad_selection": 0.22371548146696255,
+   "equation": "square(0.29857084 / d_edge)"
+  },
+  {
+   "complexity": 5,
+   "mad_selection": 0.22096808939167603,
+   "equation": "-0.26686814 - (-0.3679902 / d_edge)"
+  },
+  {
+   "complexity": 6,
+   "mad_selection": 0.2088561818110912,
+   "equation": "log(d_edge) * (-0.27408996 / d_edge)"
+  },
+  {
+   "complexity": 8,
+   "mad_selection": 0.20732401033584608,
+   "equation": "(r_rms * -0.12637402) * (log(d_edge) / d_edge)"
+  },
+  {
+   "complexity": 9,
+   "mad_selection": 0.19857996353977472,
+   "equation": "-0.12206416 - ((r_rms * (-0.05439317 / d_edge)) / d_edge)"
+  },
+  {
+   "complexity": 10,
+   "mad_selection": 0.19985191218405632,
+   "equation": "(lgE - 1.8759298) * ((0.0963441 * log(d_edge)) / d_edge)"
+  },
+  {
+   "complexity": 11,
+   "mad_selection": 0.18254996698196177,
+   "equation": "log(0.9544467 / d_edge) / (exp(lgE + d_edge) + 0.40472186)"
+  },
+  {
+   "complexity": 13,
+   "mad_selection": 0.1819977800235194,
+   "equation": "log(0.8956712 / d_edge) / (exp((d_edge + f_tail) + lgE) + 0.3762613)"
+  },
+  {
+   "complexity": 15,
+   "mad_selection": 0.18077820746547368,
+   "equation": "(log(0.90087175 / d_edge) * 1.2305866) / (exp((d_edge + f_tail) + lgE) + 0.4930931)"
+  },
+  {
+   "complexity": 17,
+   "mad_selection": 0.18062640121476117,
+   "equation": "(log(0.8834156 / d_edge) / (exp(((lgE + d_edge) + f_tail) + -0.221551) + 0.3964689)) - -0.008668968"
+  },
+  {
+   "complexity": 18,
+   "mad_selection": 0.18244578489734709,
+   "equation": "log(0.89025223 / d_edge) / (exp((d_edge + lgE) + f_tail) + (0.4453623 - square(0.18451974 * depth)))"
+  },
+  {
+   "complexity": 19,
+   "mad_selection": 0.17955402061183612,
+   "equation": "log(0.90296215 / d_edge) / ((exp(((d_edge + lgE) + f_tail) - 0.21579003) + 0.44912785) - (r_rms * 0.019624738))"
+  },
+  {
+   "complexity": 20,
+   "mad_selection": 0.1790902301913515,
+   "equation": "log(0.8976206 / d_edge) / (exp(d_edge + (lgE + (f_tail - 0.18081036))) + (0.45018739 - square(depth * 0.17451558)))"
+  }
+ ]
+}

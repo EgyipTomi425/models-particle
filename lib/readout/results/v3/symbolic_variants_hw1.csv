@@ -1,0 +1,19 @@
+task,variant,size,r2,kept
+energy,"PySR, squared loss, at most 20 nodes",20,0.552528,0.348444
+energy,"PySR, absolute loss, at most 20 nodes",11,0.505219,0.479395
+energy,"PySR, absolute loss, at most 25 nodes, larger search (chosen: the reported search)",21,0.562968,0.540596
+energy,"PySR, absolute loss, at most 20 nodes, more features",13,0.513482,0.47505
+energy,"sparse library regression, squared loss",8,0.515704,-0.207999
+energy,"sparse library regression, Huber loss",8,0.486559,0.174385
+energy,baseline: linear,,0.317838,-0.969651
+energy,baseline: additive,,0.616121,0.10858
+energy,baseline: boosted (not a formula),,0.878691,0.768306
+angle,"PySR, squared loss, at most 20 nodes",12,0.548312,0.319288
+angle,"PySR, absolute loss, at most 20 nodes",17,0.467835,0.451673
+angle,"PySR, absolute loss, at most 25 nodes, larger search (chosen: the reported search)",21,0.679241,0.607514
+angle,"PySR, absolute loss, at most 20 nodes, more features",14,0.232664,0.458597
+angle,"sparse library regression, squared loss",7,0.587628,0.336175
+angle,"PySR, absolute loss, at most 20 nodes, with the front-channel angle",13,0.580684,0.517327
+angle,baseline: linear,,0.514377,0.111852
+angle,baseline: additive,,0.64984,0.323465
+angle,baseline: boosted (not a formula),,0.834543,0.654964

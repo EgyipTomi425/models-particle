@@ -1,0 +1,20 @@
+proton: 300,000 test showers; deepest hit before layer 40: 9.5 %; no hit before layer 40: 0.006 %
+  layers               0- 9  10-19  20-29  30-39  40-49  50-59
+  showers with a hit   98.3   97.2   95.2   90.6   82.0   68.6   (%, mean over the layers)
+  energy share         32.8   29.6   18.2   10.4    5.7    3.2   (%)
+  Shap-CAM energy 60 layers (99,761 events):
+    |phi| share        47.3   20.2   14.1    9.1    4.9    4.4
+    energy share       32.8   29.7   18.2   10.3    5.7    3.2
+    |phi| / energy     1.44   0.68   0.77   0.88   0.87   1.35
+pion: 300,000 test showers; deepest hit before layer 40: 11.7 %; no hit before layer 40: 0.005 %
+  layers               0- 9  10-19  20-29  30-39  40-49  50-59
+  showers with a hit   98.3   97.3   94.6   88.6   79.1   65.1   (%, mean over the layers)
+  energy share         31.3   30.1   18.6   10.5    5.9    3.5   (%)
+  Shap-CAM energy 60 layers (99,873 events):
+    |phi| share        37.7   26.7   15.1    8.5    5.6    6.3
+    energy share       31.4   30.1   18.5   10.5    5.9    3.6
+    |phi| / energy     1.20   0.89   0.82   0.81   0.95   1.78
+electron: 300,000 test showers; deepest hit before layer 40: 96.0 %; no hit before layer 40: 0.005 %
+  layers               0- 9  10-19  20-29  30-39  40-49  50-59
+  showers with a hit   99.0   90.6   49.1    7.2    1.2    0.5   (%, mean over the layers)
+  energy share         83.3   15.9    0.7    0.0    0.0    0.0   (%)

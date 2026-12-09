@@ -1,0 +1,156 @@
+{
+ "species": "proton",
+ "task": "angle",
+ "readout": "hw1",
+ "target": "\u03b8\u0302 \u2212 \u03b8_geo (mrad)",
+ "features": [
+  "theta_geo",
+  "slope",
+  "depth",
+  "t10",
+  "r_rms",
+  "lgE",
+  "d_edge",
+  "inv_edge"
+ ],
+ "feature_scale": {
+  "theta_geo": 132.1130125878129,
+  "slope": 187.58905452374285,
+  "depth": 9.367295726598133,
+  "t10": 8.41153337745268,
+  "r_rms": 53.799794418975566,
+  "lgE": 0.507825673495611,
+  "d_edge": 6.53617820861855,
+  "inv_edge": 0.17426027213867193
+ },
+ "settings": {
+  "species": [
+   "proton"
+  ],
+  "tasks": [
+   "energy",
+   "angle"
+  ],
+  "readout": "hw1",
+  "loss": "L1",
+  "maxsize": 20,
+  "niterations": 100,
+  "populations": 20,
+  "samples": 10000,
+  "tolerance": 0.02,
+  "parsimony": 0.001,
+  "seed": 42,
+  "tag": "_iterD",
+  "mode": "formula",
+  "max_terms": 8,
+  "feature_set": "plus",
+  "robust": false,
+  "boot": 20,
+  "fit_large": 100000,
+  "min_share": 0.01,
+  "term_maxsize": 10
+ },
+ "n_fit": 10000,
+ "n_selection": 50000,
+ "n_test": 300000,
+ "chosen_complexity": 14,
+ "equation": "9.003409154*(0.0435220194217012*sqrt(inv_edge*r_rms**2*theta_geo*(-slope + theta_geo)**2))",
+ "equation_physical": "0.00151797*(inv_edge*theta_geo)**0.5*Abs(r_rms*(0.0053308*slope - 0.00756928*theta_geo))",
+ "fidelity": {
+  "r2": 0.4518335355993306,
+  "mae": 2.900510247364262,
+  "target_std": 9.105397320039303
+ },
+ "accuracy_vs_truth": {
+  "reference": 4.023809121931746,
+  "formula": 2.6891809857322047,
+  "network": 1.196507215499878,
+  "kept_share_of_gain": 0.47205009594602443
+ },
+ "selection_val": {
+  "reference": 4.0123750985638456,
+  "formula": 2.6981340618260923,
+  "network": 1.1950016021728516,
+  "kept_share_of_gain": 0.46647739052747994,
+  "r2": 0.5044032113490348
+ },
+ "printed_formula_digits": 6,
+ "printed_formula_max_dev_in_target_std": 5.705247947013677e-05,
+ "pareto_front": [
+  {
+   "complexity": 1,
+   "mad_selection": 4.446313452011708,
+   "equation": "0.2998607"
+  },
+  {
+   "complexity": 3,
+   "mad_selection": 3.77369379276778,
+   "equation": "0.3144748 / d_edge"
+  },
+  {
+   "complexity": 5,
+   "mad_selection": 3.443384469769104,
+   "equation": "inv_edge * (r_rms * 0.16966307)"
+  },
+  {
+   "complexity": 7,
+   "mad_selection": 3.305799954764473,
+   "equation": "((r_rms * theta_geo) * inv_edge) / 23.123684"
+  },
+  {
+   "complexity": 8,
+   "mad_selection": 3.2453928243294046,
+   "equation": "square(((r_rms * inv_edge) + theta_geo) / -10.015231)"
+  },
+  {
+   "complexity": 10,
+   "mad_selection": 3.1950995332991745,
+   "equation": "inv_edge * square(((r_rms * theta_geo) + 2.846012) / -19.668812)"
+  },
+  {
+   "complexity": 11,
+   "mad_selection": 3.100463761860315,
+   "equation": "sqrt(theta_geo * square((slope - theta_geo) * (r_rms / 20.188063)))"
+  },
+  {
+   "complexity": 12,
+   "mad_selection": 3.1079857036702427,
+   "equation": "square((((theta_geo * r_rms) + 3.6430936) - slope) / -20.741312) / d_edge"
+  },
+  {
+   "complexity": 13,
+   "mad_selection": 3.016740796743575,
+   "equation": "-0.10558698 + sqrt(theta_geo * square((r_rms / 17.615059) * (slope - theta_geo)))"
+  },
+  {
+   "complexity": 14,
+   "mad_selection": 2.921127685157323,
+   "equation": "sqrt(inv_edge * square((((theta_geo - slope) * r_rms) / 22.976875) * sqrt(theta_geo)))"
+  },
+  {
+   "complexity": 15,
+   "mad_selection": 2.8703337471590546,
+   "equation": "sqrt((inv_edge * square((((theta_geo + 0.11321335) - slope) * r_rms) / 12.810976)) * 1.0657039)"
+  },
+  {
+   "complexity": 17,
+   "mad_selection": 2.8703629480922133,
+   "equation": "sqrt((square((theta_geo + (0.104329 - slope)) * (r_rms / 18.775059)) * 3.3397758) * inv_edge) * 0.83000857"
+  },
+  {
+   "complexity": 18,
+   "mad_selection": 2.887564514984486,
+   "equation": "sqrt(square((theta_geo / (18.056196 + ((lgE * depth) + exp(slope)))) * (slope - theta_geo)) * depth)"
+  },
+  {
+   "complexity": 19,
+   "mad_selection": 3.077600649504466,
+   "equation": "sqrt(depth * square(((theta_geo - (slope + 0.51632375)) * theta_geo) / (((lgE * depth) + 18.056196) + lgE)))"
+  },
+  {
+   "complexity": 20,
+   "mad_selection": 3.0601380733268155,
+   "equation": "sqrt(square((theta_geo / (18.056196 + ((lgE * depth) + lgE))) * ((exp(-0.9881288) + slope) - theta_geo)) * depth)"
+  }
+ ]
+}

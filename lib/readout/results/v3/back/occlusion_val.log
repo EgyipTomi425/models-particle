@@ -1,0 +1,42 @@
+[   57.9 s] proton: 300,000 val showers on the GPU
+  proton 60: all layers vs the stored val result: max |d log p| 0.00e+00, sigma68 7.6607 % vs 7.6607 %
+[   99.0 s] proton 60 removed   none: kept 100.00 %, sigma68  7.661 % (all layers 7.661 %), median  +0.25 %, mean |d log p| 0.0000
+[  133.3 s] proton 60 removed    0-9: kept  98.53 %, sigma68 27.566 % (all layers 7.641 %), median  +2.59 %, mean |d log p| 0.2316
+[  165.1 s] proton 60 removed  10-19: kept 100.00 %, sigma68 19.763 % (all layers 7.660 %), median  -7.40 %, mean |d log p| 0.1654
+[  197.3 s] proton 60 removed  20-29: kept 100.00 %, sigma68 15.767 % (all layers 7.661 %), median  -3.66 %, mean |d log p| 0.1188
+[  231.4 s] proton 60 removed  30-39: kept 100.00 %, sigma68 11.786 % (all layers 7.661 %), median  -2.55 %, mean |d log p| 0.0733
+[  267.4 s] proton 60 removed  40-49: kept 100.00 %, sigma68  9.475 % (all layers 7.661 %), median  -1.90 %, mean |d log p| 0.0440
+[  305.1 s] proton 60 removed  50-59: kept 100.00 %, sigma68  9.299 % (all layers 7.660 %), median  -1.34 %, mean |d log p| 0.0468
+[  343.5 s] proton 60 removed  52-59: kept 100.00 %, sigma68  8.847 % (all layers 7.660 %), median  -1.07 %, mean |d log p| 0.0375
+[  379.1 s] proton 60 removed  44-59: kept 100.00 %, sigma68 11.281 % (all layers 7.660 %), median  -2.60 %, mean |d log p| 0.0859
+[  410.8 s] proton 60 removed  36-59: kept  99.99 %, sigma68 16.301 % (all layers 7.660 %), median  -6.24 %, mean |d log p| 0.1828
+[  437.2 s] proton 60 removed  28-59: kept  99.99 %, sigma68 25.024 % (all layers 7.660 %), median -13.88 %, mean |d log p| 0.3646
+[  472.1 s] proton 60 removed    0-8: kept  98.63 %, sigma68 24.971 % (all layers 7.648 %), median  +4.07 %, mean |d log p| 0.2066
+  proton hw1: all layers vs the stored val result: max |d log p| 0.00e+00, sigma68 8.3466 % vs 8.3466 %
+[  495.1 s] proton hw1 removed   none: kept 100.00 %, sigma68  8.347 % (all layers 8.347 %), median  -1.02 %, mean |d log p| 0.0000
+[  516.6 s] proton hw1 removed  52-59: kept 100.00 %, sigma68  9.808 % (all layers 8.346 %), median  -2.73 %, mean |d log p| 0.0469
+[  536.9 s] proton hw1 removed  44-59: kept 100.00 %, sigma68 12.351 % (all layers 8.345 %), median  -4.69 %, mean |d log p| 0.1035
+[  555.4 s] proton hw1 removed  36-59: kept  99.99 %, sigma68 17.587 % (all layers 8.345 %), median  -9.29 %, mean |d log p| 0.2158
+[  571.8 s] proton hw1 removed  28-59: kept  99.99 %, sigma68 25.853 % (all layers 8.344 %), median -18.03 %, mean |d log p| 0.4144
+[  590.2 s] proton hw1 removed    0-8: kept  98.63 %, sigma68 29.024 % (all layers 8.303 %), median  +4.65 %, mean |d log p| 0.2339
+[  634.0 s] pion: 300,000 val showers on the GPU
+  pion 60: all layers vs the stored val result: max |d log p| 0.00e+00, sigma68 8.1106 % vs 8.1106 %
+[  670.1 s] pion 60 removed   none: kept 100.00 %, sigma68  8.111 % (all layers 8.111 %), median  +0.04 %, mean |d log p| 0.0000
+[  700.9 s] pion 60 removed    0-9: kept  99.01 %, sigma68 30.247 % (all layers 7.982 %), median  +1.91 %, mean |d log p| 0.2600
+[  729.3 s] pion 60 removed  10-19: kept  99.99 %, sigma68 24.019 % (all layers 8.110 %), median  -9.43 %, mean |d log p| 0.2105
+[  758.0 s] pion 60 removed  20-29: kept 100.00 %, sigma68 17.757 % (all layers 8.110 %), median  -5.59 %, mean |d log p| 0.1413
+[  788.3 s] pion 60 removed  30-39: kept 100.00 %, sigma68 12.945 % (all layers 8.111 %), median  -3.84 %, mean |d log p| 0.0860
+[  820.3 s] pion 60 removed  40-49: kept 100.00 %, sigma68 10.430 % (all layers 8.111 %), median  -2.38 %, mean |d log p| 0.0508
+[  854.1 s] pion 60 removed  50-59: kept 100.00 %, sigma68 10.387 % (all layers 8.110 %), median  -2.52 %, mean |d log p| 0.0841
+[  888.5 s] pion 60 removed  52-59: kept 100.00 %, sigma68  9.838 % (all layers 8.110 %), median  -2.11 %, mean |d log p| 0.0683
+[  920.3 s] pion 60 removed  44-59: kept 100.00 %, sigma68 12.792 % (all layers 8.110 %), median  -4.23 %, mean |d log p| 0.1425
+[  948.5 s] pion 60 removed  36-59: kept  99.99 %, sigma68 18.354 % (all layers 8.110 %), median  -8.38 %, mean |d log p| 0.2751
+[  971.9 s] pion 60 removed  28-59: kept  99.99 %, sigma68 28.147 % (all layers 8.109 %), median -16.59 %, mean |d log p| 0.5087
+[ 1003.4 s] pion 60 removed    0-8: kept  99.12 %, sigma68 27.390 % (all layers 7.997 %), median  +3.34 %, mean |d log p| 0.2281
+  pion hw1: all layers vs the stored val result: max |d log p| 0.00e+00, sigma68 8.7204 % vs 8.7204 %
+[ 1024.0 s] pion hw1 removed   none: kept 100.00 %, sigma68  8.720 % (all layers 8.720 %), median  -1.01 %, mean |d log p| 0.0000
+[ 1043.3 s] pion hw1 removed  52-59: kept 100.00 %, sigma68 10.618 % (all layers 8.720 %), median  -3.30 %, mean |d log p| 0.0789
+[ 1061.4 s] pion hw1 removed  44-59: kept 100.00 %, sigma68 13.507 % (all layers 8.719 %), median  -5.34 %, mean |d log p| 0.1508
+[ 1078.0 s] pion hw1 removed  36-59: kept  99.99 %, sigma68 19.596 % (all layers 8.719 %), median -10.54 %, mean |d log p| 0.2975
+[ 1092.6 s] pion hw1 removed  28-59: kept  99.99 %, sigma68 29.679 % (all layers 8.718 %), median -20.46 %, mean |d log p| 0.5551
+[ 1109.7 s] pion hw1 removed    0-8: kept  99.12 %, sigma68 31.319 % (all layers 8.594 %), median  +4.07 %, mean |d log p| 0.2618

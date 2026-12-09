@@ -1,0 +1,154 @@
+{
+ "species": "proton",
+ "task": "energy",
+ "readout": "hw1",
+ "target": "ln p\u0302 \u2212 ln g(E_vis)",
+ "features": [
+  "lgE",
+  "depth",
+  "t10",
+  "f_tail",
+  "lg_rho",
+  "r_rms",
+  "d_edge"
+ ],
+ "feature_scale": {
+  "lgE": 0.507825673495611,
+  "depth": 9.367295726598133,
+  "t10": 8.41153337745268,
+  "f_tail": 0.1273467425197741,
+  "lg_rho": 0.21585095506415686,
+  "r_rms": 53.799794418975566,
+  "d_edge": 6.53617820861855
+ },
+ "settings": {
+  "species": [
+   "proton"
+  ],
+  "tasks": [
+   "energy",
+   "angle"
+  ],
+  "readout": "hw1",
+  "loss": "L2",
+  "maxsize": 20,
+  "niterations": 100,
+  "populations": 20,
+  "samples": 10000,
+  "tolerance": 0.02,
+  "parsimony": 0.001,
+  "seed": 42,
+  "tag": "_iterA",
+  "mode": "formula",
+  "max_terms": 8,
+  "feature_set": "base",
+  "robust": false,
+  "boot": 20,
+  "fit_large": 100000,
+  "min_share": 0.01,
+  "term_maxsize": 10
+ },
+ "n_fit": 10000,
+ "n_selection": 50000,
+ "n_test": 300000,
+ "chosen_complexity": 20,
+ "equation": "0.5795113209*(d_edge*0.04992951*lgE/(t10 + 0.12538739) + (3.6698263 - lg_rho)/exp(d_edge/0.29234478) - 1*0.084831305)",
+ "equation_physical": "0.00871727*d_edge*lgE/(0.118884*t10 + 0.125387) - 0.579511*(4.63283*lg_rho - 3.66983)*exp(-0.523336*d_edge) - 0.0491607",
+ "fidelity": {
+  "r2": 0.5527734543242644,
+  "mae": 0.18644813690409193,
+  "target_std": 0.5894764875285886
+ },
+ "accuracy_vs_truth": {
+  "reference": 0.1938875952565088,
+  "formula": 0.15303689641357004,
+  "network": 0.08362446258932094,
+  "kept_share_of_gain": 0.3704837496884861
+ },
+ "selection_val": {
+  "reference": 0.19699282856597833,
+  "formula": 0.15328915792536368,
+  "network": 0.08410311662969883,
+  "kept_share_of_gain": 0.38713599220877754,
+  "r2": 0.5668896755745667
+ },
+ "printed_formula_digits": 6,
+ "printed_formula_max_dev_in_target_std": 1.802758722807782e-05,
+ "pareto_front": [
+  {
+   "complexity": 1,
+   "mad_selection": 0.3253209189671189,
+   "equation": "0.17684117"
+  },
+  {
+   "complexity": 3,
+   "mad_selection": 0.29685581793894333,
+   "equation": "0.36655 / d_edge"
+  },
+  {
+   "complexity": 4,
+   "mad_selection": 0.22684725126626662,
+   "equation": "0.109656125 / square(d_edge)"
+  },
+  {
+   "complexity": 5,
+   "mad_selection": 0.23870390424340915,
+   "equation": "-0.45118737 - (-0.5645607 / d_edge)"
+  },
+  {
+   "complexity": 7,
+   "mad_selection": 0.23357832046824667,
+   "equation": "log(square(-0.56334394 / d_edge) + 0.76253194)"
+  },
+  {
+   "complexity": 8,
+   "mad_selection": 0.20030423861416413,
+   "equation": "(3.9325283 - lg_rho) / exp(d_edge / 0.2548274)"
+  },
+  {
+   "complexity": 9,
+   "mad_selection": 0.20934871640374683,
+   "equation": "((5.891751 - lg_rho) / (d_edge / 0.07899162)) + -0.38621736"
+  },
+  {
+   "complexity": 10,
+   "mad_selection": 0.19599470944979833,
+   "equation": "((4.0163064 - lg_rho) / exp(d_edge / 0.27699274)) + -0.15532324"
+  },
+  {
+   "complexity": 12,
+   "mad_selection": 0.21910485806092508,
+   "equation": "((3.8093033 - lg_rho) / exp(d_edge / 0.34027922)) + (lgE / 3.8093033)"
+  },
+  {
+   "complexity": 14,
+   "mad_selection": 0.2069155242812407,
+   "equation": "((3.6586719 - lg_rho) / exp(d_edge / 0.2774545)) + (d_edge * (lgE * 0.120716035))"
+  },
+  {
+   "complexity": 16,
+   "mad_selection": 0.19706255669844774,
+   "equation": "(((3.6586719 - lg_rho) / exp(d_edge / 0.2774545)) + (d_edge * (lgE * 0.120716035))) + -0.06257851"
+  },
+  {
+   "complexity": 17,
+   "mad_selection": 0.202141424303737,
+   "equation": "((3.6000917 - lg_rho) / exp(d_edge / 0.28066063)) + (sqrt(d_edge) * (lgE * (0.05879283 / t10)))"
+  },
+  {
+   "complexity": 18,
+   "mad_selection": 0.19919725346666178,
+   "equation": "((3.6000917 - lg_rho) / exp(d_edge / 0.28066063)) + (d_edge * (lgE * (0.05879283 / (t10 + 0.16052708))))"
+  },
+  {
+   "complexity": 19,
+   "mad_selection": 0.20121426735177397,
+   "equation": "((3.5821247 - lg_rho) / exp(d_edge / 0.30199254)) + (((lgE / (t10 + 0.13464531)) * 0.08387111) * sqrt(d_edge))"
+  },
+  {
+   "complexity": 20,
+   "mad_selection": 0.18579049142000553,
+   "equation": "(((3.6698263 - lg_rho) / exp(d_edge / 0.29234478)) + (((d_edge * 0.04992951) * lgE) / (t10 + 0.12538739))) - 0.084831305"
+  }
+ ]
+}

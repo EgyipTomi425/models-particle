@@ -1,0 +1,159 @@
+{
+ "species": "proton",
+ "task": "energy",
+ "readout": "hw1",
+ "target": "ln p\u0302 \u2212 ln g(E_vis)",
+ "features": [
+  "lgE",
+  "depth",
+  "t10",
+  "f_tail",
+  "lg_rho",
+  "r_rms",
+  "d_edge"
+ ],
+ "feature_scale": {
+  "lgE": 0.5184565075719345,
+  "depth": 9.32140893991801,
+  "t10": 8.3125626679965,
+  "f_tail": 0.12262861560801495,
+  "lg_rho": 0.21586164883237846,
+  "r_rms": 52.18125751490215,
+  "d_edge": 6.517974844244003
+ },
+ "settings": {
+  "species": [
+   "proton"
+  ],
+  "tasks": [
+   "energy",
+   "angle"
+  ],
+  "readout": "hw1",
+  "loss": "L1",
+  "maxsize": 25,
+  "niterations": 200,
+  "populations": 30,
+  "samples": 20000,
+  "tolerance": 0.02,
+  "parsimony": 0.001,
+  "seed": 7,
+  "tag": "_seed7",
+  "mode": "formula",
+  "max_terms": 8,
+  "feature_set": "base",
+  "robust": false,
+  "boot": 20,
+  "fit_large": 100000,
+  "min_share": 0.01,
+  "term_maxsize": 10
+ },
+ "n_fit": 20000,
+ "n_selection": 50000,
+ "n_test": 300000,
+ "chosen_complexity": 16,
+ "equation": "0.590337108*(-((lg_rho - 4.772631)/exp(d_edge/0.24342) + exp(r_rms**2/(-2.0344028))) - 0.054475423)",
+ "equation_physical": "-2.7348*lg_rho*exp(-0.63028*d_edge) - 0.032159 - 0.59034*exp(-0.00018052*r_rms**2) + 2.8175*exp(-0.63028*d_edge)",
+ "fidelity": {
+  "r2": 0.5235366124651288,
+  "mae": 0.18033669676278438,
+  "target_std": 0.5894764875285886
+ },
+ "accuracy_vs_truth": {
+  "reference": 0.1938875952565088,
+  "formula": 0.14123258916588594,
+  "network": 0.08362446258932094,
+  "kept_share_of_gain": 0.4775395439702754
+ },
+ "selection_val": {
+  "reference": 0.19595632379685068,
+  "formula": 0.14279387628311832,
+  "network": 0.08394036137688016,
+  "kept_share_of_gain": 0.47459706960705816,
+  "r2": 0.5226753517312666
+ },
+ "printed_formula_digits": 5,
+ "printed_formula_max_dev_in_target_std": 2.5191365997764932e-05,
+ "pareto_front": [
+  {
+   "complexity": 1,
+   "mad_selection": 0.28052783863024383,
+   "equation": "-0.031616963"
+  },
+  {
+   "complexity": 3,
+   "mad_selection": 0.26359664186780746,
+   "equation": "0.1493512 / d_edge"
+  },
+  {
+   "complexity": 4,
+   "mad_selection": 0.22235628208344257,
+   "equation": "0.089121334 / square(d_edge)"
+  },
+  {
+   "complexity": 5,
+   "mad_selection": 0.2195050373532969,
+   "equation": "(0.36540726 / d_edge) + -0.26508072"
+  },
+  {
+   "complexity": 6,
+   "mad_selection": 0.20773561004210792,
+   "equation": "log(d_edge) * (-0.27091262 / d_edge)"
+  },
+  {
+   "complexity": 8,
+   "mad_selection": 0.19833516734886028,
+   "equation": "(4.3256555 - lg_rho) / exp(d_edge / 0.22144268)"
+  },
+  {
+   "complexity": 10,
+   "mad_selection": 0.18883470723138232,
+   "equation": "-0.08078528 - ((-4.067385 + lg_rho) / exp(d_edge / 0.25053006))"
+  },
+  {
+   "complexity": 12,
+   "mad_selection": 0.18350165984304648,
+   "equation": "(-0.16508456 / depth) - ((lg_rho - 4.185942) / exp(d_edge / 0.25690776))"
+  },
+  {
+   "complexity": 14,
+   "mad_selection": 0.18326652578777042,
+   "equation": "(-0.20068595 / depth) - (((lg_rho - 4.164568) / exp(d_edge / 0.25854224)) - 0.023383768)"
+  },
+  {
+   "complexity": 15,
+   "mad_selection": 0.18191557933753394,
+   "equation": "-0.020389074 - (((lg_rho - 4.6859665) / exp(d_edge / 0.23951523)) + exp(r_rms / -1.0245984))"
+  },
+  {
+   "complexity": 16,
+   "mad_selection": 0.18044065211945406,
+   "equation": "-0.054475423 - (((lg_rho + -4.772631) / exp(d_edge / 0.24342)) + exp(square(r_rms) / -2.0344028))"
+  },
+  {
+   "complexity": 17,
+   "mad_selection": 0.17879758356097344,
+   "equation": "-0.021511406 - (((lg_rho - 4.792248) / exp(d_edge / 0.24102877)) + exp((f_tail + r_rms) / -1.2189621))"
+  },
+  {
+   "complexity": 18,
+   "mad_selection": 0.17855877593831895,
+   "equation": "(-0.12084289 / depth) - (exp(square(r_rms) / -1.802335) + ((lg_rho - 4.882338) / exp(d_edge / 0.24265274)))"
+  },
+  {
+   "complexity": 19,
+   "mad_selection": 0.17794154464584358,
+   "equation": "(-0.11815256 / exp(f_tail)) - (((lg_rho - 4.837023) / exp(d_edge / 0.24720575)) + exp(square(r_rms) / -1.7219603))"
+  },
+  {
+   "complexity": 20,
+   "mad_selection": 0.17792936345048588,
+   "equation": "(-0.11815256 / exp(f_tail)) - (((lg_rho - 4.837023) / exp(d_edge / 0.24720575)) + exp(square(r_rms) / log(0.19537671)))"
+  },
+  {
+   "complexity": 21,
+   "mad_selection": 0.1776394426339557,
+   "equation": "((-0.11815256 / exp(f_tail)) - (((lg_rho - 4.837023) / exp(d_edge / 0.24720575)) + exp(square(r_rms) / -1.7219603))) - -0.021076612"
+  }
+ ]
+}

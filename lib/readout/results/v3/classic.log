@@ -1,0 +1,15 @@
+[   40.7 s] proton: layer profiles of 2,000,000 showers
+[  361.9 s] proton gbdt 60: 126 features, 6723 trees; val sigma68 12.86 %
+[  553.5 s] proton gbdt hw1: 32 features, 3490 trees; val sigma68 13.09 %
+[  736.1 s] proton gbdt epic7: 20 features, 3220 trees; val sigma68 13.31 %
+[  916.7 s] proton gbdt f7: 20 features, 3248 trees; val sigma68 13.31 %
+[  951.6 s] pion: layer profiles of 2,000,000 showers
+[ 1140.9 s] pion gbdt 60: 126 features, 3458 trees; val sigma68 13.38 %
+[ 1391.3 s] pion gbdt hw1: 32 features, 4691 trees; val sigma68 13.55 %
+[ 1563.8 s] pion gbdt epic7: 20 features, 2913 trees; val sigma68 13.70 %
+[ 1734.6 s] pion gbdt f7: 20 features, 3005 trees; val sigma68 13.76 %
+[ 1741.7 s] electron: layer profiles of 2,000,000 showers
+[ 1849.4 s] electron gbdt 60: 126 features, 2143 trees; val sigma68 5.88 %
+[ 1932.6 s] electron gbdt hw1: 32 features, 2094 trees; val sigma68 6.06 %
+[ 2011.7 s] electron gbdt epic7: 20 features, 1898 trees; val sigma68 6.36 %
+[ 2086.9 s] electron gbdt f7: 20 features, 1673 trees; val sigma68 6.36 %

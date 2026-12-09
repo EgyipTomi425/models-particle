@@ -1,0 +1,144 @@
+{
+ "species": "pion",
+ "task": "angle",
+ "readout": "hw1",
+ "target": "\u03b8\u0302 \u2212 \u03b8_geo (mrad)",
+ "features": [
+  "theta_geo",
+  "slope",
+  "depth",
+  "t10",
+  "r_rms",
+  "lgE",
+  "d_edge"
+ ],
+ "feature_scale": {
+  "theta_geo": 132.1571881472641,
+  "slope": 196.29860909977535,
+  "depth": 10.026806419291914,
+  "t10": 9.475933150750889,
+  "r_rms": 49.154757194804226,
+  "lgE": 0.5210489958350726,
+  "d_edge": 6.598581352108695
+ },
+ "settings": {
+  "species": [
+   "pion"
+  ],
+  "tasks": [
+   "energy",
+   "angle"
+  ],
+  "readout": "hw1",
+  "loss": "L1",
+  "maxsize": 25,
+  "niterations": 200,
+  "populations": 30,
+  "samples": 20000,
+  "tolerance": 0.02,
+  "parsimony": 0.001,
+  "seed": 42,
+  "tag": "",
+  "mode": "formula",
+  "max_terms": 8,
+  "feature_set": "base",
+  "robust": false,
+  "boot": 20,
+  "fit_large": 100000,
+  "min_share": 0.01,
+  "term_maxsize": 10
+ },
+ "n_fit": 20000,
+ "n_selection": 50000,
+ "n_test": 300000,
+ "chosen_complexity": 23,
+ "equation": "8.887374489*((theta_geo - 1.261328*log(exp(slope)))*(-0.0051195985*depth*r_rms*(t10 + theta_geo*(lgE - 1.8139465)) + 0.10994609))",
+ "equation_physical": "8.88737*(0.00642556*slope - 0.00756675*theta_geo)*(1.03874e-5*depth*r_rms*(0.105531*t10 + 0.00756675*theta_geo*(1.91921*lgE - 1.81395)) - 0.109946)",
+ "fidelity": {
+  "r2": 0.2292018837911448,
+  "mae": 2.1443473673112052,
+  "target_std": 8.668504502553017
+ },
+ "accuracy_vs_truth": {
+  "reference": 3.4477045387088454,
+  "formula": 2.053419602444767,
+  "network": 1.0249152779579163,
+  "kept_share_of_gain": 0.5754875006470551
+ },
+ "selection_val": {
+  "reference": 3.425372450462656,
+  "formula": 2.0488299251892013,
+  "network": 1.0209029912948606,
+  "kept_share_of_gain": 0.5724932458696674,
+  "r2": 0.12370588508847091
+ },
+ "printed_formula_digits": 6,
+ "printed_formula_max_dev_in_target_std": 6.654138736633672e-05,
+ "pareto_front": [
+  {
+   "complexity": 1,
+   "mad_selection": 3.88952634039211,
+   "equation": "0.25181174"
+  },
+  {
+   "complexity": 3,
+   "mad_selection": 3.3909707974822574,
+   "equation": "0.26156807 / d_edge"
+  },
+  {
+   "complexity": 5,
+   "mad_selection": 2.8850756019767743,
+   "equation": "(theta_geo - slope) * 0.1889032"
+  },
+  {
+   "complexity": 7,
+   "mad_selection": 2.7492346118886495,
+   "equation": "(theta_geo * 0.23038504) - (slope * 0.28903034)"
+  },
+  {
+   "complexity": 9,
+   "mad_selection": 2.5763816116910228,
+   "equation": "r_rms * (((theta_geo + -0.629984) - slope) * 0.11575722)"
+  },
+  {
+   "complexity": 11,
+   "mad_selection": 2.4969152548439686,
+   "equation": "(((2.5521865 - lgE) * r_rms) * 0.027602877) * (theta_geo - slope)"
+  },
+  {
+   "complexity": 12,
+   "mad_selection": 2.477497828073114,
+   "equation": "((r_rms * (sqrt(theta_geo) - lgE)) * (theta_geo - slope)) * 0.0336159"
+  },
+  {
+   "complexity": 13,
+   "mad_selection": 2.408230903672915,
+   "equation": "(7.0100164 - (depth * (r_rms * lgE))) * ((theta_geo - slope) * 0.024720937)"
+  },
+  {
+   "complexity": 14,
+   "mad_selection": 2.3742871187654426,
+   "equation": "(theta_geo - (r_rms * lgE)) * (((theta_geo - slope) * 0.034669023) * sqrt(depth))"
+  },
+  {
+   "complexity": 15,
+   "mad_selection": 2.3025575725871184,
+   "equation": "(5.020624 - (depth * ((r_rms - d_edge) * lgE))) * ((theta_geo - slope) * 0.03324978)"
+  },
+  {
+   "complexity": 19,
+   "mad_selection": 2.2066296681107063,
+   "equation": "((theta_geo - log(exp(slope))) - 0.62390655) * (((depth * (lgE + -0.9754484)) * (r_rms * -0.02680128)) - -0.14886852)"
+  },
+  {
+   "complexity": 21,
+   "mad_selection": 2.1412002533893384,
+   "equation": "(((depth * (theta_geo * (lgE + -0.9108787))) * (r_rms * -0.0059911544)) - -0.13261141) * (theta_geo - log(exp(slope * 1.2616282)))"
+  },
+  {
+   "complexity": 23,
+   "mad_selection": 2.092548791916377,
+   "equation": "((((t10 + ((lgE + -1.8139465) * theta_geo)) * r_rms) * (depth * -0.0051195985)) - -0.10994609) * (theta_geo - (log(exp(slope)) * 1.261328))"
+  }
+ ]
+}
