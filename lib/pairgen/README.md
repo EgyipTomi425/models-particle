@@ -1,3 +1,32 @@
+# The 2M pair sets of particle issue #5 (`plan_pairs`, 2026-12-06)
+
+The six pair sets used from v3 on (p–p, π–π, e–e, p–π, p–e, π–e; 2,000,000 pairs each, 0–80 GeV/c) come from
+[`plan_pairs.cu`](plan_pairs.cu), which implements the issue's rules; its header lists them with our own choices.
+- An event-level split per 1-GeV/c bin, 70 / 15 / 15 %, at random (a fixed hash order); pairs only inside a set.
+- The classes in the order 40+, 30, 20, 10, 0: q pairs per momentum combination for 0 / 10 / 20 %, round robin for 30
+  and 40+ %, the least-used pairs first, the exact total from class 0.
+- The overlap is the cell Jaccard index with cells matched by position (tower, layer), not by cellID: two simulation
+  runs encode the same cell with different cellIDs.
+
+Run: `sh lib/pairgen/run_pairs2m.sh`. It packs the CSVs (`lib/scripts/pack_showers.py`) if needed, writes the
+generator's inputs, runs `plan_pairs` and writes the Parquet tables with the issue's checks (`lib/scripts/pairs2m_tables.py`):
+`lib/cache/pairs2m/pairs_<dataset>/`, `events_<species>/` (the set of every shower), `checks.json` (every check zero),
+`generator.log`. Released as `pairs2m_tables.zip` in `v3_2026_12`.
+
+Pairs per overlap class, train / val / test (recounted from the Parquet tables):
+
+| dataset | 0 % | 10 % | 20 % | 30 % | 40+ % |
+|---|---|---|---|---|---|
+| p–p | 274,944 / 60,768 / 60,768 | 278,640 / 61,560 / 61,560 | 278,640 / 61,560 / 61,560 | 280,000 / 60,000 / 60,000 | 360,015 / 18,783 / 21,202 |
+| π–π | 286,745 / 63,759 / 63,759 | 291,600 / 64,800 / 64,800 | 291,600 / 64,800 / 64,800 | 293,221 / 62,833 / 62,833 | 297,071 / 14,063 / 13,316 |
+| e–e | 274,944 / 60,768 / 60,768 | 278,640 / 61,560 / 61,560 | 278,640 / 61,560 / 61,560 | 280,000 / 60,000 / 60,000 | 280,000 / 60,000 / 60,000 |
+| p–π | 281,280 / 56,160 / 56,160 | 288,000 / 57,600 / 57,600 | 288,000 / 57,600 / 57,600 | 280,000 / 60,000 / 60,000 | 337,627 / 30,640 / 31,733 |
+| p–e | 300,163 / 67,520 / 67,520 | 313,600 / 70,400 / 70,400 | 313,600 / 70,400 / 70,400 | 313,600 / 67,200 / 67,200 | 190,821 / 8,183 / 8,993 |
+| π–e | 281,280 / 56,160 / 56,160 | 288,000 / 57,600 / 57,600 | 288,000 / 57,600 / 57,600 | 280,000 / 60,000 / 60,000 | 280,000 / 60,000 / 60,000 |
+
+The 40+ class crowds onto few showers; with the random split a 40+ pair is in val or test only when both showers are,
+so val and test hold fewer of them, and train takes the rest of the class target.
+
 # Balanced A+B pairs on the GPU (`balanced_pairs`)
 
 C++/CUDA generator of the A+B shower pairs for the segmentation networks (particle issue #3). It builds the pairs

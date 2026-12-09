@@ -1,3 +1,34 @@
+# Az #5-ös issue 2M-os párkészletei (`plan_pairs`, 2026-12-06)
+
+A v3-tól használt hat párkészlet (p–p, π–π, e–e, p–π, p–e, π–e; egyenként 2 000 000 pár, 0–80 GeV/c) a
+[`plan_pairs.cu`](plan_pairs.cu) kimenete, amely az issue szabályait valósítja meg; a fejléce sorolja fel őket a saját
+választásainkkal együtt.
+- Eseményszintű felosztás 1 GeV/c-s binenként, 70 / 15 / 15 %, véletlenszerűen (rögzített hash-sorrend); pár csak egy
+  halmazon belül.
+- Az osztályok sorrendje 40+, 30, 20, 10, 0: a 0 / 10 / 20 %-os osztályban impulzuskombinációnként q pár, a 30 és 40+
+  %-osban körforgó kiosztás, a legkevésbé használt párok elöl, a pontos összeg a 0-s osztályból.
+- Az átfedés a cellák Jaccard-indexe, a cellákat pozíció (torony, réteg) szerint párosítva, nem cellID szerint: két
+  szimulációs futás ugyanazt a cellát más cellID-vel kódolja.
+
+Futtatás: `sh lib/pairgen/run_pairs2m.sh`. Szükség esetén becsomagolja a CSV-ket (`lib/scripts/pack_showers.py`),
+megírja a generátor bemeneteit, lefuttatja a `plan_pairs`-et, és megírja a Parquet-táblákat az issue ellenőrzéseivel
+(`lib/scripts/pairs2m_tables.py`): `lib/cache/pairs2m/pairs_<adathalmaz>/`, `events_<részecske>/` (minden zápor
+halmaza), `checks.json` (minden ellenőrzés nulla), `generator.log`. A `v3_2026_12` release-ben: `pairs2m_tables.zip`.
+
+Párok átfedési osztályonként, tanító / validációs / teszt (a Parquet-táblákból újraszámolva):
+
+| adathalmaz | 0 % | 10 % | 20 % | 30 % | 40+ % |
+|---|---|---|---|---|---|
+| p–p | 274 944 / 60 768 / 60 768 | 278 640 / 61 560 / 61 560 | 278 640 / 61 560 / 61 560 | 280 000 / 60 000 / 60 000 | 360 015 / 18 783 / 21 202 |
+| π–π | 286 745 / 63 759 / 63 759 | 291 600 / 64 800 / 64 800 | 291 600 / 64 800 / 64 800 | 293 221 / 62 833 / 62 833 | 297 071 / 14 063 / 13 316 |
+| e–e | 274 944 / 60 768 / 60 768 | 278 640 / 61 560 / 61 560 | 278 640 / 61 560 / 61 560 | 280 000 / 60 000 / 60 000 | 280 000 / 60 000 / 60 000 |
+| p–π | 281 280 / 56 160 / 56 160 | 288 000 / 57 600 / 57 600 | 288 000 / 57 600 / 57 600 | 280 000 / 60 000 / 60 000 | 337 627 / 30 640 / 31 733 |
+| p–e | 300 163 / 67 520 / 67 520 | 313 600 / 70 400 / 70 400 | 313 600 / 70 400 / 70 400 | 313 600 / 67 200 / 67 200 | 190 821 / 8 183 / 8 993 |
+| π–e | 281 280 / 56 160 / 56 160 | 288 000 / 57 600 / 57 600 | 288 000 / 57 600 / 57 600 | 280 000 / 60 000 / 60 000 | 280 000 / 60 000 / 60 000 |
+
+A 40+ osztály kevés záporra zsúfolódik; véletlen felosztásnál egy 40+ pár csak akkor kerül a validációs vagy a teszt
+halmazba, ha mindkét zápora ott van, ezért ott kevesebb van belőlük, és a tanító halmaz kapja az osztálycél maradékát.
+
 # Kiegyensúlyozott A+B párok GPU-n (`balanced_pairs`)
 
 C++/CUDA generátor a szegmentációs hálózatok A+B zápor-párjaihoz (particle #3-as issue). A párokat a kiegyensúlyozott
