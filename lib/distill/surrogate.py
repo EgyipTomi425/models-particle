@@ -44,14 +44,20 @@ def _scores(pred, reference):
     )
 
 
-def physical_equation(equation, feature_scale, digits=4):
-    """A PySR formula of standardized variables rewritten in the features' own units."""
+def physical_equation(equation, feature_scale, digits=4, tidy=False):
+    """A PySR formula of standardized variables rewritten in the features' own units.
+
+    tidy: real-valued symbols in the simplification (log(exp(x)) = x, sqrt(x**2) = |x|) and every number rounded to
+    `digits` significant digits, also inside functions (sympy.N alone leaves some at full precision)."""
     import sympy
 
-    symbols = {name: sympy.Symbol(name) for name in feature_scale}
+    symbols = {name: sympy.Symbol(name, real=True) if tidy else sympy.Symbol(name) for name in feature_scale}
     expr = sympy.sympify(equation, locals=symbols)
     expr = expr.subs({symbols[n]: symbols[n] / scale for n, scale in feature_scale.items()})
-    return str(sympy.N(sympy.simplify(expr), digits))
+    expr = sympy.N(sympy.simplify(expr), digits)
+    if tidy:
+        expr = expr.xreplace({f: sympy.Float(f, digits) for f in expr.atoms(sympy.Float)})
+    return str(expr)
 
 
 def fit_tree(data, max_depth, seed=42):
@@ -75,7 +81,8 @@ def fit_tree(data, max_depth, seed=42):
     )
 
 
-def fit_pysr(data, n_samples=5000, niterations=40, seed=42):
+def fit_pysr(data, n_samples=5000, niterations=40, seed=42, return_pred=False):
+    """return_pred: also the formula's predictions on data.x_val (key 'pred', a numpy array; not JSON)."""
     from pysr import PySRRegressor
 
     rng = np.random.default_rng(seed)
@@ -103,7 +110,7 @@ def fit_pysr(data, n_samples=5000, niterations=40, seed=42):
     model.fit(data.x_train[take] / scale, data.network_train[take], variable_names=names)
     pred = model.predict(data.x_val / scale)
     feature_scale = dict(zip(names, scale.tolist()))
-    return dict(
+    out = dict(
         equation=str(model.sympy()),
         equation_physical=physical_equation(str(model.sympy()), feature_scale),
         note="equation: features divided by their training std (feature_scale); "
@@ -113,6 +120,9 @@ def fit_pysr(data, n_samples=5000, niterations=40, seed=42):
         surrogate_vs_truth=_scores(pred, data.truth_val),
         hall_of_fame=model.equations_[["complexity", "loss", "equation"]].to_dict("records"),
     )
+    if return_pred:
+        out["pred"] = pred
+    return out
 
 
 def save_tree_figure(tree, data, report, title, out_path):
