@@ -1,5 +1,391 @@
 **English** | [Magyar](README.hu.md)
 
+# v3 (2026-12-09): four readouts on the 2M datasets, x-y networks trained from scratch
+
+All numbers are on the locked test split, scored once; 193 independent checks pass
+([`checks_val_test.txt`](results/v3/checks_val_test.txt)). The models, per-event results and all figures are in the
+release `v3_2026_12`. Full tables: [`final_test.md`](results/v3/final_test.md).
+
+## Setup
+
+- **Data.** 2,000,000 showers per species (proton, pion, electron), 0–80 GeV/c, flat in 1-GeV/c bins. The showers are
+  split at random within each 1-GeV/c bin: 1.4 M / 300 k / 300 k (train / val / test). Segmentation pairs follow issue
+  #5 (p–p, π–π, e–e; overlap classes 0 / 10 / 20 / 30 / 40+ %; a pair never crosses the split). Train pairs:
+  1,472,239 / 1,460,237 / 1,392,224; test pairs: 265,090 / 269,508 / 303,888.
+- **Readouts.**
+  - 60 layers;
+  - hw#1 = 3 2 2 2 2 3 3 3 8 8 8 8 8: 13 channels, the oracle optimum of the 2/3/8 summers (phase II B), the target of
+    issue #3;
+  - ePIC 7 = 5 5 10 10 10 10 10: the 7 longitudinal readout segments of the ePIC LFHCal geometry (`lfhcal.xml` up to
+    tag 26.08.0, the 5-layer segments in front); the 2025 design report sums the 60 layers into 7 segments of 5 or 10
+    layers ([eRD107, Apr 2025](https://indico.bnl.gov/event/27200/contributions/104725/attachments/61256/105228/erd107_ProgressRep_Apr2025.pdf)). From tag 26.09.0 (September 2026) on, `lfhcal.xml` has 8 segments,
+    5 5 5 5 10 10 10 10; that readout is not part of this comparison;
+  - 5/10/15 = 5 5 5 5 10 15 15: a bonus, how much a 7-channel merge with a finer front costs.
+- **Networks.** One x-y network per species, task and readout, with x-y filters shared by the channels.
+  - Segmentation: XYClsZNet with two slots, 1.17 M parameters.
+  - Momentum (ln p) and polar angle: XYClsZReg, 0.83 M parameters.
+  - Training from scratch: 5 epochs, batch 256, AdamW, bf16, peak learning rate 3·10⁻⁴ (segmentation) and 4·10⁻⁴
+    (momentum, angle). The peak is held to the end of epoch 1, then a cosine decay to 10 % by epoch 3, then a linear
+    decay to 1 % over the last two epochs. One seed.
+  - Training noise: a second seed for proton momentum gives σ68 7.69 % against 7.68 % (+0.0 % [−0.3, +0.3]).
+- **Coordinates: absolute only.** The `local` frame rotates by the true incidence angle, which exists only in
+  simulation; there the angle can be read off the layer tilt. The `trans` frame shifts each particle to its own first
+  layer, which in a two-shower event needs the hit-to-particle labels (the segmentation target) and drops the impact
+  point (the old models: angle 63 mrad in `trans`, 1.9 mrad in absolute coordinates, [`lib/README.md`](../README.md)).
+- **Metrics.**
+  - Segmentation: MAE_w60, the energy-weighted |p̂ − f| on the 60-layer cells.
+  - Momentum: σ68 = (q84 − q16) / 2 of p̂/p − 1, and the median |p̂/p − 1| (MdAPE).
+  - Angle: σ68 of θ̂ − θ.
+  - Loss = metric / metric(60 layers) − 1 on the same events, with a paired bootstrap 95 % interval.
+  - Oracle η (train pairs): 0 is as good as 60 layers, 1 as bad as a single channel.
+- **Scoring:** fp32 with deterministic GPU algorithms: two new runs on the proton hw#1 test split (segmentation and
+  momentum) reproduce the stored per-event results bit for bit ([`determinism_test.md`](results/v3/determinism_test.md)).
+  With bf16 inference and the default GPU algorithms two runs differ per pair (MAE_w60 by more than 10⁻⁴ in 45 % of the
+  265,090 pairs, by up to 0.475 in single pairs), while the mean MAE_w60 moves by 1.5·10⁻⁵. The networks were trained
+  with bf16, and bf16 inference gives
+  slightly different outputs: per proton shower the polar angle differs from fp32 by σ68 = 0.20–0.34 mrad, the test
+  aggregates by −1.8 to +1.8 %, and the readout losses by up to 3.8 percentage points (polar angle). The order of the
+  readouts is the same in both ([`precision_test.md`](results/v3/precision_test.md)).
+
+## 1. The four readouts
+
+![momentum: loss against the 60 layers per 5 GeV/c](results/v3/figures/bins_energy_loss_test.png)
+
+Momentum: the loss against the 60 layers per 5 GeV/c by the median absolute error (MdAPE); the table below gives σ68.
+Shaded: the edge of the training range (section 4.1).
+
+| species | readout | oracle η | segmentation MAE_w60 | momentum σ68 | polar angle σ68 |
+|---|---|---|---|---|---|
+| proton | 60 layers | 0 | 0.1232 | 7.68 % | 1.021 mrad |
+| proton | hw#1 (13) | 0.240 | 0.1288 (+4.5 %) | 8.36 % (+8.8 %) | 1.197 mrad (+17.2 %) |
+| proton | 5/10/15 (7) | 0.411 | 0.1342 (+8.9 %) | 8.66 % (+12.7 %) | 1.335 mrad (+30.8 %) |
+| proton | ePIC 7 | 0.476 | 0.1364 (+10.7 %) | 8.61 % (+12.1 %) | 1.338 mrad (+31.1 %) |
+| pion | 60 layers | 0 | 0.1091 | 8.10 % | 0.861 mrad |
+| pion | hw#1 (13) | 0.251 | 0.1137 (+4.2 %) | 8.71 % (+7.5 %) | 1.025 mrad (+19.0 %) |
+| pion | 5/10/15 (7) | 0.424 | 0.1200 (+10.0 %) | 9.07 % (+12.0 %) | 1.145 mrad (+32.9 %) |
+| pion | ePIC 7 | 0.484 | 0.1280 (+17.4 %) | 8.92 % (+10.2 %) | 1.163 mrad (+35.0 %) |
+| electron | 60 layers | 0 | 0.0434 | 4.41 % | 0.306 mrad |
+| electron | hw#1 (13) | 0.175 | 0.0462 (+6.4 %) | 4.84 % (+9.6 %) | 0.331 mrad (+8.1 %) |
+| electron | 5/10/15 (7) | 0.406 | 0.0555 (+27.9 %) | 5.31 % (+20.3 %) | 0.390 mrad (+27.7 %) |
+| electron | ePIC 7 | 0.443 | 0.0559 (+28.8 %) | 5.36 % (+21.4 %) | 0.398 mrad (+30.2 %) |
+
+Largest half-width of the losses' 95 % intervals: ±0.6 percentage points.
+
+In brackets: the loss against the 60 layers. The absolute losses, the intervals, the overlap classes and the momentum ranges are in [`final_test.md`](results/v3/final_test.md).
+
+- **The same ranking everywhere:** 60 layers < hw#1 < the two 7-channel readouts, in all nine species × task
+  combinations. For segmentation the order of the four readouts is the order of the oracle η.
+- **hw#1 (13 channels)** loses 4–6 % in segmentation, 8–10 % in momentum and 8–19 % in angle; the 7-channel readouts
+  9–29 %, 10–21 % and 28–35 %.
+- **The two 7-channel readouts** (paired bootstrap of their ratio, [`seven_test.md`](results/v3/seven_test.md)):
+  5/10/15 is better in segmentation (all three species), in angle for pions and electrons (protons: equal within the
+  interval) and in electron momentum; ePIC 7 is better in hadron momentum by σ68 (proton +12.1 against +12.7 %, pion
+  +10.2 against +12.0 %).
+- **Consistency:** the test agrees with the validation split (the same ranking, values within 0.9 %). The median
+  absolute error ranks 60 layers < hw#1 < the 7-channel readouts as well, with larger losses (proton hw#1 +10.9
+  against +8.8 %), and for protons it orders the two 7-channel readouts the other way.
+
+## 2. What the network gains over calorimetric estimates
+
+![calorimetric estimates and the network](results/v3/figures/reference_test.png)
+
+Momentum σ68 on the test showers. Sum: the summed visible energy with a calibration curve (it does not depend on the
+readout). Trees: gradient-boosted trees on the readout's longitudinal profile (energy and cells per channel), without
+x-y information ([`v3_classic.py`](../scripts/v3_classic.py)). Gain = 1 − σ68(network) / σ68(reference).
+
+| species | readout | sum | trees | network | gain over the sum | gain over the trees | readout loss: trees | readout loss: network |
+|---|---|---|---|---|---|---|---|---|
+| proton | 60 layers | 19.39 % | 12.93 % | 7.68 % | 60.4 % | 40.6 % | – | – |
+| proton | hw#1 (13) | 19.39 % | 13.13 % | 8.36 % | 56.9 % | 36.3 % | +1.5 % | +8.8 % |
+| proton | ePIC 7 | 19.39 % | 13.23 % | 8.61 % | 55.6 % | 34.9 % | +2.4 % | +12.1 % |
+| proton | 5/10/15 (7) | 19.39 % | 13.34 % | 8.66 % | 55.3 % | 35.1 % | +3.2 % | +12.7 % |
+| pion | 60 layers | 19.05 % | 13.34 % | 8.10 % | 57.5 % | 39.3 % | – | – |
+| pion | hw#1 (13) | 19.05 % | 13.55 % | 8.71 % | 54.3 % | 35.7 % | +1.6 % | +7.5 % |
+| pion | ePIC 7 | 19.05 % | 13.71 % | 8.92 % | 53.2 % | 34.9 % | +2.8 % | +10.2 % |
+| pion | 5/10/15 (7) | 19.05 % | 13.73 % | 9.07 % | 52.4 % | 33.9 % | +2.9 % | +12.0 % |
+| electron | 60 layers | 7.90 % | 5.88 % | 4.41 % | 44.1 % | 25.0 % | – | – |
+| electron | hw#1 (13) | 7.90 % | 6.04 % | 4.84 % | 38.8 % | 19.8 % | +2.6 % | +9.6 % |
+| electron | ePIC 7 | 7.90 % | 6.36 % | 5.36 % | 32.1 % | 15.7 % | +8.0 % | +21.4 % |
+| electron | 5/10/15 (7) | 7.90 % | 6.35 % | 5.31 % | 32.8 % | 16.4 % | +8.0 % | +20.3 % |
+
+- With every readout the network's σ68 is 34–41 % below that of the trees for hadrons and 16–25 % for electrons; even
+  with a 7-channel readout it is below the trees on 60 layers (proton 8.66 against 12.93 %).
+- The readouts rank the same for the trees, but the trees lose much less to the coarser readouts (hadrons 1.5–3.2 %);
+  the network loses 7.5–12.7 %. Intervals: [`reliability/reference_test.md`](results/v3/reliability/reference_test.md).
+
+## 3. Where along z the Shap-CAM weight lies
+
+![segmentation](results/v3/figures/profiles_seg.png)
+![momentum](results/v3/figures/profiles_energy.png)
+![polar angle](results/v3/figures/profiles_angle.png)
+
+- **Segmentation:** the cells are the players (exact, with the slots fixed) and the target is energy-weighted, so the
+  weight per layer follows the energy per layer for every readout.
+- **Momentum and angle:** the channels are the players. An absent channel keeps its energy and its simple summaries;
+  only its learned x-y features are replaced by the event mean. The profiles therefore show what a layer's shape adds
+  beyond the energies. Layers without hits get exactly zero (checked on 64 showers with both Shapley methods).
+- Shares per event, then averaged: 100,000 random test showers per regression model and all test pairs for
+  segmentation; events whose Shapley values are all zero (at most 0.6 %) are left out. Signed
+  profiles: [`signed_energy.png`](results/v3/figures/signed_energy.png) (the sign is relative to the event-mean
+  baseline).
+
+Extended figures (the 3D detector views, the slot attention, the signed profiles, the pion and electron figures):
+[`results/v3/EXTENDED.md`](results/v3/EXTENDED.md).
+
+## 4. Breakdowns
+
+### 4.1 Momentum per GeV/c
+
+![median absolute error per GeV/c](results/v3/figures/bins_energy_error_test.png)
+
+- The median |p̂/p − 1| per 1-GeV/c bin; below 5 GeV/c in separate panels. The mean (MAPE) is not used here: below
+  10 GeV/c, 1–7 % of the proton and 7–12 % of the pion showers get p̂ > 2p (electrons: 5–6 % below 1 GeV/c), and these
+  carry 49–96 % of the mean.
+- Shaded: 70–80 GeV/c, the edge of the training range. The networks do not predict above about 81 GeV/c; the median
+  p̂/p falls to 0.96 at 79–80 GeV/c (electrons 0.98), and the errors there shrink without being better measurements.
+- The loss against the 60 layers per 5 GeV/c is in the figure at the top of section 1.
+
+### 4.2 The edge of the detector
+
+| species | showers | share | σ68, 60 layers | off by > 2× | loss: hw#1 | loss: ePIC 7 | loss: 5/10/15 |
+|---|---|---|---|---|---|---|---|
+| proton | energy ≥ 5 towers from the edge | 75.2 % | 5.85 % | 0.42 % | +9.8 % | +13.7 % | +14.3 % |
+| proton | energy < 5 towers from the edge | 24.8 % | 20.71 % | 6.99 % | +4.2 % | +5.6 % | +5.7 % |
+| pion | energy ≥ 5 towers from the edge | 74.6 % | 6.06 % | 0.86 % | +8.1 % | +11.1 % | +13.1 % |
+| pion | energy < 5 towers from the edge | 25.4 % | 22.84 % | 8.93 % | +5.3 % | +7.2 % | +7.8 % |
+| electron | energy ≥ 5 towers from the edge | 81.0 % | 4.06 % | 0.04 % | +9.7 % | +22.1 % | +20.7 % |
+| electron | energy < 5 towers from the edge | 19.0 % | 6.88 % | 1.80 % | +8.2 % | +19.4 % | +19.7 % |
+
+Distance: the energy-weighted lattice distance of the shower's cells to the nearest position without a tower. Near
+the edge the momentum error is three to four times larger for hadrons and 1.7 times for electrons. For contained showers
+the readout losses are 0.1–1.6 percentage points larger than over all showers. Intervals and finer distance bins:
+[`reliability/edge_test.md`](results/v3/reliability/edge_test.md).
+
+### 4.3 Below 5 GeV/c
+
+| species | p (GeV/c) | showers | median p̂/p | σ68 | off by > 2× | median \|p̂ − p\| (GeV/c) | σ68 of the trees |
+|---|---|---|---|---|---|---|---|
+| proton | 0–0.5 | 61 | 1.548 | 26.5 % | 9.8 % | 0.243 | 26.5 % |
+| proton | 0.5–1 | 3,689 | 1.017 | 7.5 % | 1.1 % | 0.027 | 12.4 % |
+| proton | 1–2 | 3,750 | 1.020 | 14.1 % | 3.0 % | 0.123 | 70.4 % |
+| proton | 2–5 | 11,250 | 1.041 | 14.9 % | 5.3 % | 0.326 | 53.5 % |
+| pion | 0–0.5 | 1,463 | 1.102 | 34.4 % | 10.0 % | 0.054 | 515.3 % |
+| pion | 0.5–1 | 2,287 | 1.062 | 29.9 % | 11.0 % | 0.126 | 330.8 % |
+| pion | 1–2 | 3,750 | 1.038 | 27.4 % | 10.9 % | 0.235 | 152.0 % |
+| pion | 2–5 | 11,250 | 1.027 | 18.0 % | 9.5 % | 0.358 | 61.4 % |
+| electron | 0–0.5 | 1,753 | 1.090 | 38.4 % | 9.5 % | 0.055 | 105.3 % |
+| electron | 0.5–1 | 1,997 | 1.015 | 20.9 % | 2.3 % | 0.104 | 32.8 % |
+| electron | 1–2 | 3,750 | 1.016 | 15.8 % | 1.2 % | 0.156 | 21.1 % |
+| electron | 2–5 | 11,250 | 1.009 | 10.8 % | 1.0 % | 0.242 | 12.7 % |
+
+The 60-layer network; trees on the 60-layer profile as the reference. The proton 0–0.5 GeV/c bin has 61 showers
+([`reliability/lowp_test.md`](results/v3/reliability/lowp_test.md)).
+
+### 4.4 Segmentation per readout: how usable is the split?
+
+![the energies of the two showers after the split](results/v3/figures/seg_usability_test.png)
+
+| species | readout | MAE_w60 | floor of the readout | network above the floor | median \|Ê/E − 1\|, smaller shower | both energies within 10 % | within 10 %, showers sharing a tower |
+|---|---|---|---|---|---|---|---|
+| proton | 60 layers | 0.1232 | 0.0000 | 0.1232 | 4.1 % | 66.6 % | 59.1 % |
+| proton | hw#1 (13) | 0.1288 | 0.0291 | 0.0996 | 4.3 % | 65.3 % | 57.7 % |
+| proton | 5/10/15 (7) | 0.1342 | 0.0431 | 0.0912 | 4.5 % | 64.1 % | 56.1 % |
+| proton | ePIC 7 | 0.1364 | 0.0477 | 0.0887 | 4.6 % | 63.8 % | 55.8 % |
+| pion | 60 layers | 0.1091 | 0.0000 | 0.1091 | 3.8 % | 67.6 % | 59.8 % |
+| pion | hw#1 (13) | 0.1137 | 0.0275 | 0.0862 | 3.9 % | 66.6 % | 58.5 % |
+| pion | 5/10/15 (7) | 0.1200 | 0.0399 | 0.0801 | 4.1 % | 65.3 % | 56.8 % |
+| pion | ePIC 7 | 0.1280 | 0.0438 | 0.0843 | 4.5 % | 63.4 % | 54.3 % |
+| electron | 60 layers | 0.0434 | 0.0000 | 0.0434 | 1.0 % | 79.6 % | 75.9 % |
+| electron | hw#1 (13) | 0.0462 | 0.0155 | 0.0307 | 0.8 % | 78.9 % | 74.4 % |
+| electron | 5/10/15 (7) | 0.0555 | 0.0264 | 0.0292 | 1.0 % | 75.9 % | 70.7 % |
+| electron | ePIC 7 | 0.0559 | 0.0278 | 0.0281 | 1.0 % | 76.0 % | 70.8 % |
+
+- **Floor:** the MAE_w60 of the best answer a readout allows (the true share of every channel); 0 for 60 layers.
+- **The networks are above the floor with every readout, also with 60 layers:** by 0.08–0.12 for hadrons and
+  0.03–0.04 for electrons. The readout differences in MAE_w60 (+0.005 to +0.019 for hadrons) are therefore set mostly
+  by what the networks resolve; the floors (0.03–0.05 for hadrons) bound how large they could become.
+- **Energies after the split:** the share of pairs with both showers' visible energies within 10 % changes by 0.7–4.3
+  percentage points between the readouts. The overlap decides: 94–97 % of the pairs without overlap, 36–60 % of the
+  hadron pairs with 20–40+ % overlap ([`seg_usability_test.md`](results/v3/seg_usability_test.md)).
+- The energy of shower B follows from that of A, Ê_B = E_tot − Ê_A, because the shares of a cell sum to one.
+
+### 4.5 Segmentation: example pairs and overlap classes
+
+![10 % overlap](results/v3/figures/seg_example_proton_10.png)
+![30 % overlap](results/v3/figures/seg_example_proton_30.png)
+![40+ % overlap](results/v3/figures/seg_example_proton_40.png)
+
+- **Selection.** For each overlap class, the test pair whose MAE_w60 with 60 layers is the median of its class.
+- **Columns.** The true A share of every cell; the best answer of the readout (the true share of the cell's channel);
+  the network.
+- Pion and electron examples: `seg_example_<species>_<class>.png` in [`figures`](results/v3/figures).
+
+| proton test pairs | 0 % | 10 % | 20 % | 30 % | 40+ % |
+|---|---|---|---|---|---|
+| both showers ≥ 5 towers from the edge | 60.4 % | 75.9 % | 81.3 % | 38.2 % | 2.6 % |
+| MAE_w60, 60 layers | 0.0034 | 0.0308 | 0.1892 | 0.2392 | 0.2155 |
+| MAE_w60 of p = 0.5 in every cell | 0.5000 | 0.4994 | 0.4731 | 0.4317 | 0.3817 |
+| ratio | 0.007 | 0.062 | 0.400 | 0.554 | 0.565 |
+| decisiveness ⟨\|2p − 1\|⟩ | 0.994 | 0.955 | 0.696 | 0.553 | 0.497 |
+
+- In the 30 and 40+ % classes most proton pairs have a shower near the detector edge; the pion classes look the same,
+  the electron classes do not ([`seg_classes_test.md`](results/v3/seg_classes_test.md)).
+- For hadrons the MAE_w60 of the 40+ class is lower than that of the 30 % class (protons 0.216 against 0.239), because
+  the true shares are less extreme there: the answer p = 0.5 everywhere has an MAE_w60 of 0.38 against 0.43. Relative to
+  that answer, the error grows monotonically with the overlap for all three species.
+
+### 4.6 Shap-CAM by momentum
+
+![momentum, proton](results/v3/figures/momentum_energy_proton.png)
+![segmentation, proton](results/v3/figures/momentum_seg_proton.png)
+![the share of layers 40–59](results/v3/figures/back_energy.png)
+
+- Per 10-GeV/c bin, the 60-layer network: the |φ| share and the energy share per layer.
+- In the last figure: the share of layers 40–59 in |φ| for the four readouts, and in the energy.
+- Pions and electrons: `momentum_<task>_<species>.png`.
+
+## 5. Bonus: the back of the detector (proton momentum)
+
+| readout | channels | σ68 | loss against 60 layers [95 %] |
+|---|---|---|---|
+| 60 layers, seed 0 | 60 | 7.68 % | – |
+| 60 layers, seed 1 (training noise) | 60 | 7.69 % | +0.0 % [−0.3, +0.3] |
+| hw#1: 3 2 2 2 2 3 3 3 \| 8 8 8 8 8 | 13 | 8.36 % | +8.8 % [+8.4, +9.3] |
+| fine front 20 × 1 \| hw#1 back 8 8 8 8 8 | 25 | 8.07 % | +5.0 % [+4.7, +5.4] |
+| hw#1 front 3 2 2 2 2 3 3 3 \| fine back 40 × 1 | 48 | 7.99 % | +3.9 % [+3.6, +4.3] |
+| layers 0–39 only, the back dropped | 40 | 10.80 % | +40.5 % [+39.9, +41.3] |
+
+Test showers; all models trained like the main ones ([`back/ablation_test.md`](results/v3/back/ablation_test.md)).
+
+- **Front and back.** The loss of hw#1 splits into the back merged into 8-layer channels (+5.0 %) and the front
+  merged into 2–3-layer channels (+3.9 %). Their sum, about 9 %, is close to the +8.8 % of hw#1. Both are well above the
+  training noise.
+- **Removing is not merging.** Without layers 40–59 the retrained network loses 40.5 %; with these layers merged as in
+  hw#1 it loses 5.0 %.
+- **Occlusion** (val): removing the layers from the trained 60-layer network raises σ68 from 7.66 % to 9.47 %
+  (layers 40–49) or 9.30 % (layers 50–59). Divided by the block's energy share, the loss is largest for layers 0–9 and
+  second largest for layers 50–59; the Shap-CAM |φ| share divided by the energy share puts the same two blocks first
+  (1.44 and 1.35; the other ten-layer blocks 0.68–0.88) ([`back/occlusion_val.csv`](results/v3/back/occlusion_val.csv),
+  [`back/occupancy.txt`](results/v3/back/occupancy.txt)).
+- **Merging cannot be emulated without retraining.** Spreading a block's energy evenly over its layers and feeding it
+  to the 60-layer network moves the median of p̂/p − 1 for protons from +0.3 % to between +6 % (layers 50–59) and +75 %
+  (all layers as ePIC 7). The network was never trained on such inputs, so this is not a measurement; merging was
+  assessed only with retrained networks ([`back/merge_val.csv`](results/v3/back/merge_val.csv)).
+
+## 6. The hw#1 networks' corrections as formulas (symbolic distillation)
+
+How the formulas were obtained:
+1. **Network outputs.** The final-scoring outputs of the hw#1 momentum and angle networks on the val and test showers.
+2. **Reference.** A simple estimate without a network: for momentum the calibrated visible-energy sum g(E_vis) of
+   section 2; for the polar angle θ_geo, the polar angle of the shower's energy centre seen from the interaction point
+   (also an input of the network). The target is the network's correction to it: Δ = ln p̂ − ln g(E_vis), or
+   Δθ = θ̂ − θ_geo in mrad. Fitting a formula to the residual of an existing estimate has precedents (e.g. Bartlett et
+   al., arXiv:2402.17492).
+3. **Features** of the 13-channel readout, from the cells as the network sees them:
+   - lgE: log10 of E_vis in GeV;
+   - depth: the energy-weighted mean channel position, in layers;
+   - t10: the centre of the channel in which the cumulative energy reaches 10 %, in layers;
+   - f_tail: the energy share of layers 44–59;
+   - lg_rho: log10 of the mean energy per readout cell, in MeV;
+   - r_rms: the energy-weighted transverse spread around the energy centre, in mm;
+   - d_edge: the energy-weighted distance of the cells to the nearest position without a tower, in towers;
+   - slope: the energy-weighted radial slope of the cells along depth, in mrad;
+   - theta_geo: θ_geo in mrad.
+
+   Momentum: lgE, depth, t10, f_tail, lg_rho, r_rms, d_edge. Polar angle: theta_geo, slope, depth, t10, r_rms, lgE,
+   d_edge.
+4. **Search.** Symbolic regression with PySR (Cranmer, arXiv:2305.01582): + − × /, sqrt, square, log and exp, the
+   absolute deviation as the loss, at most 25 nodes, fitted on 20,000 val showers.
+   - The formula was chosen on 50,000 other val showers: on the Pareto front, the simplest one within 2 % of the
+     smallest mean absolute deviation from the network.
+   - Among six variants per task (squared or absolute loss, search size, extra features, a sparse library regression),
+     these settings keep the largest share on 50,000 further val showers that no variant was fitted on
+     ([`symbolic_variants_hw1.md`](results/v3/symbolic_variants_hw1.md)).
+5. **Measured once on the test showers,** with the printed formula:
+   - R² against the network's correction, on all showers and without the 1 % with the largest deviation;
+   - σ68 against the truth: of the reference, of the reference with the formula, and of the network;
+   - the share of the network's σ68 improvement over the reference that the formula keeps, with a 95 % bootstrap
+     interval over the test showers;
+   - for comparison: a second search (another seed and another fit sample), and boosted trees on the same features,
+     which are not a formula but show how much these features can express.
+
+| species | task | size | R² vs network: all / without the 1 % largest deviations | σ68: reference / formula / network | share of the network's gain kept: formula [95 %] / second seed / boosted trees |
+|---|---|---|---|---|---|
+| proton | momentum | 21 | 0.57 / 0.69 | 19.39 % / 13.15 % / 8.36 % | 57 % [56, 57] / 48 % / 78 % |
+| proton | polar angle (mrad) | 21 | 0.69 / 0.83 | 4.024 / 2.299 / 1.197 | 61 % [61, 61] / 62 % / 66 % |
+| pion | momentum | 17 | 0.48 / 0.58 | 19.05 % / 14.37 % / 8.71 % | 45 % [44, 46] / 40 % / 79 % |
+| pion | polar angle (mrad) | 23 | 0.23 / 0.82 | 3.448 / 2.053 / 1.025 | 58 % [57, 58] / 55 % / 66 % |
+| electron | momentum | 18 | 0.39 / 0.79 | 7.90 % / 7.00 % / 4.84 % | 29 % [29, 30] / 31 % / 38 % |
+| electron | polar angle (mrad) | 19 | 0.58 / 0.71 | 0.557 / 0.481 / 0.331 | 33 % [32, 34] / 28 % / 45 % |
+
+The formulas (size = number of nodes; the features as listed above):
+
+- proton, momentum (size 21): ln p̂ − ln g(E_vis) = `0.250085*f_tail + 0.580999*(1.35616/d_edge**0.5 + 0.00124844*r_rms - 0.766621)/(0.153794*d_edge*exp(1.9285*lgE) + 0.156482)`
+- proton, polar angle (size 21): θ̂ − θ_geo (mrad) = `0.98214*depth*(0.00501386*slope - 0.00637481*theta_geo + 0.225711)*(0.303414*lgE - 0.157331*exp(1.9285*lgE) + 0.076812*log(t10) - 0.162374)`
+- pion, momentum (size 17): ln p̂ − ln g(E_vis) = `-1.03379/(exp(1.91921*lgE + 0.0203439*r_rms + 8.02776/d_edge) + 0.206753) + 1.82562/d_edge**2`
+- pion, polar angle (size 23): θ̂ − θ_geo (mrad) = `8.88737*(0.00642556*slope - 0.00756675*theta_geo)*(1.03874e-5*depth*r_rms*(0.105531*t10 + 0.00756675*theta_geo*(1.91921*lgE - 1.81395)) - 0.109946)`
+- electron, momentum (size 18): ln p̂ − ln g(E_vis) = `-0.374188/(0.0845225*r_rms + 0.281789)**2 + 0.269339/(d_edge*depth*(0.151866*d_edge - 0.0739547))`
+- electron, polar angle (size 19): θ̂ − θ_geo (mrad) = `1.8776*((d_edge**2*(0.0038044*d_edge + 1.051e-6*slope**2 - 0.03295) + 6.9803*lgE**2 + 1.0108)/d_edge**2)**0.5`
+
+- **Kept share.** The formulas keep 29–61 % of the network's gain (hadrons 45–61 %, electrons 29–33 %). The intervals
+  over the test showers are within ±1 percentage point, but the second search keeps 28–62 % and differs from the first
+  by up to 9 points (proton momentum: 57 and 48 %). The two searches differ more than the test sample allows.
+- **Boosted trees** on the same features keep 38–79 %. For hadron momentum the formulas keep much less (45–57 % against
+  78–79 %), for the hadron angles less (58–61 % against 66 %).
+- **Outliers.** With the absolute deviation as the loss the formulas follow the network on most showers, not on all: the
+  1 % of the test showers with the largest deviation carry 33–87 % of the squared deviation, and on at most 0.2 % of
+  the showers a formula leaves the range of the network's corrections, on single showers far (pion angle: up to
+  1.37 rad, the network at most 0.13 rad). R² is therefore 0.23–0.69 on all showers and 0.58–0.83 without that 1 %.
+- **Form.** The momentum formulas of the two searches differ in form, so no single term is a unique description of the
+  network. All four hadron angle formulas (two species, two searches) contain a factor a·slope − b·theta_geo + c with
+  b/a = 1.16–1.46 (c = 0 in two of them), and three of them are proportional to depth.
+
+## 7. Dashboard tables
+
+The test pairs with the outputs of the 60-layer, hw#1 and ePIC 7 networks, in the packaged layout of particle issue #4
+(Martin's guide: `hits_all_models` schema version 2 without the two contribution times, 67 columns). One table per
+species and readout, `lib/cache/dashboard_v3/v3_<species>_<readout>/` on the server, with its `_manifest.json`
+([`v3_dashboard.py`](../scripts/v3_dashboard.py)).
+
+| species | readout | pairs | rows | parts | size | bytes per row |
+|---|---|---|---|---|---|---|
+| proton | 60 layers | 265,090 | 826,213,513 | 2 | 21.6 GB | 26.1 |
+| proton | hw#1 (13) | 265,090 | 826,213,513 | 2 | 17.9 GB | 21.6 |
+| proton | ePIC 7 | 265,090 | 826,213,513 | 2 | 16.5 GB | 20.0 |
+| pion | 60 layers | 269,508 | 728,349,045 | 2 | 19.5 GB | 26.8 |
+| pion | hw#1 (13) | 269,508 | 728,349,045 | 2 | 16.1 GB | 22.1 |
+| pion | ePIC 7 | 269,508 | 728,349,045 | 2 | 15.0 GB | 20.5 |
+| electron | 60 layers | 303,888 | 161,310,637 | 1 | 4.9 GB | 30.1 |
+| electron | hw#1 (13) | 303,888 | 161,310,637 | 1 | 4.0 GB | 24.7 |
+| electron | ePIC 7 | 303,888 | 161,310,637 | 1 | 3.3 GB | 20.7 |
+| total | | | 5,147,619,585 | | 118.7 GB | 23.1 |
+
+- **Rows:** one per hit of each shower of a pair; a cell hit by both showers is one A and one B row, as in the earlier
+  export. `event_number` is the pair, `overlap` its class (#5).
+- **cellID:** one ID per cell position. The samples carry two encodings, and an ID can stand for two positions.
+- **Networks:** only the absolute-frame columns hold outputs; the local and trans network columns are 0.
+- **Maps:** Grad-CAM and Shap-CAM per readout cell (tower × channel) at the detector's own positions, normalised per
+  pair (segmentation) or shower (momentum, angle) and rounded to 6 decimals. The momentum and angle Shap-CAM is exact
+  (all 2^C channel coalitions) for hw#1 and ePIC 7, and sampled with 32 player orders for 60 layers. For hw#1, 32 orders
+  would deviate from the exact values by 12–14 % of the map scale per shower (median,
+  [`shapley_sampling_proton_hw1.md`](results/v3/shapley_sampling_proton_hw1.md)).
+- **Checks:**
+  - the rows reproduce the final scoring pair by pair (MAE_w60, Ê_A/E_A − 1) and shower by shower (predictions);
+  - 32 random pairs per table were rebuilt independently from the raw shower tables, with the networks' values
+    recomputed in other batches (`v3_dashboard.py spotcheck`);
+  - the guide's layout rules are checked again on the written files.
+
+## Reproduction
+
+[`lib/scripts/v3_run_all.sh`](../scripts/v3_run_all.sh) lists the steps in order: the Parquet shower tables and pair
+sets (`lib/pairgen/run_pairs2m.sh`), the training caches (`xy2m_data.py`, `xy2m_split.py`), the oracle, the 36
+networks (`v3_queue.sh`), the test scoring, the figures and tables (`v3_*.py`), the back-of-detector study
+(`v3_back.py`), the bf16/fp32 comparison (`v3_precision.py`), the checks (`v3_verify.py`), the dashboard tables with
+their independent checks (`v3_dashboard.py`) and the symbolic distillation (`v3_symbolic.py`). Checkpoint checksums:
+[`lib/checkpoints_v3.sha256`](../checkpoints_v3.sha256).
+
+---
+
 # Final comparison (2026-12-02): the old networks and the x-y networks on two 13-channel readouts
 
 ## What was compared, and how

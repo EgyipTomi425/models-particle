@@ -1,5 +1,395 @@
 [English](README.md) | **Magyar**
 
+# v3 (2026-12-09): négy kiolvasás a 2M-os adathalmazokon, nulláról tanított x–y hálókkal
+
+Minden szám a zárolt teszthalmazon van, egyszer kiértékelve; 193 független ellenőrzés fut le hibátlanul
+([`checks_val_test.txt`](results/v3/checks_val_test.txt)). A modellek, az eseményenkénti eredmények és az összes ábra a
+`v3_2026_12` release-ben vannak. Teljes táblázatok: [`final_test_hu.md`](results/v3/final_test_hu.md).
+
+## Beállítás
+
+- **Adat.** Részecskénként 2 000 000 zápor (proton, pion, elektron), 0–80 GeV/c, 1 GeV/c-s binenként egyenletesen. A
+  záporokat binenként véletlenszerűen osztottuk fel: 1,4 M / 300 k / 300 k (tanító / validációs / teszt). A
+  szegmentációs párok az #5-ös issue szabályait követik (p–p, π–π, e–e; 0 / 10 / 20 / 30 / 40+ %-os átfedési osztályok;
+  egy pár sosem lép át halmazhatárt). Tanító párok: 1 472 239 / 1 460 237 / 1 392 224; tesztpárok: 265 090 / 269 508 /
+  303 888.
+- **Kiolvasások.**
+  - 60 réteg;
+  - hw#1 = 3 2 2 2 2 3 3 3 8 8 8 8 8: 13 csatorna, a 2/3/8 rétegű összeadók orákulum-optimuma (II/B fázis), a #3-as
+    issue célja;
+  - ePIC 7 = 5 5 10 10 10 10 10: az ePIC LFHCal-geometria (`lfhcal.xml` a 26.08.0-s tagig) 7 hosszanti kiolvasási
+    szegmense, elöl az 5 rétegű szegmensekkel; a 2025-ös tervjelentés a 60 réteget 7, 5 vagy 10 rétegű szegmensbe vonja
+    össze ([eRD107, 2025. április](https://indico.bnl.gov/event/27200/contributions/104725/attachments/61256/105228/erd107_ProgressRep_Apr2025.pdf)). A 26.09.0-s tagtól (2026. szeptember) az `lfhcal.xml` 8 szegmensű,
+    5 5 5 5 10 10 10 10; ez a kiolvasás nem része az összevetésnek;
+  - 5/10/15 = 5 5 5 5 10 15 15: bónusz, mennyibe kerül egy finomabb elejű 7 csatornás összevonás.
+- **Hálók.** Részecskénként, feladatonként és kiolvasásonként egy x–y háló, a csatornák által közösen használt x–y
+  szűrőkkel.
+  - Szegmentáció: XYClsZNet két slottal, 1,17 M paraméter.
+  - Impulzus (ln p) és polárszög: XYClsZReg, 0,83 M paraméter.
+  - Nulláról tanítva: 5 epoch, batch 256, AdamW, bf16, csúcs-tanulási ráta 3·10⁻⁴ (szegmentáció) és 4·10⁻⁴ (impulzus,
+    szög). A csúcs az 1. epoch végéig tart, utána koszinusszal 10 %-ra esik a 3. epoch végéig, az utolsó két epochban
+    lineárisan 1 %-ra. Egy seed.
+  - Tanítási zaj: a protonimpulzus második seeddel σ68 7,69 %-ot ad a 7,68 % mellett (+0,0 % [−0,3; +0,3]).
+- **Koordináták: csak abszolút.** A `local` keret a valódi beesési szöggel forgat, ez csak szimulációban létezik, és a
+  szög ott a rétegek dőléséből leolvasható. A `trans` keret minden részecskét a saját első rétegébe tol; két zápornál
+  ehhez tudni kellene, melyik találat melyik részecskéé (ez épp a szegmentáció célja), és elveszíti a becsapódási
+  pontot (a régi modelleknél a szög `trans`-ban 63 mrad, abszolútban 1,9 mrad, [`lib/README.hu.md`](../README.hu.md)).
+- **Mérőszámok.**
+  - Szegmentáció: MAE_w60, az energiával súlyozott |p̂ − f| a 60 rétegű cellákon.
+  - Impulzus: a p̂/p − 1 σ68-a = (q84 − q16) / 2, mellette a medián |p̂/p − 1| (MdAPE).
+  - Szög: a θ̂ − θ σ68-a.
+  - Romlás = mérőszám / mérőszám(60 réteg) − 1 ugyanazokon az eseményeken, páros bootstrap 95 %-os intervallummal.
+  - Orákulum η (tanító párok): 0 = olyan jó, mint 60 réteg, 1 = olyan rossz, mint egyetlen csatorna.
+- **Kiértékelés:** fp32-ben, determinisztikus GPU-algoritmusokkal: két új futás a proton hw#1 teszthalmazon
+  (szegmentáció és impulzus) bitre visszaadja a tárolt eseményenkénti eredményeket
+  ([`determinism_test.md`](results/v3/determinism_test.md)). bf16-os kiértékeléssel és az alapértelmezett
+  GPU-algoritmusokkal két futás páronként eltér (a 265 090 pár 45 %-ánál több mint 10⁻⁴-nel a MAE_w60, egyes pároknál
+  legfeljebb 0,475-tel), az átlagos MAE_w60 viszont csak 1,5·10⁻⁵-nel mozdul. A hálók bf16-tal tanultak, és bf16-os
+  kiértékeléssel a kimenetek kissé eltérnek: protonzáporonként a polárszög σ68 = 0,20–0,34 mrad-dal tér el az
+  fp32-től, az összesített teszteredmények −1,8 és +1,8 % között, a kiolvasások romlása legfeljebb 3,8 százalékponttal
+  (polárszög). A kiolvasások sorrendje mindkettőben ugyanaz ([`precision_test.md`](results/v3/precision_test.md)).
+
+## 1. A négy kiolvasás
+
+![impulzus: romlás a 60 réteghez 5 GeV/c-nként](results/v3/figures/bins_energy_loss_test.png)
+
+Impulzus: a romlás a 60 réteghez 5 GeV/c-nként, a medián abszolút hiba (MdAPE) szerint; az alábbi táblázat a σ68-at
+adja. Satírozva: a tanítási tartomány széle (4.1).
+
+| részecske | kiolvasás | orákulum η | szegmentáció MAE_w60 | impulzus σ68 | polárszög σ68 |
+|---|---|---|---|---|---|
+| proton | 60 réteg | 0 | 0,1232 | 7,68 % | 1,021 mrad |
+| proton | hw#1 (13) | 0,240 | 0,1288 (+4,5 %) | 8,36 % (+8,8 %) | 1,197 mrad (+17,2 %) |
+| proton | 5/10/15 (7) | 0,411 | 0,1342 (+8,9 %) | 8,66 % (+12,7 %) | 1,335 mrad (+30,8 %) |
+| proton | ePIC 7 | 0,476 | 0,1364 (+10,7 %) | 8,61 % (+12,1 %) | 1,338 mrad (+31,1 %) |
+| pion | 60 réteg | 0 | 0,1091 | 8,10 % | 0,861 mrad |
+| pion | hw#1 (13) | 0,251 | 0,1137 (+4,2 %) | 8,71 % (+7,5 %) | 1,025 mrad (+19,0 %) |
+| pion | 5/10/15 (7) | 0,424 | 0,1200 (+10,0 %) | 9,07 % (+12,0 %) | 1,145 mrad (+32,9 %) |
+| pion | ePIC 7 | 0,484 | 0,1280 (+17,4 %) | 8,92 % (+10,2 %) | 1,163 mrad (+35,0 %) |
+| elektron | 60 réteg | 0 | 0,0434 | 4,41 % | 0,306 mrad |
+| elektron | hw#1 (13) | 0,175 | 0,0462 (+6,4 %) | 4,84 % (+9,6 %) | 0,331 mrad (+8,1 %) |
+| elektron | 5/10/15 (7) | 0,406 | 0,0555 (+27,9 %) | 5,31 % (+20,3 %) | 0,390 mrad (+27,7 %) |
+| elektron | ePIC 7 | 0,443 | 0,0559 (+28,8 %) | 5,36 % (+21,4 %) | 0,398 mrad (+30,2 %) |
+
+A romlások 95 %-os intervallumainak legnagyobb félszélessége: ±0,6 százalékpont.
+
+Zárójelben: a romlás a 60 réteghez képest. Az abszolút romlások, az intervallumok, az átfedési osztályok és az
+impulzustartományok a [`final_test_hu.md`](results/v3/final_test_hu.md)-ben vannak.
+
+- **Mindenhol ugyanaz a sorrend:** 60 réteg < hw#1 < a két 7 csatornás kiolvasás, mind a kilenc részecske × feladat
+  esetben. Szegmentációnál a négy kiolvasás sorrendje az orákulum η sorrendje.
+- **A hw#1 (13 csatorna)** szegmentációban 4–6 %-ot, impulzusban 8–10 %-ot, szögben 8–19 %-ot veszít; a 7 csatornás
+  kiolvasások 9–29 %-ot, 10–21 %-ot és 28–35 %-ot.
+- **A két 7 csatornás kiolvasás** (az arányuk páros bootstrappel, [`seven_test_hu.md`](results/v3/seven_test_hu.md)): az
+  5/10/15 jobb szegmentációban (mindhárom részecskénél), szögben pionnál és elektronnál (protonnál az intervallumon belül
+  egyenlő) és elektronimpulzusban; az ePIC 7 σ68 szerint jobb hadronimpulzusban (proton +12,1 kontra +12,7 %, pion
+  +10,2 kontra +12,0 %).
+- **Konzisztencia:** a teszt egyezik a validációval (azonos sorrend, 0,9 %-on belüli értékek). A medián abszolút hiba is
+  60 réteg < hw#1 < 7 csatornás kiolvasás sorrendet ad, nagyobb romlásokkal (proton hw#1: +10,9 kontra +8,8 %), és
+  protonnál fordított sorrendben állítja a két 7 csatornás kiolvasást.
+
+## 2. Mit nyerünk a hálóval a kaloriméteres becslésekhez képest?
+
+![kaloriméteres becslések és a háló](results/v3/figures/reference_test.png)
+
+Impulzus σ68 a tesztzáporokon. Összeg: a látható energia összege kalibrációs görbével (nem függ a kiolvasástól). Fa:
+gradiens-boosted fák a kiolvasás hosszanti profilján (csatornánként energia és cellaszám), x–y információ nélkül
+([`v3_classic.py`](../scripts/v3_classic.py)). Nyereség = 1 − σ68(háló) / σ68(referencia).
+
+| részecske | kiolvasás | összeg | fa | háló | nyereség az összeghez | nyereség a fához | kiolvasás romlása: fa | kiolvasás romlása: háló |
+|---|---|---|---|---|---|---|---|---|
+| proton | 60 réteg | 19,39 % | 12,93 % | 7,68 % | 60,4 % | 40,6 % | – | – |
+| proton | hw#1 (13) | 19,39 % | 13,13 % | 8,36 % | 56,9 % | 36,3 % | +1,5 % | +8,8 % |
+| proton | ePIC 7 | 19,39 % | 13,23 % | 8,61 % | 55,6 % | 34,9 % | +2,4 % | +12,1 % |
+| proton | 5/10/15 (7) | 19,39 % | 13,34 % | 8,66 % | 55,3 % | 35,1 % | +3,2 % | +12,7 % |
+| pion | 60 réteg | 19,05 % | 13,34 % | 8,10 % | 57,5 % | 39,3 % | – | – |
+| pion | hw#1 (13) | 19,05 % | 13,55 % | 8,71 % | 54,3 % | 35,7 % | +1,6 % | +7,5 % |
+| pion | ePIC 7 | 19,05 % | 13,71 % | 8,92 % | 53,2 % | 34,9 % | +2,8 % | +10,2 % |
+| pion | 5/10/15 (7) | 19,05 % | 13,73 % | 9,07 % | 52,4 % | 33,9 % | +2,9 % | +12,0 % |
+| elektron | 60 réteg | 7,90 % | 5,88 % | 4,41 % | 44,1 % | 25,0 % | – | – |
+| elektron | hw#1 (13) | 7,90 % | 6,04 % | 4,84 % | 38,8 % | 19,8 % | +2,6 % | +9,6 % |
+| elektron | ePIC 7 | 7,90 % | 6,36 % | 5,36 % | 32,1 % | 15,7 % | +8,0 % | +21,4 % |
+| elektron | 5/10/15 (7) | 7,90 % | 6,35 % | 5,31 % | 32,8 % | 16,4 % | +8,0 % | +20,3 % |
+
+- A háló σ68-a minden kiolvasással hadronoknál 34–41 %-kal, elektronnál 16–25 %-kal kisebb a fáénál, és 7 csatornás
+  kiolvasással is kisebb, mint a fáé 60 rétegen (proton 8,66 kontra 12,93 %).
+- A kiolvasások sorrendje a fánál ugyanaz, de a fa sokkal kevesebbet veszít a durvább kiolvasásokkal (hadronoknál
+  1,5–3,2 %); a háló 7,5–12,7 %-ot. Intervallumok: [`reliability/reference_test.md`](results/v3/reliability/reference_test.md).
+
+## 3. Hol van a Shap-CAM súlya a mélység mentén?
+
+![szegmentáció](results/v3/figures/profiles_seg.png)
+![impulzus](results/v3/figures/profiles_energy.png)
+![polárszög](results/v3/figures/profiles_angle.png)
+
+- **Szegmentáció:** a cellák a játékosok (egzakt, a slotok rögzítve), és a célmennyiség energiával súlyozott, ezért a
+  rétegenkénti súly minden kiolvasásnál a rétegenkénti energiát követi.
+- **Impulzus és szög:** a csatornák a játékosok. Egy hiányzó csatorna megtartja az energiáját és az egyszerű
+  összegzőit; csak a tanult x–y jellemzői cserélődnek az esemény átlagára. A profilok tehát azt mutatják, mit ad hozzá
+  egy réteg alakja az energiákon felül. A találat nélküli rétegek pontosan nullát kapnak (64 záporon, mindkét
+  Shapley-módszerrel ellenőrizve).
+- Eseményenkénti részesedések átlaga: regressziós modellenként 100 000 véletlen tesztzápor, szegmentációnál az összes
+  tesztpár; a csupa nulla Shapley-értékű események (legfeljebb 0,6 %) kimaradnak.
+  Előjeles profilok: [`signed_energy.png`](results/v3/figures/signed_energy.png) (az előjel az esemény-átlag
+  alapállapothoz viszonyít).
+
+Kiegészítő ábrák (a 3D detektornézetek, a slot attention, az előjeles profilok, a pion és az elektron ábrái):
+[`results/v3/EXTENDED.hu.md`](results/v3/EXTENDED.hu.md).
+
+## 4. Bontások
+
+### 4.1 Impulzus GeV-enként
+
+![medián abszolút hiba GeV-enként](results/v3/figures/bins_energy_error_test.png)
+
+- A medián |p̂/p − 1| 1 GeV/c-s binenként; 5 GeV/c alatt külön panelen. Az átlagot (MAPE) itt nem használjuk: 10 GeV/c
+  alatt a protonzáporok 1–7 %-a, a pionzáporok 7–12 %-a kap p̂ > 2p becslést (elektronnál 1 GeV/c alatt 5–6 %), és ezek
+  adják az átlag 49–96 %-át.
+- Satírozva: 70–80 GeV/c, a tanítási tartomány széle. A hálók kb. 81 GeV/c fölé nem becsülnek; a medián p̂/p 79–80
+  GeV/c-n 0,96-ra esik (elektronnál 0,98-ra), és a hibák ott anélkül csökkennek, hogy jobb lenne a mérés.
+- A 60 réteghez mért romlás 5 GeV/c-nként az 1. fejezet tetején lévő ábrán van.
+
+### 4.2 A detektor széle
+
+| részecske | záporok | arány | σ68, 60 réteg | több mint 2× hiba | romlás: hw#1 | romlás: ePIC 7 | romlás: 5/10/15 |
+|---|---|---|---|---|---|---|---|
+| proton | energia ≥ 5 toronyra a széltől | 75,2 % | 5,85 % | 0,42 % | +9,8 % | +13,7 % | +14,3 % |
+| proton | energia < 5 toronyra a széltől | 24,8 % | 20,71 % | 6,99 % | +4,2 % | +5,6 % | +5,7 % |
+| pion | energia ≥ 5 toronyra a széltől | 74,6 % | 6,06 % | 0,86 % | +8,1 % | +11,1 % | +13,1 % |
+| pion | energia < 5 toronyra a széltől | 25,4 % | 22,84 % | 8,93 % | +5,3 % | +7,2 % | +7,8 % |
+| elektron | energia ≥ 5 toronyra a széltől | 81,0 % | 4,06 % | 0,04 % | +9,7 % | +22,1 % | +20,7 % |
+| elektron | energia < 5 toronyra a széltől | 19,0 % | 6,88 % | 1,80 % | +8,2 % | +19,4 % | +19,7 % |
+
+Távolság: a zápor celláinak energiával súlyozott rácstávolsága a legközelebbi torony nélküli rácsponttól. A szél
+közelében az impulzushiba hadronoknál három-négyszer, elektronnál 1,7-szer nagyobb. A jól tartalmazott záporoknál a
+kiolvasások romlása 0,1–1,6 százalékponttal nagyobb, mint az összes záporon. Intervallumok és finomabb távolságbontás:
+[`reliability/edge_test.md`](results/v3/reliability/edge_test.md).
+
+### 4.3 5 GeV/c alatt
+
+| részecske | p (GeV/c) | záporok | medián p̂/p | σ68 | több mint 2× hiba | medián \|p̂ − p\| (GeV/c) | a fa σ68-a |
+|---|---|---|---|---|---|---|---|
+| proton | 0–0,5 | 61 | 1,548 | 26,5 % | 9,8 % | 0,243 | 26,5 % |
+| proton | 0,5–1 | 3 689 | 1,017 | 7,5 % | 1,1 % | 0,027 | 12,4 % |
+| proton | 1–2 | 3 750 | 1,020 | 14,1 % | 3,0 % | 0,123 | 70,4 % |
+| proton | 2–5 | 11 250 | 1,041 | 14,9 % | 5,3 % | 0,326 | 53,5 % |
+| pion | 0–0,5 | 1 463 | 1,102 | 34,4 % | 10,0 % | 0,054 | 515,3 % |
+| pion | 0,5–1 | 2 287 | 1,062 | 29,9 % | 11,0 % | 0,126 | 330,8 % |
+| pion | 1–2 | 3 750 | 1,038 | 27,4 % | 10,9 % | 0,235 | 152,0 % |
+| pion | 2–5 | 11 250 | 1,027 | 18,0 % | 9,5 % | 0,358 | 61,4 % |
+| elektron | 0–0,5 | 1 753 | 1,090 | 38,4 % | 9,5 % | 0,055 | 105,3 % |
+| elektron | 0,5–1 | 1 997 | 1,015 | 20,9 % | 2,3 % | 0,104 | 32,8 % |
+| elektron | 1–2 | 3 750 | 1,016 | 15,8 % | 1,2 % | 0,156 | 21,1 % |
+| elektron | 2–5 | 11 250 | 1,009 | 10,8 % | 1,0 % | 0,242 | 12,7 % |
+
+A 60 rétegű háló; referencia: a fa a 60 réteges profilon. A proton 0–0,5 GeV/c-s binje 61 záport tartalmaz
+([`reliability/lowp_test.md`](results/v3/reliability/lowp_test.md)).
+
+### 4.4 Szegmentáció kiolvasásonként: mennyire használható a szétválasztás?
+
+![a két zápor energiája a szétválasztás után](results/v3/figures/seg_usability_test.png)
+
+| részecske | kiolvasás | MAE_w60 | a kiolvasás alsó korlátja | a háló a korlát fölött | medián \|Ê/E − 1\|, kisebb zápor | mindkét energia 10 %-on belül | 10 %-on belül, közös tornyú párok |
+|---|---|---|---|---|---|---|---|
+| proton | 60 réteg | 0,1232 | 0,0000 | 0,1232 | 4,1 % | 66,6 % | 59,1 % |
+| proton | hw#1 (13) | 0,1288 | 0,0291 | 0,0996 | 4,3 % | 65,3 % | 57,7 % |
+| proton | 5/10/15 (7) | 0,1342 | 0,0431 | 0,0912 | 4,5 % | 64,1 % | 56,1 % |
+| proton | ePIC 7 | 0,1364 | 0,0477 | 0,0887 | 4,6 % | 63,8 % | 55,8 % |
+| pion | 60 réteg | 0,1091 | 0,0000 | 0,1091 | 3,8 % | 67,6 % | 59,8 % |
+| pion | hw#1 (13) | 0,1137 | 0,0275 | 0,0862 | 3,9 % | 66,6 % | 58,5 % |
+| pion | 5/10/15 (7) | 0,1200 | 0,0399 | 0,0801 | 4,1 % | 65,3 % | 56,8 % |
+| pion | ePIC 7 | 0,1280 | 0,0438 | 0,0843 | 4,5 % | 63,4 % | 54,3 % |
+| elektron | 60 réteg | 0,0434 | 0,0000 | 0,0434 | 1,0 % | 79,6 % | 75,9 % |
+| elektron | hw#1 (13) | 0,0462 | 0,0155 | 0,0307 | 0,8 % | 78,9 % | 74,4 % |
+| elektron | 5/10/15 (7) | 0,0555 | 0,0264 | 0,0292 | 1,0 % | 75,9 % | 70,7 % |
+| elektron | ePIC 7 | 0,0559 | 0,0278 | 0,0281 | 1,0 % | 76,0 % | 70,8 % |
+
+- **Alsó korlát:** annak a válasznak a MAE_w60-a, amelyet a kiolvasás legjobb esetben enged (minden csatorna valódi
+  aránya); 60 rétegnél 0.
+- **A hálók minden kiolvasással az alsó korlát fölött vannak, 60 rétegen is:** hadronoknál 0,08–0,12-vel,
+  elektronnál 0,03–0,04-gyel. A kiolvasások közötti MAE_w60-különbségeket (hadronoknál +0,005…+0,019) ezért főleg az
+  szabja meg, mit tudnak a hálók feloldani; az alsó korlátok (hadronoknál 0,03–0,05) mutatják, mekkorára nőhetnének.
+- **Energiák a szétválasztás után:** azoknak a pároknak az aránya, ahol mindkét zápor látható energiája 10 %-on belül
+  van, a kiolvasások között 0,7–4,3 százalékponttal változik. Az átfedés dönt: átfedés nélkül a párok 94–97 %-a, 20–40+
+  %-os átfedésnél a hadronpároknak csak 36–60 %-a ([`seg_usability_test.md`](results/v3/seg_usability_test.md)).
+- A B zápor energiája az A-éból adódik, Ê_B = E_tot − Ê_A, mert egy cella arányai 1-re összegződnek.
+
+### 4.5 Szegmentáció: példapárok és átfedési osztályok
+
+![10 %-os átfedés](results/v3/figures/seg_example_proton_10.png)
+![30 %-os átfedés](results/v3/figures/seg_example_proton_30.png)
+![40+ %-os átfedés](results/v3/figures/seg_example_proton_40.png)
+
+- **Kiválasztás:** átfedési osztályonként az a tesztpár, amelynek a MAE_w60-a 60 réteggel az osztály mediánja.
+- **Oszlopok:** minden cella valódi A-aránya; a kiolvasás legjobb válasza (a cella csatornájának valódi aránya); a háló.
+- Pion- és elektronpéldák: `seg_example_<részecske>_<osztály>.png` a [`figures`](results/v3/figures) mappában.
+
+| proton tesztpárok | 0 % | 10 % | 20 % | 30 % | 40+ % |
+|---|---|---|---|---|---|
+| mindkét zápor ≥ 5 toronyra a széltől | 60,4 % | 75,9 % | 81,3 % | 38,2 % | 2,6 % |
+| MAE_w60, 60 réteg | 0,0034 | 0,0308 | 0,1892 | 0,2392 | 0,2155 |
+| MAE_w60, ha minden cellában p = 0,5 | 0,5000 | 0,4994 | 0,4731 | 0,4317 | 0,3817 |
+| arány | 0,007 | 0,062 | 0,400 | 0,554 | 0,565 |
+| döntöttség ⟨\|2p − 1\|⟩ | 0,994 | 0,955 | 0,696 | 0,553 | 0,497 |
+
+- A 30 és 40+ %-os osztályban a protonpárok többségében az egyik zápor a detektor széle közelében van; a pionosztályok
+  ugyanilyenek, az elektronosztályok nem ([`seg_classes_test.md`](results/v3/seg_classes_test.md)).
+- Hadronoknál a 40+ osztály MAE_w60-a kisebb a 30 %-osénál (proton 0,216 a 0,239 mellett), mert ott a valódi arányok
+  kevésbé szélsőségesek: a mindenhol p = 0,5 válasz MAE_w60-a 0,38 a 0,43 mellett. Ehhez a válaszhoz viszonyítva a hiba
+  mindhárom részecskénél monoton nő az átfedéssel.
+
+### 4.6 Shap-CAM impulzusonként
+
+![impulzus, proton](results/v3/figures/momentum_energy_proton.png)
+![szegmentáció, proton](results/v3/figures/momentum_seg_proton.png)
+![a 40–59. réteg részesedése](results/v3/figures/back_energy.png)
+
+- 10 GeV/c-s binenként, a 60 rétegű háló: rétegenként a |φ|-részesedés és az energiarészesedés.
+- Az utolsó ábrán: a 40–59. réteg részesedése a |φ|-ben a négy kiolvasásra, valamint az energiában.
+- Pion és elektron: `momentum_<feladat>_<részecske>.png`.
+
+## 5. Bónusz: a detektor hátulja (protonimpulzus)
+
+| kiolvasás | csatorna | σ68 | romlás a 60 réteghez [95 %] |
+|---|---|---|---|
+| 60 réteg, seed 0 | 60 | 7,68 % | – |
+| 60 réteg, seed 1 (tanítási zaj) | 60 | 7,69 % | +0,0 % [−0,3; +0,3] |
+| hw#1: 3 2 2 2 2 3 3 3 \| 8 8 8 8 8 | 13 | 8,36 % | +8,8 % [+8,4; +9,3] |
+| finom első 20 × 1 \| hw#1 hátulja 8 8 8 8 8 | 25 | 8,07 % | +5,0 % [+4,7; +5,4] |
+| hw#1 eleje 3 2 2 2 2 3 3 3 \| finom hátsó 40 × 1 | 48 | 7,99 % | +3,9 % [+3,6; +4,3] |
+| csak a 0–39. réteg, a hátulja elhagyva | 40 | 10,80 % | +40,5 % [+39,9; +41,3] |
+
+Tesztzáporok; minden modellt a főmodellekkel azonos módon tanítottunk ([`back/ablation_test.md`](results/v3/back/ablation_test.md)).
+
+- **Eleje és hátulja.** A hw#1 romlása két részre bomlik: a hátulja 8 rétegű csatornákba vonva +5,0 %, az eleje 2–3
+  rétegű csatornákba vonva +3,9 %. A kettő összege, kb. 9 %, közel van a hw#1 +8,8 %-ához. Mindkettő jóval a tanítási zaj
+  fölött van.
+- **Az elhagyás nem összevonás.** A 40–59. réteg nélkül az újratanított háló 40,5 %-ot veszít; ugyanezeket a rétegeket a
+  hw#1 szerint összevonva 5,0 %-ot.
+- **Kitakarás** (validáció): a betanított 60 rétegű hálóból elhagyva a rétegeket a σ68 7,66 %-ról 9,47 %-ra (40–49.
+  réteg) vagy 9,30 %-ra (50–59. réteg) nő. A blokk energiarészével osztva a romlás a 0–9. rétegnél a legnagyobb, utána
+  az 50–59. rétegnél; a Shap-CAM |φ|-részesedése az energiarésszel osztva ugyanezt a két blokkot teszi előre (1,44 és
+  1,35; a többi tízrétegű blokk 0,68–0,88) ([`back/occlusion_val.csv`](results/v3/back/occlusion_val.csv),
+  [`back/occupancy.txt`](results/v3/back/occupancy.txt)).
+- **Az összevonás újratanítás nélkül nem emulálható.** Ha egy blokk energiáját egyenletesen szétosztjuk a rétegei között,
+  és így adjuk a 60 rétegű hálónak, a protonok p̂/p − 1 mediánja +0,3 %-ról +6 % (50–59. réteg) és +75 % (minden réteg
+  ePIC 7 szerint) közé kerül. A háló ilyen bemenetet sosem látott, ezért ez nem mérés; az összevonást csak újratanított
+  hálókkal értékeltük ([`back/merge_val.csv`](results/v3/back/merge_val.csv)).
+
+## 6. A hw#1 hálók korrekciói képletként (szimbolikus desztilláció)
+
+Hogyan kaptuk a képleteket:
+1. **A hálók kimenetei.** A hw#1 impulzus- és szöghálók végső pontozási kimenetei a validációs és a tesztzáporokon.
+2. **Referencia.** Egy egyszerű, háló nélküli becslés: impulzusnál a 2. fejezet kalibrált látható energiaösszege,
+   g(E_vis); polárszögnél θ_geo, a zápor energiaközéppontjának polárszöge a kölcsönhatási pontból nézve (ez a háló
+   bemenete is). A cél a háló korrekciója ehhez képest: Δ = ln p̂ − ln g(E_vis), illetve Δθ = θ̂ − θ_geo mrad-ban.
+   Egy meglévő becslés maradékára képletet illeszteni nem új (pl. Bartlett és mtsai., arXiv:2402.17492).
+3. **Jellemzők** a 13 csatornás kiolvasásból, a cellákból úgy, ahogy a háló látja őket:
+   - lgE: az E_vis tízes alapú logaritmusa GeV-ben;
+   - depth: az energiával súlyozott átlagos csatornahelyzet, rétegekben;
+   - t10: annak a csatornának a közepe, amelyben az összegzett energia eléri a 10 %-ot, rétegekben;
+   - f_tail: a 44–59. réteg energiarésze;
+   - lg_rho: a kiolvasási cellánkénti átlagos energia tízes alapú logaritmusa, MeV-ben;
+   - r_rms: az energiával súlyozott keresztirányú szélesség az energiaközéppont körül, mm-ben;
+   - d_edge: a cellák energiával súlyozott távolsága a legközelebbi torony nélküli helytől, toronyban;
+   - slope: a cellák energiával súlyozott radiális meredeksége a mélység mentén, mrad-ban;
+   - theta_geo: θ_geo mrad-ban.
+
+   Impulzus: lgE, depth, t10, f_tail, lg_rho, r_rms, d_edge. Polárszög: theta_geo, slope, depth, t10, r_rms, lgE,
+   d_edge.
+4. **Keresés.** Szimbolikus regresszió PySR-rel (Cranmer, arXiv:2305.01582): + − × /, gyök, négyzet, log és exp, az
+   abszolút eltérés mint veszteség, legfeljebb 25 csomópont, 20 000 validációs záporon illesztve.
+   - A képletet 50 000 másik validációs záporon választottuk: a Pareto-front legegyszerűbb tagja, amely a hálótól mért
+     legkisebb átlagos abszolút eltérés 2 %-án belül van.
+   - Feladatonként hat változat közül (négyzetes vagy abszolút veszteség, keresési méret, további jellemzők, ritka
+     könyvtári regresszió) ezek a beállítások tartják meg a legnagyobb részt további 50 000 validációs záporon, amelyre
+     egyik változatot sem illesztettük ([`symbolic_variants_hw1.md`](results/v3/symbolic_variants_hw1.md)).
+5. **Egyszer mérve a tesztzáporokon,** a kiírt képlettel:
+   - R² a háló korrekciójához, az összes záporon és a legnagyobb eltérésű 1 % nélkül;
+   - σ68 az igazsághoz képest: a referenciáé, a referencia és a képlet együttesé, valamint a hálóé;
+   - a háló referenciához mért σ68-javulásából a képlet által megtartott rész, a tesztzáporokra vett 95 %-os bootstrap
+     intervallummal;
+   - összevetésként: egy második keresés (más seed, más illesztési minta), és boosted fák ugyanezeken a jellemzőkön,
+     amelyek nem képletek, de megmutatják, mennyit tudnak kifejezni ezek a jellemzők.
+
+| részecske | feladat | méret | R² a hálóhoz: összes / a legnagyobb eltérésű 1 % nélkül | σ68: referencia / képlet / háló | a háló nyereségéből megtartott rész: képlet [95 %] / második seed / boosted fa |
+|---|---|---|---|---|---|
+| proton | impulzus | 21 | 0,57 / 0,69 | 19,39 % / 13,15 % / 8,36 % | 57 % [56; 57] / 48 % / 78 % |
+| proton | polárszög (mrad) | 21 | 0,69 / 0,83 | 4,024 / 2,299 / 1,197 | 61 % [61; 61] / 62 % / 66 % |
+| pion | impulzus | 17 | 0,48 / 0,58 | 19,05 % / 14,37 % / 8,71 % | 45 % [44; 46] / 40 % / 79 % |
+| pion | polárszög (mrad) | 23 | 0,23 / 0,82 | 3,448 / 2,053 / 1,025 | 58 % [57; 58] / 55 % / 66 % |
+| elektron | impulzus | 18 | 0,39 / 0,79 | 7,90 % / 7,00 % / 4,84 % | 29 % [29; 30] / 31 % / 38 % |
+| elektron | polárszög (mrad) | 19 | 0,58 / 0,71 | 0,557 / 0,481 / 0,331 | 33 % [32; 34] / 28 % / 45 % |
+
+A képletek (méret = a csomópontok száma; a jellemzők a fenti listában):
+
+- proton, impulzus (21 csomópont): ln p̂ − ln g(E_vis) = `0.250085*f_tail + 0.580999*(1.35616/d_edge**0.5 + 0.00124844*r_rms - 0.766621)/(0.153794*d_edge*exp(1.9285*lgE) + 0.156482)`
+- proton, polárszög (21 csomópont): θ̂ − θ_geo (mrad) = `0.98214*depth*(0.00501386*slope - 0.00637481*theta_geo + 0.225711)*(0.303414*lgE - 0.157331*exp(1.9285*lgE) + 0.076812*log(t10) - 0.162374)`
+- pion, impulzus (17 csomópont): ln p̂ − ln g(E_vis) = `-1.03379/(exp(1.91921*lgE + 0.0203439*r_rms + 8.02776/d_edge) + 0.206753) + 1.82562/d_edge**2`
+- pion, polárszög (23 csomópont): θ̂ − θ_geo (mrad) = `8.88737*(0.00642556*slope - 0.00756675*theta_geo)*(1.03874e-5*depth*r_rms*(0.105531*t10 + 0.00756675*theta_geo*(1.91921*lgE - 1.81395)) - 0.109946)`
+- elektron, impulzus (18 csomópont): ln p̂ − ln g(E_vis) = `-0.374188/(0.0845225*r_rms + 0.281789)**2 + 0.269339/(d_edge*depth*(0.151866*d_edge - 0.0739547))`
+- elektron, polárszög (19 csomópont): θ̂ − θ_geo (mrad) = `1.8776*((d_edge**2*(0.0038044*d_edge + 1.051e-6*slope**2 - 0.03295) + 6.9803*lgE**2 + 1.0108)/d_edge**2)**0.5`
+
+- **Megtartott rész.** A képletek a háló nyereségének 29–61 %-át tartják meg (hadronok 45–61 %, elektron 29–33 %). A
+  tesztzáporokra vett intervallumok ±1 százalékponton belül vannak, de a második keresés 28–62 %-ot tart meg, és
+  legfeljebb 9 ponttal tér el az elsőtől (protonimpulzus: 57 és 48 %). A két keresés jobban eltér egymástól, mint
+  amennyit a tesztminta megenged.
+- **Boosted fák** ugyanezeken a jellemzőkön 38–79 %-ot tartanak meg. Hadronimpulzusnál a képletek sokkal kevesebbet
+  (45–57 % a 78–79 % mellett), a hadronok szögénél kevesebbet (58–61 % a 66 % mellett).
+- **Kiugró esetek.** Abszolút eltéréssel illesztve a képletek a legtöbb záporon követik a hálót, de nem mindegyiken: a
+  legnagyobb eltérésű 1 % hordozza a négyzetes eltérés 33–87 %-át, és a záporok legfeljebb 0,2 %-án egy képlet kilép a
+  háló korrekcióinak tartományából, egyes záporokon messze (pion szög: legfeljebb 1,37 rad, a háló legfeljebb
+  0,13 rad). Ezért az R² az összes záporon 0,23–0,69, az 1 % nélkül 0,58–0,83.
+- **Alak.** A két keresés impulzusképletei alakban eltérnek, így egyetlen tagjuk sem egyértelmű leírása a hálónak. Mind
+  a négy hadron-szögképletben (két részecske, két keresés) van egy a·slope − b·theta_geo + c alakú tényező, ahol
+  b/a = 1,16–1,46 (kettőben c = 0), és háromban a korrekció arányos a depth-szel.
+
+## 7. Dashboard-táblák
+
+A tesztpárok a 60 rétegű, a hw#1 és az ePIC 7 hálók kimeneteivel, a #4-es issue csomagolt elrendezésében (Martin útmutatója:
+`hits_all_models` 2-es sémaverzió a két időoszlop nélkül, 67 oszlop). Részecskénként és kiolvasásonként egy tábla, a
+szerveren a `lib/cache/dashboard_v3/v3_<részecske>_<kiolvasás>/` mappában, `_manifest.json`-nal
+([`v3_dashboard.py`](../scripts/v3_dashboard.py)).
+
+| részecske | kiolvasás | párok | sorok | részfájlok | méret | bájt/sor |
+|---|---|---|---|---|---|---|
+| proton | 60 réteg | 265 090 | 826 213 513 | 2 | 21,6 GB | 26,1 |
+| proton | hw#1 (13) | 265 090 | 826 213 513 | 2 | 17,9 GB | 21,6 |
+| proton | ePIC 7 | 265 090 | 826 213 513 | 2 | 16,5 GB | 20,0 |
+| pion | 60 réteg | 269 508 | 728 349 045 | 2 | 19,5 GB | 26,8 |
+| pion | hw#1 (13) | 269 508 | 728 349 045 | 2 | 16,1 GB | 22,1 |
+| pion | ePIC 7 | 269 508 | 728 349 045 | 2 | 15,0 GB | 20,5 |
+| elektron | 60 réteg | 303 888 | 161 310 637 | 1 | 4,9 GB | 30,1 |
+| elektron | hw#1 (13) | 303 888 | 161 310 637 | 1 | 4,0 GB | 24,7 |
+| elektron | ePIC 7 | 303 888 | 161 310 637 | 1 | 3,3 GB | 20,7 |
+| összesen | | | 5 147 619 585 | | 118,7 GB | 23,1 |
+
+- **Sorok:** egy pár minden záporának minden találata egy sor; a mindkét zápor által eltalált cella egy A és egy B sor,
+  mint a korábbi exportban. Az `event_number` a pár, az `overlap` az osztálya (#5).
+- **cellID:** pozíciónként egy azonosító. A mintákban két kódolás van, és egy azonosító két pozíciót is jelölhet.
+- **Hálók:** csak az abszolút keret oszlopaiban van kimenet; a local és trans hálóoszlopok nullák.
+- **Térképek:** Grad-CAM és Shap-CAM kiolvasási cellánként (torony × csatorna), a detektor saját pozícióin, páronként
+  (szegmentáció) vagy záporonként (impulzus, szög) normálva, 6 tizedesre kerekítve. Az impulzus és a szög Shap-CAM-je a
+  hw#1-nél és az ePIC 7-nél pontos (a csatornák mind a 2^C koalíciója), 60 rétegnél 32 játékossorrenddel mintavételezett.
+  A hw#1-nél 32 sorrend záporonként a térkép skálájának 12–14 %-ával térne el a pontostól (medián,
+  [`shapley_sampling_proton_hw1.md`](results/v3/shapley_sampling_proton_hw1.md)).
+- **Ellenőrzések:**
+  - a sorok párról párra (MAE_w60, Ê_A/E_A − 1) és záporról záporra (becslések) visszaadják a végső pontozást;
+  - táblánként 32 véletlen párt függetlenül újraépítettünk a nyers záportáblákból, a hálók értékeit más batch-ekben
+    újraszámolva (`v3_dashboard.py spotcheck`);
+  - az útmutató elrendezési szabályait a kiírt fájlokon újra ellenőrizzük.
+
+## Reprodukálás
+
+A [`lib/scripts/v3_run_all.sh`](../scripts/v3_run_all.sh) sorrendben felsorolja a lépéseket: a Parquet záportáblák és a
+párkészletek (`lib/pairgen/run_pairs2m.sh`), a tanítási gyorsítótárak (`xy2m_data.py`, `xy2m_split.py`), az orákulum, a
+36 háló (`v3_queue.sh`), a tesztkiértékelés, az ábrák és táblázatok (`v3_*.py`), a detektor hátuljának vizsgálata
+(`v3_back.py`), a bf16/fp32 összevetés (`v3_precision.py`), az ellenőrzések (`v3_verify.py`), a dashboard-táblák a
+független ellenőrzéseikkel (`v3_dashboard.py`) és a szimbolikus desztilláció (`v3_symbolic.py`). A checkpointok
+ellenőrzőösszegei: [`lib/checkpoints_v3.sha256`](../checkpoints_v3.sha256).
+
+---
+
 # Végső összevetés (2026-12-02): a régi hálók és az x–y hálók két 13 csatornás kiolvasáson
 
 ## Mit és hogyan vetettünk össze
