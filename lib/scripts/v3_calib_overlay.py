@@ -14,7 +14,7 @@ same plots, for the test showers (the network never saw them).
   (the same window for both estimators), low side and high side, and the core sigma / mu of each;
 - calib_tails.csv: the numbers behind it.
 
-    python lib/scripts/v3_calib_overlay.py [--species proton pion]
+    python lib/scripts/v3_calib_overlay.py [--species proton pion electron]
 Output: lib/readout/results/v3/figures/calib_overlay_<species>.png, calib_tails.png, lib/readout/results/v3/calib_tails.csv
 """
 
@@ -55,7 +55,7 @@ def robi_functions():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--species", nargs="+", default=["proton", "pion"])
+    ap.add_argument("--species", nargs="+", default=["proton", "pion", "electron"])
     a = ap.parse_args()
     R = robi_functions()
     import matplotlib
@@ -108,8 +108,10 @@ def main():
         fig, axes = plt.subplots(2, 4, figsize=(17, 7.5), sharex=True, constrained_layout=True)
         for ax, hi_e in zip(axes.flat, SHOW_BINS):
             s = t[t.bin == hi_e - 1]
+            top = 0
             for name, col in (("sum", "r"), ("60", "r_60"), ("hw1", "r_hw1")):
-                ax.hist(np.clip(s[col].values, 0, 2 - 1e-9), bins=edges, histtype="step", lw=1.6, color=COL[name], label=LAB[name])
+                h, _, _ = ax.hist(np.clip(s[col].values, 0, 2 - 1e-9), bins=edges, histtype="step", lw=1.6, color=COL[name], label=LAB[name])
+                top = max(top, h.max())
             g = R.core_gauss_fit(s.r.values)
             xx = np.linspace(0, 2, 400)
             bw = edges[1] - edges[0]
@@ -118,7 +120,7 @@ def main():
             ax.plot(xx, A * np.exp(-0.5 * ((xx - g["mu"]) / g["sigma"]) ** 2), color=COL["sum"], ls="--", lw=1.1)
             r = tab[(tab.species == sp) & (tab.E_high == hi_e)].iloc[0]
             ax.set_yscale("log")
-            ax.set_ylim(0.8, None)
+            ax.set_ylim(0.8, 3 * top)
             ax.set_title(f"{hi_e - 1}–{hi_e} GeV/c ({len(s):,} test showers)", fontsize=10)
             ax.text(0.02, 0.97, f"outside the sum's core ±3σ:\nsum {100 * (r.sum_low_tail + r.sum_high_tail):.1f} %, "
                     f"network {100 * (r['60_low_tail'] + r['60_high_tail']):.1f} %", transform=ax.transAxes, va="top", fontsize=8)
