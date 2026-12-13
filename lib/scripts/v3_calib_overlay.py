@@ -16,7 +16,8 @@ same plots, for the test showers (the network never saw them).
 - calib_tails_edge.csv: where the sum's low tail comes from: the share below the sum's core -3 sigma for showers whose
   energy lies within 5 towers of the detector edge (energy-weighted distance to the nearest position without a tower,
   as v3_reliability.py) and the rest, for the sum, the gradient-boosted trees on the longitudinal profile without x-y
-  information (v3_classic.py, 60 layers) and the 60-layer network.
+  information (v3_classic.py, 60 layers), the same trees that also get the shower's position (v3_classic.py
+  --with-position: energy-weighted x, y, radius, transverse rms, edge distance, theta_geo) and the 60-layer network.
 
     python lib/scripts/v3_calib_overlay.py [--species proton pion electron]
 Output: lib/readout/results/v3/figures/calib_overlay_<species>.png, calib_tails.png, lib/readout/results/v3/calib_tails.csv,
@@ -94,12 +95,15 @@ def main():
         data[sp] = t
         g = np.load(v.RES / "classic" / sp / "energy_gbdt_60_test.npz")
         tree = pd.Series(np.exp(g["out"]) / g["truth"], index=g["event_number"])
+        gx = np.load(v.RES / "classic" / sp / "energy_gbdtxy_60_test.npz")        # v3_classic.py --with-position
+        treexy = pd.Series(np.exp(gx["out"]) / gx["truth"], index=gx["event_number"])
         allev = np.load(v.DATA / sp / "event_number.npy")
         edge = pd.Series(np.load(v.CK / f"edge_{sp}.npy")[np.searchsorted(allev, t.index.values)], index=t.index)
         low = t.bin.map({k: (lambda q: q["mu"] - 3 * q["sigma"])(R.core_gauss_fit(s_.r.values)) for k, s_ in t.groupby("bin")})
         for gname, m in (("all", np.ones(len(t), bool)), ("edge < 5 towers", (edge < 5).values), ("edge >= 5 towers", (edge >= 5).values)):
             erows.append(dict(species=sp, group=gname, showers=int(m.sum()), sum_below=float(np.mean(t.r.values[m] < low.values[m])),
                               trees_below=float(np.mean(tree.loc[t.index].values[m] < low.values[m])),
+                              trees_position_below=float(np.mean(treexy.loc[t.index].values[m] < low.values[m])),
                               network_below=float(np.mean(t.r_60.values[m] < low.values[m])),
                               share_of_sum_tail=float(np.mean(m[t.r.values < low.values]))))
         print(f"{sp}: calibration {calib_text[sp]} (notebook, all {len(ev):,} events); "
