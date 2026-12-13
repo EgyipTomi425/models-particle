@@ -12,10 +12,15 @@ same plots, for the test showers (the network never saw them).
   (60 layers and hw#1), with the sum's core Gauss; log scale, so the tails are visible;
 - figure calib_tails.png: per 1-GeV/c bin, the share of showers outside the sum's core +-3 sigma window
   (the same window for both estimators), low side and high side, and the core sigma / mu of each;
-- calib_tails.csv: the numbers behind it.
+- calib_tails.csv: the numbers behind it;
+- calib_tails_edge.csv: where the sum's low tail comes from: the share below the sum's core -3 sigma for showers whose
+  energy lies within 5 towers of the detector edge (energy-weighted distance to the nearest position without a tower,
+  as v3_reliability.py) and the rest, for the sum, the gradient-boosted trees on the longitudinal profile without x-y
+  information (v3_classic.py, 60 layers) and the 60-layer network.
 
     python lib/scripts/v3_calib_overlay.py [--species proton pion electron]
-Output: lib/readout/results/v3/figures/calib_overlay_<species>.png, calib_tails.png, lib/readout/results/v3/calib_tails.csv
+Output: lib/readout/results/v3/figures/calib_overlay_<species>.png, calib_tails.png, lib/readout/results/v3/calib_tails.csv,
+calib_tails_edge.csv
 """
 
 import argparse
@@ -62,7 +67,7 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    rows, data, calib_text = [], {}, {}
+    rows, data, calib_text, erows = [], {}, {}, []
     for sp in a.species:
         ev = R.build_events(pd.read_parquet(str(CACHE).format(sp=sp)).set_index("event_number"), sp)
         raw = R.raw_response_table(ev)
@@ -87,6 +92,16 @@ def main():
         for ro in nets:
             t[f"r_{ro}"] = nets[ro].loc[common].values
         data[sp] = t
+        g = np.load(v.RES / "classic" / sp / "energy_gbdt_60_test.npz")
+        tree = pd.Series(np.exp(g["out"]) / g["truth"], index=g["event_number"])
+        allev = np.load(v.DATA / sp / "event_number.npy")
+        edge = pd.Series(np.load(v.CK / f"edge_{sp}.npy")[np.searchsorted(allev, t.index.values)], index=t.index)
+        low = t.bin.map({k: (lambda q: q["mu"] - 3 * q["sigma"])(R.core_gauss_fit(s_.r.values)) for k, s_ in t.groupby("bin")})
+        for gname, m in (("all", np.ones(len(t), bool)), ("edge < 5 towers", (edge < 5).values), ("edge >= 5 towers", (edge >= 5).values)):
+            erows.append(dict(species=sp, group=gname, showers=int(m.sum()), sum_below=float(np.mean(t.r.values[m] < low.values[m])),
+                              trees_below=float(np.mean(tree.loc[t.index].values[m] < low.values[m])),
+                              network_below=float(np.mean(t.r_60.values[m] < low.values[m])),
+                              share_of_sum_tail=float(np.mean(m[t.r.values < low.values]))))
         print(f"{sp}: calibration {calib_text[sp]} (notebook, all {len(ev):,} events); "
               f"{len(t):,} test showers in 1-80 GeV/c", flush=True)
         for k in range(1, 80):
@@ -102,6 +117,9 @@ def main():
             rows.append(row)
     tab = pd.DataFrame(rows)
     tab.to_csv(v.RES / "calib_tails.csv", index=False, float_format="%.6g")
+    et = pd.DataFrame(erows)
+    et.to_csv(v.RES / "calib_tails_edge.csv", index=False, float_format="%.6g")
+    print(et.to_string(index=False))
 
     edges = np.linspace(0, 2, 101)
     for sp, t in data.items():
