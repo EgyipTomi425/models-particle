@@ -73,6 +73,29 @@ A p̂/p − 1 σ68-a (teszt): összeg 19,39 / 19,05 / 7,90 %, fák 12,93 / 13,34
   egyenként széles szórással. A hálókat ln p-n Huber-veszteséggel tanítottuk.
 - Számok: [`calib_overcomp.csv`](results/v3/calib_overcomp.csv).
 
+## A becslők egymás mellett
+
+![becslők](results/v3/figures/methods_test.png)
+
+σ68 részecskénként az összes tesztzáporon (az ábrán 5 GeV/c-nként); a képlet a v3 6. fejezetének desztillált hw#1
+korrekciója az energiaösszegre, illetve θ_geo-ra; a fák a hw#1 hosszanti profilját használják, x–y információ nélkül.
+
+| | proton | pion | elektron |
+|---|---|---|---|
+| impulzus: energiaösszeg (kalibrált) | 19,39 % | 19,05 % | 7,90 % |
+| impulzus: energiaösszeg + képlet (hw#1) | 13,15 % | 14,37 % | 7,00 % |
+| impulzus: fák, hw#1 profil | 13,13 % | 13,55 % | 6,04 % |
+| impulzus: háló, hw#1 | 8,36 % | 8,71 % | 4,84 % |
+| impulzus: háló, 60 réteg | 7,68 % | 8,10 % | 4,41 % |
+| szög: θ_geo (energiaközéppont, háló nélkül) | 4,024 mrad | 3,448 mrad | 0,557 mrad |
+| szög: θ_geo + képlet (hw#1) | 2,299 mrad | 2,053 mrad | 0,481 mrad |
+| szög: háló, hw#1 | 1,197 mrad | 1,025 mrad | 0,331 mrad |
+| szög: háló, 60 réteg | 1,021 mrad | 0,861 mrad | 0,306 mrad |
+
+- A sorrend minden részecskénél és feladatnál ugyanaz: háló nélküli becslés, képlet, fák (impulzus), hw#1 háló,
+  60 rétegű háló. Protonimpulzusnál a képlet és a fák egyformák (13,15 és 13,13 %).
+- Szkript: [`v3_methods_fig.py`](../scripts/v3_methods_fig.py); 5 GeV/c-nként: [`methods_test.csv`](results/v3/methods_test.csv).
+
 ## Hová néznek a 60 rétegű hálók a zápor saját keretében
 
 ![pion](results/v3/figures/cam60_pion.png)
@@ -103,6 +126,7 @@ rétegek a játékosok, és egy rétegen belül definíció szerint az energiát
 python lib/scripts/v3_classic.py --with-position
 python lib/scripts/v3_calib_overlay.py                 # Robi notebookja és eseménytáblája kell hozzá (csak olvasás)
 python lib/scripts/v3_cam_60.py --species pion         # és proton, electron; a v3 dashboard-táblái kellenek hozzá
+python lib/scripts/v3_methods_fig.py
 ```
 
 ---

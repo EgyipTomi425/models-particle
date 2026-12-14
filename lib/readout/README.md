@@ -72,6 +72,29 @@ computed from the cells, no truth).
   one, with a wide spread. The networks were trained with a Huber loss on ln p.
 - Numbers: [`calib_overcomp.csv`](results/v3/calib_overcomp.csv).
 
+## The estimators side by side
+
+![estimators](results/v3/figures/methods_test.png)
+
+σ68 on all test showers of each species (per 5 GeV/c in the figure); the formula is the distilled hw#1 correction of
+section 6 of v3 on top of the energy sum or θ_geo; the trees use the hw#1 longitudinal profile without x-y information.
+
+| | proton | pion | electron |
+|---|---|---|---|
+| momentum: energy sum (calibrated) | 19.39 % | 19.05 % | 7.90 % |
+| momentum: energy sum + formula (hw#1) | 13.15 % | 14.37 % | 7.00 % |
+| momentum: trees, hw#1 profile | 13.13 % | 13.55 % | 6.04 % |
+| momentum: network, hw#1 | 8.36 % | 8.71 % | 4.84 % |
+| momentum: network, 60 layers | 7.68 % | 8.10 % | 4.41 % |
+| angle: θ_geo (energy centre, no network) | 4.024 mrad | 3.448 mrad | 0.557 mrad |
+| angle: θ_geo + formula (hw#1) | 2.299 mrad | 2.053 mrad | 0.481 mrad |
+| angle: network, hw#1 | 1.197 mrad | 1.025 mrad | 0.331 mrad |
+| angle: network, 60 layers | 1.021 mrad | 0.861 mrad | 0.306 mrad |
+
+- The order is the same for every species and task: the estimate without a network, the formula, the trees (momentum),
+  the hw#1 network, the 60-layer network. For proton momentum the formula and the trees are equal (13.15 and 13.13 %).
+- Script: [`v3_methods_fig.py`](../scripts/v3_methods_fig.py); per 5-GeV/c bin: [`methods_test.csv`](results/v3/methods_test.csv).
+
 ## Where the 60-layer networks look, in the shower's own frame
 
 ![pion](results/v3/figures/cam60_pion.png)
@@ -102,6 +125,7 @@ Shap-CAM has the layers as players and follows the energy within a layer by cons
 python lib/scripts/v3_classic.py --with-position
 python lib/scripts/v3_calib_overlay.py                 # needs Robi's notebook and event cache (read only)
 python lib/scripts/v3_cam_60.py --species pion         # and proton, electron; needs the dashboard tables of v3
+python lib/scripts/v3_methods_fig.py
 ```
 
 ---

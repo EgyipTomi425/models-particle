@@ -114,3 +114,4 @@ $PY lib/scripts/v3_symbolic.py --mode variants
 $PY lib/scripts/v3_classic.py --with-position
 $PY lib/scripts/v3_calib_overlay.py
 for sp in pion proton electron; do $PY lib/scripts/v3_cam_60.py --species $sp; done
+$PY lib/scripts/v3_methods_fig.py
