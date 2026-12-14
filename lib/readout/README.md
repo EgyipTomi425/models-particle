@@ -12,7 +12,8 @@ The calibration of Robi's notebook `calibration-v3.ipynb` (on the server, `/home
 notebook's own functions, unchanged: per 1-GeV/c bin a core Gauss fit of E_vis / E_true, a linear calibration
 E_reco = (E_vis − b) / a (pion a = 0.02948, b = −0.0128 GeV; electron a = 0.03363, b = −0.0098 GeV). For protons the
 notebook finds the linear fit not usable and divides by the core response of the true-momentum bin; this uses the true
-momentum and favours the sum. On top: p̂/p of the 60-layer and hw#1 networks on the same showers.
+momentum and favours the sum. The notebook fits its calibration on all events, the test showers included; this, too,
+can only favour the sum. On top: p̂/p of the 60-layer and hw#1 networks on the same showers.
 
 ![proton](results/v3/figures/calib_overlay_proton.png)
 ![pion](results/v3/figures/calib_overlay_pion.png)
@@ -35,7 +36,9 @@ Showers outside the sum's core ±3σ, all bins together (below / above; the same
 ## Where the low tail comes from, and what removes it
 
 Gradient-boosted trees with more and more information, against the 60-layer network (test showers): the share below the
-sum's core −3σ, for all showers and for those whose energy lies within 5 towers of the detector edge.
+sum's core −3σ, for all showers and for those whose energy lies within 5 towers of the detector edge (the
+energy-weighted lattice distance of the shower's cells to the nearest position without a tower, as in section 4.2 of v3;
+computed from the cells, no truth).
 
 | species | showers | sum | trees, longitudinal profile | trees, profile + position | network | share of the sum's low tail |
 |---|---|---|---|---|---|---|
@@ -78,7 +81,7 @@ proton, 2,431 pion and 2,614 electron showers. Frame: origin at the energy centr
 direction. Grad-CAM is shown relative to the energy deposit (red: more weight than the energy share). The regression
 Shap-CAM has the layers as players and follows the energy within a layer by construction, so it is shown per layer.
 
-| species | within a layer, Grad-CAM's mean distance from the axis − the energy's: momentum / angle | first 10 layers: energy / momentum Grad-CAM / angle Grad-CAM | layers 50–59 after the first: energy / momentum Grad-CAM / momentum Shap-CAM |
+| species | within a layer, Grad-CAM's mean distance from the axis − the energy's: momentum / angle | layers 0–9 from the shower's first layer: energy / momentum Grad-CAM / angle Grad-CAM | layers 50–59 from it: energy / momentum Grad-CAM / momentum Shap-CAM |
 |---|---|---|---|
 | proton | −6.8 mm / +18.2 mm | 22.0 % / 23.0 % / 38.7 % | 5.8 % / 10.8 % / 7.3 % |
 | pion | −2.0 mm / +18.9 mm | 20.7 % / 22.3 % / 37.6 % | 5.6 % / 10.6 % / 9.3 % |

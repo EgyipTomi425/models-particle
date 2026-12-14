@@ -12,7 +12,8 @@ Robi `calibration-v3.ipynb` notebookjának kalibrációja (a szerveren: `/home/u
 függvényeivel, változatlanul: 1 GeV/c-s binenként core-Gauss illesztés az E_vis / E_true-ra, lineáris kalibráció
 E_reco = (E_vis − b) / a (pion a = 0,02948, b = −0,0128 GeV; elektron a = 0,03363, b = −0,0098 GeV). Protonra a notebook
 a lineáris illesztést nem tartja használhatónak, és a valódi impulzus binjének core-válaszával oszt; ez a valódi
-impulzust felhasználja, így az összegnek kedvez. Erre kerül a 60 rétegű és a hw#1 háló p̂/p-je ugyanazokon a záporokon.
+impulzust felhasználja, így az összegnek kedvez. A notebook a kalibrációt az összes eseményen illeszti, a tesztzáporokat
+is beleértve; ez is csak az összegnek kedvezhet. Erre kerül a 60 rétegű és a hw#1 háló p̂/p-je ugyanazokon a záporokon.
 
 ![proton](results/v3/figures/calib_overlay_proton.png)
 ![pion](results/v3/figures/calib_overlay_pion.png)
@@ -37,7 +38,8 @@ az ablak):
 
 Egyre több információt kapó gradiens-boosted fák a 60 rétegű hálóval szemben (tesztzáporok): az összeg core-Gaussa
 alatt 3σ-nál távolabbi záporok aránya, az összes záporon és azokon, amelyek energiája 5 tornyon belül van a detektor
-szélétől.
+szélétől (a zápor celláinak energiával súlyozott rácstávolsága a legközelebbi torony nélküli helytől, mint a v3 4.2-ben; a
+cellákból számolva, igazság nélkül).
 
 | részecske | záporok | összeg | fák, hosszanti profil | fák, profil + hely | háló | az összeg alsó farkából |
 |---|---|---|---|---|---|---|
@@ -80,7 +82,7 @@ proton-, 2 431 pion- és 2 614 elektronzápor. Keret: az origó az első réteg 
 Grad-CAM a leadott energiához viszonyítva látszik (piros: az energiarészénél több súly). A regressziós Shap-CAM-ben a
 rétegek a játékosok, és egy rétegen belül definíció szerint az energiát követi, ezért rétegenként szerepel.
 
-| részecske | rétegen belül a Grad-CAM átlagos tengelytávolsága − az energiáé: impulzus / szög | első 10 réteg: energia / impulzus Grad-CAM / szög Grad-CAM | az első utáni 50–59. réteg: energia / impulzus Grad-CAM / impulzus Shap-CAM |
+| részecske | rétegen belül a Grad-CAM átlagos tengelytávolsága − az energiáé: impulzus / szög | a zápor első rétegétől számított 0–9. réteg: energia / impulzus Grad-CAM / szög Grad-CAM | ugyanígy az 50–59. réteg: energia / impulzus Grad-CAM / impulzus Shap-CAM |
 |---|---|---|---|
 | proton | −6,8 mm / +18,2 mm | 22,0 % / 23,0 % / 38,7 % | 5,8 % / 10,8 % / 7,3 % |
 | pion | −2,0 mm / +18,9 mm | 20,7 % / 22,3 % / 37,6 % | 5,6 % / 10,6 % / 9,3 % |
