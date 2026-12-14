@@ -1,0 +1,22 @@
+{
+ "energy|60|fp32": {
+  "batch": 512,
+  "engine_only_per_s": 39285.25487503598,
+  "end_to_end_per_s": 32879.55033140562,
+  "sigma68_trt": 8.097941919819975,
+  "sigma68_pytorch_fp32": 8.100546445058947,
+  "nan": 0,
+  "share_differing_1pct": 4.3333333333333334e-05,
+  "max_difference_pct": 2.1491585719641715
+ },
+ "energy|60|bf16": {
+  "batch": 512,
+  "engine_only_per_s": 28567.65965647876,
+  "end_to_end_per_s": 25069.09438520241,
+  "sigma68_trt": 8.119702705969733,
+  "sigma68_pytorch_fp32": 8.099960442124035,
+  "nan": 0,
+  "share_differing_1pct": 0.029543333333333335,
+  "max_difference_pct": 403.66504597588744
+ }
+}

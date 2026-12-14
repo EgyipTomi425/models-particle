@@ -42,7 +42,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from .net import mlp
-from .net3 import OFFSETS, DepthAttention, SliceConv, SparseFactorisedSegNet
+from .net3 import OFFSETS, DepthAttention, SliceConv, SparseFactorisedSegNet, size
 from .train import N_LAYERS
 
 Z_FIRST_MM, PITCH_MM = 3662.4, 20.5          # z of the front of the first layer and the layer pitch (as readout/oracle.py)
@@ -94,7 +94,7 @@ def encode(net, tb, pos):
     the slice id of every cell, the cells' x, y (m) and energy (MeV), the slices' energy-weighted centres cx, cy, the
     (B, C) mask of empty slices, and what the later x-y steps need (towers, depth and width, neighbours, channel groups)."""
     tw = tb["tower"]
-    B, C = int(tb["B"]), int(tb["C"])
+    B, C = size(tb["B"]), size(tb["C"])
     geo = torch.stack([tb["z"], tb["w"]], 1)
     x = pos[0][tb["tower_ix"][tw], tb["tower_iy"][tw]].float()          # tower position (m)
     y = pos[1][tb["tower_ix"][tw], tb["tower_iy"][tw]].float()
@@ -104,8 +104,9 @@ def encode(net, tb, pos):
     if net.per_channel and C != net.per_channel:
         raise ValueError(f"this model has filters for {net.per_channel} channels, the readout has {C}")
     conv_args = (ChannelGroups(tb["tok_c"], C),) if net.per_channel else ()
+    conv_kw = {} if net.per_channel else {"chan": (tb["tok_c"], tb["geo_c"])}      # SliceConv's inference fast path
     for xy in net.xy:
-        h = xy(h, nbr, geo, *conv_args)
+        h = xy(h, nbr, geo, *conv_args, **conv_kw)
     # CLS per slice: attention pooling over the cells of (event, channel)
     sid = tb["tok_b"] * C + tb["tok_c"]
     n_sl = B * C
@@ -162,7 +163,7 @@ class XYClsZNet(nn.Module):
 
     def forward(self, tb, pos, exists):
         h, ctx, sid, x, y, E, cx, cy, _, tw, geo, nbr, conv_args = encode(self, tb, pos)
-        B, C = int(tb["B"]), int(tb["C"])
+        B, C = size(tb["B"]), size(tb["C"])
         if self.use_pos:
             b = tb["tok_b"]
             Ee = E.new_zeros(B).index_add_(0, b, E).clamp_min(1e-12)
@@ -172,8 +173,9 @@ class XYClsZNet(nn.Module):
             h = h + self.fuse(torch.cat([h, ctx[sid], off], 1))
         else:
             h = h + self.fuse(torch.cat([h, ctx[sid]], 1))
-        h = self.depth(h, (tw, tb["tok_c"], int(tb["n_towers"]), C), geo)
-        h = self.xy_out(h, nbr, geo, *conv_args)
+        h = self.depth(h, (tw, tb["tok_c"], size(tb["n_towers"]), C), geo)
+        conv_kw = {} if self.per_channel else {"chan": (tb["tok_c"], tb["geo_c"])}
+        h = self.xy_out(h, nbr, geo, *conv_args, **conv_kw)
         if not self.use_slots:
             return self.head(h).squeeze(1)
         return self.slot_logit(h, tb, B)
@@ -232,7 +234,7 @@ class XYClsZReg(nn.Module):
 
     def forward(self, tb, pos, exists=None):
         h, ctx, sid, x, y, E, cx, cy, empty, tw, geo, nbr, conv_args = encode(self, tb, pos)
-        B, C = int(tb["B"]), int(tb["C"])
+        B, C = size(tb["B"]), size(tb["C"])
         ctx = ctx.view(B, C, self.d)
         att = self.pool(ctx).squeeze(-1).float().masked_fill(empty, -1e30).softmax(1)
         pooled = (att[..., None] * ctx.float()).sum(1)

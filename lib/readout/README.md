@@ -123,6 +123,102 @@ Shap-CAM has the layers as players and follows the energy within a layer by cons
 
 The exact 13-channel optimum of the overlap oracle on the 269,508 pion test pairs ([`v3_oracle_dp.py`](../scripts/v3_oracle_dp.py), [`oracle_dp_pion_test.json`](results/v3/oracle_dp_pion_test.json)): optimum 3 2 2 2 2 2 3 3 3 4 6 8 20 η 0.218, hw#1 0.242, near uniform 5 4 5 4 5 5 4 5 5 4 5 4 5 0.298, ePIC 7 0.453. The oracle measures how much a partition mixes the two showers' energies into one cell; it is not the networks' error (that is MAE_w60).
 
+## Inference speed: what limits it and how fast it gets
+
+**What is timed:** from the hit cells already in GPU memory to the network output, i.e. building the tokens from the
+cells, the neighbour search and the network. File reading and the host → GPU copy are not included. One H200, BF16
+autocast (as the networks run), a fixed random sample of 32,768 test showers (8,192 pairs for the segmentation), median
+of 3 passes after a warm-up. The test split is stored partly ordered by momentum, so its first showers are small; the
+earlier [`speed.json`](results/v3/speed.json) timed those, so its numbers are up to 23 % above those of the v3 code on
+the random sample (momentum and angle +1 to +23 %, segmentation −4 to +14 %). Accuracy is measured on the whole test
+split.
+
+**Where the time goes** ([`v3_stage_time.py`](../scripts/v3_stage_time.py), [`stage_time_pion.json`](results/v3/stage_time_pion.json);
+pion momentum network, batches of 2,048 showers):
+
+| step | 60 layers | 13 (hw#1) | 7 (ePIC 7) | 60 layers, after the 3 changes |
+|---|---|---|---|---|
+| x–y convolutions (3 blocks) | 79.5 % | 81.2 % | 80.5 % | 71.2 % |
+| slice tokens: pooling, slice sums | 8.3 % | 8.0 % | 8.2 % | 12.1 % |
+| cell-token MLP | 4.4 % | 4.5 % | 4.6 % | 6.4 % |
+| neighbour search | 3.2 % | 2.2 % | 2.0 % | 3.9 % |
+| z transformer (4 layers) | 2.9 % | 1.7 % | 1.8 % | 4.2 % |
+| token building from cells | 1.7 % | 2.3 % | 2.8 % | 2.1 % |
+| head | 0.0 % | 0.1 % | 0.1 % | 0.0 % |
+| total, µs per shower | 80.5 | 41.7 | 31.7 | 55.2 |
+
+The x–y convolutions take 80 % of the time, the z transformer 2–3 %: it works on one token per slice, the convolutions
+gather 9 neighbours × 96 numbers for every hit cell. The work is memory-bound: in the PyTorch profiler gathers,
+LayerNorms, element-wise steps and casts take 97 % of the GPU time and the matrix products 1.4 %, about 1 % of the
+H200's BF16 peak. A GPU with more arithmetic but less memory bandwidth does not help: an RTX 5090 has 1.8 TB/s against
+the H200's 4.8 TB/s, so about 2.5–3 RTX 5090 would match one H200 for these networks (an estimate from the bandwidth,
+not measured). One batch of 2,048 pion showers needs 8.5 GB of GPU memory with the changes below (19.9 GB before), so
+it fits a 32 GB card.
+
+**What was changed** (`FAST_INFERENCE` in [`net3.py`](../readout/net3.py); 2 and 3 only without gradients, 1 gives the
+same neighbour lists, so training is unchanged):
+1. the 3×3 neighbours by sorting the cells' keys and a binary search per offset, instead of a dense lattice per batch
+   (the same neighbour lists);
+2. the neighbour gather in BF16 with an appended zero row, instead of gathering in FP32 and multiplying by a mask;
+3. the depth/width modulation of the x–y filters (an MLP of z and w) once per channel instead of once per cell;
+
+then batches of 2,048 showers (256 pairs) instead of 512 (64), and `torch.compile` (`mode="max-autotune-no-cudagraphs"`,
+`dynamic=True`): PyTorch's compiler, which traces the network and fuses its many small memory-bound GPU kernels into a
+few generated (Triton) kernels. Nothing is converted to another format; the compiled network runs in the same Python
+process. [`v3_speed_opt.py`](../scripts/v3_speed_opt.py), [`speed_opt_<species>.json`](results/v3/speed_opt_pion.json).
+
+**Fastest version** (`torch.compile`, BF16): showers (pairs) per second, time per shower (pair), and the factor against
+the v3 code (batch 512 / 64):
+
+| | 60 layers | 13 (hw#1) | 7 (ePIC 7) | 7 (5/10/15) |
+|---|---|---|---|---|
+| proton, momentum | 68,140 (14.7 µs, 6.5×) | 125,960 (7.9 µs, 6.5×) | 160,192 (6.2 µs, 6.3×) | 155,745 (6.4 µs, 6.3×) |
+| proton, angle | 68,197 (14.7 µs, 6.5×) | 125,908 (7.9 µs, 6.5×) | 159,521 (6.3 µs, 6.3×) | 156,007 (6.4 µs, 6.3×) |
+| proton, segmentation (pair) | 4,632 (215.9 µs, 2.1×) | 10,789 (92.7 µs, 2.7×) | 13,575 (73.7 µs, 2.8×) | 13,377 (74.8 µs, 2.8×) |
+| pion, momentum | 76,503 (13.1 µs, 6.5×) | 141,299 (7.1 µs, 6.5×) | 177,842 (5.6 µs, 6.3×) | 172,490 (5.8 µs, 6.2×) |
+| pion, angle | 76,482 (13.1 µs, 6.5×) | 141,176 (7.1 µs, 6.4×) | 177,469 (5.6 µs, 6.3×) | 175,049 (5.7 µs, 6.3×) |
+| pion, segmentation (pair) | 5,161 (193.8 µs, 2.2×) | 11,908 (84.0 µs, 2.7×) | 14,874 (67.2 µs, 2.8×) | 14,653 (68.2 µs, 2.8×) |
+| electron, momentum | 232,432 (4.3 µs, 5.4×) | 373,548 (2.7 µs, 5.5×) | 471,165 (2.1 µs, 6.2×) | 451,156 (2.2 µs, 6.0×) |
+| electron, angle | 232,074 (4.3 µs, 5.4×) | 372,786 (2.7 µs, 5.5×) | 470,786 (2.1 µs, 6.3×) | 449,865 (2.2 µs, 6.0×) |
+| electron, segmentation (pair) | 19,916 (50.2 µs, 3.3×) | 32,369 (30.9 µs, 5.3×) | 36,912 (27.1 µs, 6.1×) | 36,440 (27.4 µs, 6.1×) |
+
+**The predictions do not change** (σ68 in % for momentum, in mrad for angle, MAE_w60 for the segmentation, whole test
+split):
+
+| 60 layers | v3 code | + 3 code changes | + torch.compile |
+|---|---|---|---|
+| proton, momentum | 7.71 % | 7.71 % | 7.72 % |
+| proton, angle | 1.026 mrad | 1.027 mrad | 1.026 mrad |
+| proton, segmentation (pair) | 0.1233 | 0.1233 | 0.1233 |
+| pion, momentum | 8.11 % | 8.12 % | 8.13 % |
+| pion, angle | 0.877 mrad | 0.876 mrad | 0.875 mrad |
+| pion, segmentation (pair) | 0.1089 | 0.1089 | 0.1089 |
+| electron, momentum | 4.42 % | 4.42 % | 4.42 % |
+| electron, angle | 0.306 mrad | 0.306 mrad | 0.306 mrad |
+| electron, segmentation (pair) | 0.0435 | 0.0435 | 0.0435 |
+
+Single showers move by BF16 rounding: two runs of the unchanged v3 code already differ by more than 1 % for 0.04 % of
+the pion showers (60 layers); the compiled network for 0.9 %, mostly showers whose momentum is off by a large factor in
+any version, and the compiled one is closer to the truth for half of them. In FP32 the compiled network gives the same
+momentum as the v3 code for every shower (σ68 8.096 % in both) and runs at 51,100 pion showers/s (60 layers).
+
+**C++ and TensorRT** (pion momentum, 60 layers; [`cpp_runs_pion.txt`](results/v3/cpp_runs_pion.txt)): all three
+are slower than `torch.compile` in Python, with the same accuracy.
+- The same compiler ahead of time, for C++ (AOTInductor): [`v3_export_aoti.py`](../scripts/v3_export_aoti.py) writes a
+  `.pt2` package with the token building, the neighbours and the network, [`cpp/v3_infer`](../cpp/v3_infer) loads it
+  with libtorch: 24,400 showers/s in FP32/TF32, σ68 7.98 % on 16,384 sample showers (PyTorch FP32: 7.99 %). In BF16 the
+  package compiles but fails at run time in the PyTorch 2.10 runtime (`aoti_torch_get_data_ptr`).
+- TensorRT 10.16 ([`v3_export_trt.py`](../scripts/v3_export_trt.py), [`cpp/v3_trt`](../cpp/v3_trt)): the network body
+  as ONNX → engine; token building and neighbour search stay in PyTorch (TensorRT has no sort or searchsorted), the
+  scatter sums run as TensorRT plugins. FP32: σ68 8.10 % on the whole test split (PyTorch FP32 8.10 %),
+  39,285 showers/s for the engine alone (C++ and Python alike), 32,880/s with the token building. BF16
+  (strongly typed, sums in FP32): σ68 8.12 %, 28,568/s. Letting TensorRT choose BF16 or FP16 per layer was
+  slower and wrong (σ68 9.4 %; NaN in FP16). Batches of 512: with 2,048 the FP32 engine ran out of GPU memory.
+
+The trees ([Echter_XGBoost](https://github.com/EgyipTomi425/Echter_XGBoost), 75–85 M rows/s on the H200) are a
+benchmark model (500 trees, 19 features), already close to the memory bandwidth; our physics trees
+([`v3_classic.py`](../scripts/v3_classic.py)) were not timed.
+
 ## Reproduction
 
 ```
@@ -130,6 +226,11 @@ python lib/scripts/v3_classic.py --with-position
 python lib/scripts/v3_calib_overlay.py                 # needs Robi's notebook and event cache (read only)
 python lib/scripts/v3_cam_60.py --species pion         # and proton, electron; needs the dashboard tables of v3
 python lib/scripts/v3_methods_fig.py
+python lib/scripts/v3_speed_opt.py --species pion          # and proton, electron: v3 code, 3 changes, torch.compile
+python lib/scripts/v3_stage_time.py --species pion        # GPU time per step
+python lib/scripts/v3_export_aoti.py --species pion --task energy --readout 60 --max-autotune --test-showers 16384
+lib/cpp/v3_infer/build.sh && lib/cpp/v3_infer/v3_infer lib/cache/v3/aoti/pion_energy_60.pt2 lib/cache/v3/aoti/test_pion_60 2048
+python lib/scripts/v3_export_trt.py --species pion --readout 60 --precision fp32 --dump   # needs TensorRT 10, see the script
 ```
 
 ---

@@ -1,0 +1,74 @@
+{
+ "60|original": {
+  "total_us": 80.46370212520871,
+  "per_shower_us": {
+   "token building": 1.3410178611853294,
+   "cell-token MLP": 3.5247098255370344,
+   "neighbour search": 2.590890641191176,
+   "x-y convolutions (3 blocks)": 63.9535268502576,
+   "z transformer (4 layers)": 2.3231160760458027,
+   "head": 0.0211629467230523,
+   "slice tokens: pooling, slice sums": 6.709278556237613
+  }
+ },
+ "60|fast": {
+  "total_us": 55.16723809497697,
+  "per_shower_us": {
+   "token building": 1.138984375367207,
+   "cell-token MLP": 3.5530491399445703,
+   "neighbour search": 2.1714107133448124,
+   "x-y convolutions (3 blocks)": 39.29757819111858,
+   "z transformer (4 layers)": 2.323995510648404,
+   "head": 0.02088392882017485,
+   "slice tokens: pooling, slice sums": 6.661337050640474
+  }
+ },
+ "hw1|original": {
+  "total_us": 41.73105316502707,
+  "per_shower_us": {
+   "token building": 0.9484620532020926,
+   "cell-token MLP": 1.8958460007395064,
+   "neighbour search": 0.9262723282777837,
+   "x-y convolutions (3 blocks)": 33.88768101909331,
+   "z transformer (4 layers)": 0.715609365475497,
+   "head": 0.021042410870515078,
+   "slice tokens: pooling, slice sums": 3.3361399374760885
+  }
+ },
+ "hw1|fast": {
+  "total_us": 28.91821227967739,
+  "per_shower_us": {
+   "token building": 0.9267455316148698,
+   "cell-token MLP": 1.883185252414218,
+   "neighbour search": 1.1845267810193556,
+   "x-y convolutions (3 blocks)": 20.83461159574134,
+   "z transformer (4 layers)": 0.7170424131410462,
+   "head": 0.021502232422270545,
+   "slice tokens: pooling, slice sums": 3.3505979494553424
+  }
+ },
+ "epic7|original": {
+  "total_us": 31.727370672992297,
+  "per_shower_us": {
+   "token building": 0.8892120427585074,
+   "cell-token MLP": 1.454218739776739,
+   "neighbour search": 0.6429062507647488,
+   "x-y convolutions (3 blocks)": 25.54989539619003,
+   "z transformer (4 layers)": 0.5826785761330809,
+   "head": 0.02143973220622034,
+   "slice tokens: pooling, slice sums": 2.587019818747649
+  }
+ },
+ "epic7|fast": {
+  "total_us": 22.084894989218032,
+  "per_shower_us": {
+   "token building": 0.8717410715429911,
+   "cell-token MLP": 1.4307232174490179,
+   "neighbour search": 0.913999999673771,
+   "x-y convolutions (3 blocks)": 15.744080367897238,
+   "z transformer (4 layers)": 0.5463415208006543,
+   "head": 0.021506696741978106,
+   "slice tokens: pooling, slice sums": 2.556502106797
+  }
+ }
+}

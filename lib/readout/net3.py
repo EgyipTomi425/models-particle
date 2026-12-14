@@ -22,6 +22,20 @@ from .towers import LATTICE
 
 OFFSETS = tuple((dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
 
+# Inference fast paths (particle issue #6; scripts/v3_speed_opt.py). They change how the network is run, not its weights:
+# - neighbours by a binary search over the sorted (event, x, y, channel) keys instead of a dense (B, C, 130, 130) int64
+#   grid (the same neighbour lists; used with and without gradients);
+# - SliceConv without gradients: the 3x3 neighbourhood gathered in the autocast precision with empty neighbours read from
+#   a zero row (the same values lin1 receives otherwise), and the depth-and-width modulation computed once per channel
+#   when the caller passes the channels (chan).
+# False: the code as it ran for the v3 results.
+FAST_INFERENCE = True
+
+
+def size(x):
+    """A count from a token batch as an int, left symbolic under torch.export (int() would fix it to the example's value)."""
+    return x if isinstance(x, (int, torch.SymInt)) else int(x)
+
 
 class DepthAttention(nn.Module):
     def __init__(self, d, heads=4):
@@ -51,9 +65,18 @@ class SliceConv(nn.Module):
         self.film = mlp(2, d, 2 * d)
         self.lin2 = nn.Linear(d, d)
 
-    def forward(self, h, nbr, geo):
+    def forward(self, h, nbr, geo, chan=None):
+        """chan: optional (channel of every token, (C, 2) depth and width of the channels), for the inference fast path."""
         idx, valid = nbr
         x = self.norm(h)
+        if FAST_INFERENCE and not torch.is_grad_enabled():
+            if torch.is_autocast_enabled(x.device.type):
+                x = x.to(torch.get_autocast_dtype(x.device.type))
+            T, d = x.shape
+            x = torch.cat([x, x.new_zeros(1, d)]).index_select(0, torch.where(valid, idx, T).reshape(-1)).reshape(T, -1)
+            f = self.film(chan[1]).index_select(0, chan[0]) if chan is not None else self.film(geo)
+            g, b = f.chunk(2, 1)
+            return h + self.lin2(F.silu(self.lin1(x) * (1 + g) + b))
         # index_select + mask instead of x[idx] with a shared zero row: the backward of x[idx] accumulates duplicate
         # indices with a sort-based kernel, which took 90 % of the step time when most neighbours were empty
         x = (torch.index_select(x, 0, idx.reshape(-1)).reshape(len(h), len(OFFSETS), -1) * valid[..., None]).reshape(len(h), -1)
@@ -76,8 +99,21 @@ class SparseFactorisedSegNet(nn.Module):
     def neighbours(tb, tw):
         """(T, 9) token index of the 3x3 lattice neighbours in the same event and channel (the token itself where the
         neighbour is empty) and the (T, 9) mask of occupied neighbours."""
-        B, C, T = int(tb["B"]), int(tb["C"]), len(tw)
+        B, C, T = size(tb["B"]), size(tb["C"]), tw.shape[0]
         tx, ty = tb["tower_ix"][tw] + 1, tb["tower_iy"][tw] + 1
+        if FAST_INFERENCE:
+            L = LATTICE + 2
+            b, c = tb["tok_b"], tb["tok_c"]
+            keys, order = torch.sort(((b * L + tx) * L + ty) * C + c)
+            own = torch.arange(T, device=tw.device)
+            cols = []
+            for dx, dy in OFFSETS:
+                q = ((b * L + tx + dx) * L + ty + dy) * C + c
+                i = torch.searchsorted(keys, q).clamp_max(T - 1)
+                cols.append(torch.where(keys[i] == q, order[i], -1))
+            idx = torch.stack(cols, 1)
+            valid = idx >= 0
+            return torch.where(valid, idx, own[:, None]), valid
         grid = torch.full((B, C, LATTICE + 2, LATTICE + 2), -1, dtype=torch.int64, device=tw.device)
         own = torch.arange(T, device=tw.device)
         grid[tb["tok_b"], tb["tok_c"], tx, ty] = own

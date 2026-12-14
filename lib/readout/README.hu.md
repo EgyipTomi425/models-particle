@@ -124,6 +124,101 @@ rétegek a játékosok, és egy rétegen belül definíció szerint az energiát
 
 Az átfedési orákulum pontos 13 csatornás optimuma a 269 508 pion tesztpáron ([`v3_oracle_dp.py`](../scripts/v3_oracle_dp.py), [`oracle_dp_pion_test.json`](results/v3/oracle_dp_pion_test.json)): optimum 3 2 2 2 2 2 3 3 3 4 6 8 20 η 0,218, hw#1 0,242, közel egyenletes 5 4 5 4 5 5 4 5 5 4 5 4 5 0,298, ePIC 7 0,453. Az orákulum azt méri, mennyire keveri egy felosztás a két zápor energiáját egy cellába; nem a hálók hibája (az a MAE_w60).
 
+## A hálók sebessége: mi korlátozza, és meddig gyorsítható
+
+**Mit mérünk:** a GPU memóriájában már ott lévő cellákból a háló kimenetéig: a tokenek felépítése a cellákból, a
+szomszédkeresés és a háló. A fájlolvasás és a host → GPU másolás nincs benne. Egy H200, bf16 autocast (ahogy a hálók
+futnak), a tesztzáporok egy rögzített véletlen mintája, 32 768 zápor (szegmentációnál 8 192 pár), 3 menet mediánja
+bemelegítés után. A tesztzáporok részben lendület szerint rendezve vannak tárolva, ezért az elsők kicsik; a korábbi
+[`speed.json`](results/v3/speed.json) ezeket mérte, ezért a számai legfeljebb 23 %-kal nagyobbak, mint a v3 kódé a
+véletlen mintán (lendület és szög +1 és +23 % között, szegmentáció −4 és +14 % között). A pontosságot a teljes
+tesztmintán mérjük.
+
+**Hová megy a GPU-idő** ([`v3_stage_time.py`](../scripts/v3_stage_time.py), [`stage_time_pion.json`](results/v3/stage_time_pion.json);
+pion lendületháló, 2 048 záporos batchek):
+
+| lépés | 60 réteg | 13 (hw#1) | 7 (ePIC 7) | 60 réteg, a 3 változtatás után |
+|---|---|---|---|---|
+| x–y konvolúciók (3 blokk) | 79,5 % | 81,2 % | 80,5 % | 71,2 % |
+| szelet-tokenek: összegzés, szeletösszegek | 8,3 % | 8,0 % | 8,2 % | 12,1 % |
+| cella-token MLP | 4,4 % | 4,5 % | 4,6 % | 6,4 % |
+| szomszédkeresés | 3,2 % | 2,2 % | 2,0 % | 3,9 % |
+| z transformer (4 réteg) | 2,9 % | 1,7 % | 1,8 % | 4,2 % |
+| tokenépítés a cellákból | 1,7 % | 2,3 % | 2,8 % | 2,1 % |
+| fej | 0,0 % | 0,1 % | 0,1 % | 0,0 % |
+| összesen, µs/zápor | 80,5 | 41,7 | 31,7 | 55,2 |
+
+Az x–y konvolúciók viszik az idő 80 %-át, a z transformer 2–3 %-ot: az szeletenként egy tokennel dolgozik, a
+konvolúció viszont minden cellához 9 szomszéd × 96 számot gyűjt össze. A munka memóriakorlátos: a PyTorch profilerben a
+gyűjtések, a LayerNormok, az elemenkénti lépések és a típuskonverziók a GPU-idő 97 %-át, a mátrixszorzások 1,4 %-át
+adják, ez a H200 bf16 csúcsteljesítményének kb. 1 %-a. Több számítási teljesítmény kevesebb sávszélességgel nem segít:
+egy RTX 5090 1,8 TB/s, a H200 4,8 TB/s, így ezekhez a hálókhoz kb. 2,5–3 RTX 5090 kellene egy H200 helyett (becslés a
+sávszélességből, nem mérés). Egy 2 048 pionzáporos batch a lenti változtatásokkal 8,5 GB GPU-memóriát kér (előtte
+19,9 GB), tehát elfér egy 32 GB-os kártyán.
+
+**Mit változtattunk** (`FAST_INFERENCE` a [`net3.py`](../readout/net3.py)-ban; a 2. és 3. csak gradiens nélkül, az 1.
+ugyanazokat a szomszédlistákat adja, így a tanítás változatlan):
+1. a 3×3 szomszédok a cellák kulcsainak rendezésével és eltolásonként bináris kereséssel, batchenként sűrű rács helyett
+   (ugyanazok a szomszédlisták);
+2. a szomszédok összegyűjtése bf16-ban, egy hozzáfűzött nullsorral, fp32-es gyűjtés és maszkkal szorzás helyett;
+3. az x–y szűrők mélység/szélesség szerinti modulációja (z és w MLP-je) csatornánként egyszer, nem cellánként;
+
+aztán 512 (64) helyett 2 048 záporos (256 páros) batchek, és `torch.compile` (`mode="max-autotune-no-cudagraphs"`,
+`dynamic=True`): a PyTorch fordítója, amely végigköveti a hálót, és a sok apró, memóriakorlátos GPU-kernelt néhány
+generált (Triton) kernellé vonja össze. Más formátumba nem alakítunk semmit; a lefordított háló ugyanabban a Python
+folyamatban fut. [`v3_speed_opt.py`](../scripts/v3_speed_opt.py), [`speed_opt_<részecske>.json`](results/v3/speed_opt_pion.json).
+
+**A leggyorsabb változat** (`torch.compile`, bf16): zápor (pár) másodpercenként, idő záporonként (páronként), és a
+szorzó a v3 kódhoz (512-es / 64-es batch) képest:
+
+| | 60 réteg | 13 (hw#1) | 7 (ePIC 7) | 7 (5/10/15) |
+|---|---|---|---|---|
+| proton, lendület | 68 140 (14,7 µs, 6,5×) | 125 960 (7,9 µs, 6,5×) | 160 192 (6,2 µs, 6,3×) | 155 745 (6,4 µs, 6,3×) |
+| proton, szög | 68 197 (14,7 µs, 6,5×) | 125 908 (7,9 µs, 6,5×) | 159 521 (6,3 µs, 6,3×) | 156 007 (6,4 µs, 6,3×) |
+| proton, szegmentáció (pár) | 4 632 (215,9 µs, 2,1×) | 10 789 (92,7 µs, 2,7×) | 13 575 (73,7 µs, 2,8×) | 13 377 (74,8 µs, 2,8×) |
+| pion, lendület | 76 503 (13,1 µs, 6,5×) | 141 299 (7,1 µs, 6,5×) | 177 842 (5,6 µs, 6,3×) | 172 490 (5,8 µs, 6,2×) |
+| pion, szög | 76 482 (13,1 µs, 6,5×) | 141 176 (7,1 µs, 6,4×) | 177 469 (5,6 µs, 6,3×) | 175 049 (5,7 µs, 6,3×) |
+| pion, szegmentáció (pár) | 5 161 (193,8 µs, 2,2×) | 11 908 (84,0 µs, 2,7×) | 14 874 (67,2 µs, 2,8×) | 14 653 (68,2 µs, 2,8×) |
+| elektron, lendület | 232 432 (4,3 µs, 5,4×) | 373 548 (2,7 µs, 5,5×) | 471 165 (2,1 µs, 6,2×) | 451 156 (2,2 µs, 6,0×) |
+| elektron, szög | 232 074 (4,3 µs, 5,4×) | 372 786 (2,7 µs, 5,5×) | 470 786 (2,1 µs, 6,3×) | 449 865 (2,2 µs, 6,0×) |
+| elektron, szegmentáció (pár) | 19 916 (50,2 µs, 3,3×) | 32 369 (30,9 µs, 5,3×) | 36 912 (27,1 µs, 6,1×) | 36 440 (27,4 µs, 6,1×) |
+
+**A becslések nem változnak** (lendület σ68 %-ban, szög mrad-ban, szegmentáció MAE_w60, teljes tesztminta):
+
+| 60 réteg | eredeti v3 kód | + 3 kódváltoztatás | + torch.compile |
+|---|---|---|---|
+| proton, lendület | 7,71 % | 7,71 % | 7,72 % |
+| proton, szög | 1,026 mrad | 1,027 mrad | 1,026 mrad |
+| proton, szegmentáció (pár) | 0,1233 | 0,1233 | 0,1233 |
+| pion, lendület | 8,11 % | 8,12 % | 8,13 % |
+| pion, szög | 0,877 mrad | 0,876 mrad | 0,875 mrad |
+| pion, szegmentáció (pár) | 0,1089 | 0,1089 | 0,1089 |
+| elektron, lendület | 4,42 % | 4,42 % | 4,42 % |
+| elektron, szög | 0,306 mrad | 0,306 mrad | 0,306 mrad |
+| elektron, szegmentáció (pár) | 0,0435 | 0,0435 | 0,0435 |
+
+Egyes záporok a bf16 kerekítése miatt mozdulnak: a változatlan v3 kód két futása már a pionzáporok 0,04 %-ánál
+1 %-nál többel eltér (60 réteg), a lefordított háló 0,9 %-nál; ezek nagyrészt olyan záporok, amelyek lendülete bármelyik
+változatban nagyon messze van, és felüknél a lefordított van közelebb az igazsághoz. fp32-ben a lefordított háló minden
+záporra ugyanazt a lendületet adja, mint a v3 kód (σ68 mindkettőben 8,096 %), és 51 100 pionzápor/s-mal fut (60 réteg).
+
+**C++ és TensorRT** (pion lendület, 60 réteg; [`cpp_runs_pion.txt`](results/v3/cpp_runs_pion.txt)): mindhárom lassabb,
+mint a `torch.compile` Pythonban, ugyanazzal a pontossággal.
+- Ugyanaz a fordító előre, C++-hoz (AOTInductor): a [`v3_export_aoti.py`](../scripts/v3_export_aoti.py) egy `.pt2`
+  csomagot ír a tokenépítéssel, a szomszédkereséssel és a hálóval, a [`cpp/v3_infer`](../cpp/v3_infer) libtorch-csal
+  tölti be: fp32/TF32-ben 24 400 zápor/s, σ68 7,98 % 16 384 mintazáporon (PyTorch fp32: 7,99 %). bf16-ban a csomag
+  lefordul, de futáskor hibát ad a PyTorch 2.10 futtatójában (`aoti_torch_get_data_ptr`).
+- TensorRT 10.16 ([`v3_export_trt.py`](../scripts/v3_export_trt.py), [`cpp/v3_trt`](../cpp/v3_trt)): a háló törzse
+  ONNX → engine; a tokenépítés és a szomszédkeresés PyTorchban marad (a TensorRT-ben nincs rendezés és searchsorted), a
+  szórásos összegzések TensorRT pluginként futnak. fp32: σ68 8,10 % a teljes tesztmintán (PyTorch fp32 8,10 %),
+  csak az engine 39 285 zápor/s (C++-ban és Pythonban ugyanannyi), a tokenépítéssel 32 880/s. bf16 (strongly
+  typed, az összegek fp32-ben): σ68 8,12 %, 28 568/s. Ha a TensorRT rétegenként maga választ bf16-ot vagy
+  fp16-ot, lassabb és rossz (σ68 9,4 %; fp16-ban NaN). 512-es batchek: 2 048-cal az fp32-es engine-nek nem volt elég a GPU-memória.
+
+A fák sebességét ([Echter_XGBoost](https://github.com/EgyipTomi425/Echter_XGBoost), 75–85 M sor/s a H200-on) egy
+benchmark modellen mérték (500 fa, 19 jellemző), és már közel van a memória-sávszélességhez; a mi fizikai fáinkat
+([`v3_classic.py`](../scripts/v3_classic.py)) nem mértük.
+
 ## Reprodukálás
 
 ```
@@ -131,6 +226,11 @@ python lib/scripts/v3_classic.py --with-position
 python lib/scripts/v3_calib_overlay.py                 # Robi notebookja és eseménytáblája kell hozzá (csak olvasás)
 python lib/scripts/v3_cam_60.py --species pion         # és proton, electron; a v3 dashboard-táblái kellenek hozzá
 python lib/scripts/v3_methods_fig.py
+python lib/scripts/v3_speed_opt.py --species pion          # és proton, electron: v3 kód, 3 változtatás, torch.compile
+python lib/scripts/v3_stage_time.py --species pion        # GPU-idő lépésenként
+python lib/scripts/v3_export_aoti.py --species pion --task energy --readout 60 --max-autotune --test-showers 16384
+lib/cpp/v3_infer/build.sh && lib/cpp/v3_infer/v3_infer lib/cache/v3/aoti/pion_energy_60.pt2 lib/cache/v3/aoti/test_pion_60 2048
+python lib/scripts/v3_export_trt.py --species pion --readout 60 --precision fp32 --dump   # TensorRT 10 kell hozzá, lásd a szkriptet
 ```
 
 ---
