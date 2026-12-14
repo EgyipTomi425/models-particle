@@ -13,6 +13,8 @@ same plots, for the test showers (the network never saw them).
 - figure calib_tails.png: per 1-GeV/c bin, the share of showers outside the sum's core +-3 sigma window
   (the same window for both estimators), low side and high side, and the core sigma / mu of each;
 - calib_tails.csv: the numbers behind it;
+- calib_overcomp.csv: the network's upper tail (which showers; the median sum response of them) and the network's
+  p/p_true for showers whose calibrated sum saw only a small part of the momentum (10/50/90 % quantiles);
 - calib_tails_edge.csv: where the sum's low tail comes from: the share below the sum's core -3 sigma for showers whose
   energy lies within 5 towers of the detector edge (energy-weighted distance to the nearest position without a tower,
   as v3_reliability.py) and the rest, for the sum, the gradient-boosted trees on the longitudinal profile without x-y
@@ -68,7 +70,7 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    rows, data, calib_text, erows = [], {}, {}, []
+    rows, data, calib_text, erows, orows = [], {}, {}, [], []
     for sp in a.species:
         ev = R.build_events(pd.read_parquet(str(CACHE).format(sp=sp)).set_index("event_number"), sp)
         raw = R.raw_response_table(ev)
@@ -106,6 +108,18 @@ def main():
                               trees_position_below=float(np.mean(treexy.loc[t.index].values[m] < low.values[m])),
                               network_below=float(np.mean(t.r_60.values[m] < low.values[m])),
                               share_of_sum_tail=float(np.mean(m[t.r.values < low.values]))))
+        # the network's upper tail: which showers, and the network's answer for showers whose sum saw little energy
+        high = t.bin.map({k: (lambda q: q["mu"] + 3 * q["sigma"])(R.core_gauss_fit(s_.r.values)) for k, s_ in t.groupby("bin")})
+        p_true = t.E_true.values
+        for gname, m in (("network above the sum's core +3 sigma", t.r_60.values > high.values), ("network p/p_true > 1.5", t.r_60.values > 1.5)):
+            orows.append(dict(species=sp, group=gname, showers=int(m.sum()), share=float(m.mean()), near_edge=float(np.mean(edge.values[m] < 5)),
+                              median_sum_r=float(np.median(t.r.values[m])), q10=np.nan, q50=np.nan, q90=np.nan, above_1_2=np.nan))
+        for lo_, hi_ in ((0, 0.3), (0.3, 0.6), (0.6, 0.8)):
+            m = (t.r.values >= lo_) & (t.r.values < hi_) & (p_true >= 20)
+            q10, q50, q90 = np.quantile(t.r_60.values[m], [0.1, 0.5, 0.9])
+            orows.append(dict(species=sp, group=f"p >= 20 GeV/c, sum r in [{lo_}, {hi_})", showers=int(m.sum()), share=float(m.mean()),
+                              near_edge=float(np.mean(edge.values[m] < 5)), median_sum_r=float(np.median(t.r.values[m])),
+                              q10=q10, q50=q50, q90=q90, above_1_2=float(np.mean(t.r_60.values[m] > 1.2))))
         print(f"{sp}: calibration {calib_text[sp]} (notebook, all {len(ev):,} events); "
               f"{len(t):,} test showers in 1-80 GeV/c", flush=True)
         for k in range(1, 80):
@@ -121,6 +135,7 @@ def main():
             rows.append(row)
     tab = pd.DataFrame(rows)
     tab.to_csv(v.RES / "calib_tails.csv", index=False, float_format="%.6g")
+    pd.DataFrame(orows).to_csv(v.RES / "calib_overcomp.csv", index=False, float_format="%.6g")
     et = pd.DataFrame(erows)
     et.to_csv(v.RES / "calib_tails_edge.csv", index=False, float_format="%.6g")
     print(et.to_string(index=False))
