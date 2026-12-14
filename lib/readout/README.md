@@ -1,5 +1,108 @@
 **English** | [Magyar](README.hu.md)
 
+# v4 (2026-12-14): additions for the conference slides (particle issue #6)
+
+No new networks: everything below uses the v3 networks and their test showers (1–80 GeV/c, 3,750 per 1-GeV/c bin, never
+seen in training). Scripts: [`v3_calib_overlay.py`](../scripts/v3_calib_overlay.py),
+[`v3_cam_60.py`](../scripts/v3_cam_60.py), [`v3_classic.py`](../scripts/v3_classic.py) `--with-position`.
+
+## The networks on the calibrated energy sum
+
+The calibration of Robi's notebook `calibration-v3.ipynb` (on the server, `/home/user/robi/analysis/`), run with the
+notebook's own functions, unchanged: per 1-GeV/c bin a core Gauss fit of E_vis / E_true, a linear calibration
+E_reco = (E_vis − b) / a (pion a = 0.02948, b = −0.0128 GeV; electron a = 0.03363, b = −0.0098 GeV). For protons the
+notebook finds the linear fit not usable and divides by the core response of the true-momentum bin; this uses the true
+momentum and favours the sum. On top: p̂/p of the 60-layer and hw#1 networks on the same showers.
+
+![proton](results/v3/figures/calib_overlay_proton.png)
+![pion](results/v3/figures/calib_overlay_pion.png)
+![electron](results/v3/figures/calib_overlay_electron.png)
+![tails](results/v3/figures/calib_tails.png)
+
+Showers outside the sum's core ±3σ, all bins together (below / above; the same window for every estimator):
+
+| species | sum | network, 60 layers | network, hw#1 |
+|---|---|---|---|
+| proton | 17.8 % / 0.2 % | 4.1 % / 2.9 % | 4.6 % / 2.9 % |
+| pion | 18.7 % / 0.1 % | 4.6 % / 4.1 % | 4.9 % / 4.3 % |
+| electron | 9.1 % / 0.0 % | 1.2 % / 1.1 % | 1.4 % / 1.2 % |
+
+- The sum's low tail grows with the momentum; the networks remove most of it. They have an upper tail that the sum
+  hardly has, mostly below 40 GeV/c.
+- The core width of the networks is smaller in every bin; above 70 GeV/c partly because of the training-range edge.
+- Per bin: [`calib_tails.csv`](results/v3/calib_tails.csv).
+
+## Where the low tail comes from, and what removes it
+
+Gradient-boosted trees with more and more information, against the 60-layer network (test showers): the share below the
+sum's core −3σ, for all showers and for those whose energy lies within 5 towers of the detector edge.
+
+| species | showers | sum | trees, longitudinal profile | trees, profile + position | network | share of the sum's low tail |
+|---|---|---|---|---|---|---|
+| proton | all | 17.8 % | 9.1 % | 5.0 % | 4.1 % | |
+| proton | within 5 towers of the edge | 60.8 % | 31.4 % | 15.4 % | 12.4 % | 85 % |
+| pion | all | 18.7 % | 9.8 % | 5.5 % | 4.6 % | |
+| pion | within 5 towers of the edge | 60.7 % | 32.8 % | 16.0 % | 13.2 % | 83 % |
+| electron | all | 9.1 % | 3.1 % | 1.7 % | 1.2 % | |
+| electron | within 5 towers of the edge | 32.6 % | 10.0 % | 7.0 % | 6.2 % | 68 % |
+
+σ68 of p̂/p − 1 (test): sum 19.39 / 19.05 / 7.90 %, trees 12.93 / 13.34 / 5.88 %, trees with the position 8.83 /
+9.27 / 4.85 %, network 7.68 / 8.10 / 4.41 % (proton / pion / electron).
+
+- **Trees, longitudinal profile:** gbdt_60 of section 2, no x-y information.
+- **Trees, profile + position:** the same features plus the energy-weighted x, y and radius, the transverse spread,
+  the edge distance and θ_geo (`gbdtxy_60`); no cell-level x-y shape.
+- **Reading:** the longitudinal profile halves the low tail. Most of the rest goes when the estimator knows where the
+  shower is and how close it is to the edge; the network learns that from the cells' tower positions without an edge
+  input. The network's further gain (proton: 5.0 % → 4.1 %, σ68 8.83 → 7.68 %) can come from the x-y shape it sees
+  through its convolutions; as the trees and the network also differ as models, this is an upper bound for that.
+- Numbers: [`calib_tails_edge.csv`](results/v3/calib_tails_edge.csv).
+
+## The networks' upper tail
+
+- p̂/p > 1.5: 2.0 % of the proton and 2.7 % of the pion showers; 91 % and 84 % of them lie within 5 towers of the edge,
+  and the sum saw a median of 11 % and 17 % of their momentum.
+- Showers with p ≥ 20 GeV/c whose sum saw less than 30 % (median about 5 %): the network's median p̂/p is 0.87 (proton)
+  and 0.86 (pion), its 10–90 % range about 0.45–1.42, and 18 % of them are above 1.2. Where the sum saw 60–80 %, the
+  range is about 0.78–1.15.
+- So the upper tail is mostly strongly leaking showers whose lost energy the network restores on average but, one by
+  one, with a wide spread. The networks were trained with a Huber loss on ln p.
+- Numbers: [`calib_overcomp.csv`](results/v3/calib_overcomp.csv).
+
+## Where the 60-layer networks look, in the shower's own frame
+
+![pion](results/v3/figures/cam60_pion.png)
+
+Contained showers (≥ 5 towers from the edge) of the test pairs, p 40–50 GeV/c, θ 20.5–21.5°, each shower alone: 2,194
+proton, 2,431 pion and 2,614 electron showers. Frame: origin at the energy centroid of the first layer, w along the true
+direction. Grad-CAM is shown relative to the energy deposit (red: more weight than the energy share). The regression
+Shap-CAM has the layers as players and follows the energy within a layer by construction, so it is shown per layer.
+
+| species | within a layer, Grad-CAM's mean distance from the axis − the energy's: momentum / angle | first 10 layers: energy / momentum Grad-CAM / angle Grad-CAM | layers 50–59 after the first: energy / momentum Grad-CAM / momentum Shap-CAM |
+|---|---|---|---|
+| proton | −6.8 mm / +18.2 mm | 22.0 % / 23.0 % / 38.7 % | 5.8 % / 10.8 % / 7.3 % |
+| pion | −2.0 mm / +18.9 mm | 20.7 % / 22.3 % / 37.6 % | 5.6 % / 10.6 % / 9.3 % |
+| electron | +10.6 mm / +2.5 mm | 78.8 % / 79.0 % / 76.1 % | – (electron showers end earlier) |
+
+- **Hadrons:** the momentum network follows the energy within a layer, slightly closer to the axis; its Grad-CAM gives
+  layers 50–59 about twice their energy share (Shap-CAM 1.3–1.7 times). The angle network looks farther from the axis (about +18 mm) and at the
+  first ten layers of the shower.
+- **Electrons:** the compact electron showers behave differently: the momentum network looks farther out than the
+  energy (+10.6 mm), the angle network hardly differs from it (+2.5 mm).
+- Grad-CAM shows what the output is sensitive to, not a causal decomposition.
+- Proton and electron: [`cam60_proton.png`](results/v3/figures/cam60_proton.png),
+  [`cam60_electron.png`](results/v3/figures/cam60_electron.png); numbers `cam60_<species>.csv`.
+
+## Reproduction
+
+```
+python lib/scripts/v3_classic.py --with-position
+python lib/scripts/v3_calib_overlay.py                 # needs Robi's notebook and event cache (read only)
+python lib/scripts/v3_cam_60.py --species pion         # and proton, electron; needs the dashboard tables of v3
+```
+
+---
+
 # v3 (2026-12-09): four readouts on the 2M datasets, x-y networks trained from scratch
 
 All numbers are on the locked test split, scored once; 193 independent checks pass

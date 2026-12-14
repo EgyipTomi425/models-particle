@@ -1,5 +1,110 @@
 [English](README.md) | **Magyar**
 
+# v4 (2026-12-14): kiegészítések a konferencia-diákhoz (particle issue #6)
+
+Új háló nincs: minden alább a v3 hálókat és azok tesztzáporait használja (1–80 GeV/c, 1 GeV/c-s binenként 3 750 zápor,
+a tanításban sosem szerepeltek). Szkriptek: [`v3_calib_overlay.py`](../scripts/v3_calib_overlay.py),
+[`v3_cam_60.py`](../scripts/v3_cam_60.py), [`v3_classic.py`](../scripts/v3_classic.py) `--with-position`.
+
+## A hálók a kalibrált energiaösszegen
+
+Robi `calibration-v3.ipynb` notebookjának kalibrációja (a szerveren: `/home/user/robi/analysis/`), a notebook saját
+függvényeivel, változatlanul: 1 GeV/c-s binenként core-Gauss illesztés az E_vis / E_true-ra, lineáris kalibráció
+E_reco = (E_vis − b) / a (pion a = 0,02948, b = −0,0128 GeV; elektron a = 0,03363, b = −0,0098 GeV). Protonra a notebook
+a lineáris illesztést nem tartja használhatónak, és a valódi impulzus binjének core-válaszával oszt; ez a valódi
+impulzust felhasználja, így az összegnek kedvez. Erre kerül a 60 rétegű és a hw#1 háló p̂/p-je ugyanazokon a záporokon.
+
+![proton](results/v3/figures/calib_overlay_proton.png)
+![pion](results/v3/figures/calib_overlay_pion.png)
+![elektron](results/v3/figures/calib_overlay_electron.png)
+![farkak](results/v3/figures/calib_tails.png)
+
+Az összeg core-Gaussának ±3σ ablakán kívüli záporok, az összes binre együtt (alatta / fölötte; minden becslőre ugyanaz
+az ablak):
+
+| részecske | összeg | háló, 60 réteg | háló, hw#1 |
+|---|---|---|---|
+| proton | 17,8 % / 0,2 % | 4,1 % / 2,9 % | 4,6 % / 2,9 % |
+| pion | 18,7 % / 0,1 % | 4,6 % / 4,1 % | 4,9 % / 4,3 % |
+| elektron | 9,1 % / 0,0 % | 1,2 % / 1,1 % | 1,4 % / 1,2 % |
+
+- Az összeg alsó farka az impulzussal nő; a hálók ennek nagy részét eltüntetik. Van viszont egy felső farkuk, amely az
+  összegnek alig van, főleg 40 GeV/c alatt.
+- A hálók core-szélessége minden binben kisebb; 70 GeV/c felett ez részben a tanítási tartomány szélének hatása.
+- Binenként: [`calib_tails.csv`](results/v3/calib_tails.csv).
+
+## Honnan jön az alsó farok, és mi tünteti el
+
+Egyre több információt kapó gradiens-boosted fák a 60 rétegű hálóval szemben (tesztzáporok): az összeg core-Gaussa
+alatt 3σ-nál távolabbi záporok aránya, az összes záporon és azokon, amelyek energiája 5 tornyon belül van a detektor
+szélétől.
+
+| részecske | záporok | összeg | fák, hosszanti profil | fák, profil + hely | háló | az összeg alsó farkából |
+|---|---|---|---|---|---|---|
+| proton | összes | 17,8 % | 9,1 % | 5,0 % | 4,1 % | |
+| proton | 5 tornyon belül a széltől | 60,8 % | 31,4 % | 15,4 % | 12,4 % | 85 % |
+| pion | összes | 18,7 % | 9,8 % | 5,5 % | 4,6 % | |
+| pion | 5 tornyon belül a széltől | 60,7 % | 32,8 % | 16,0 % | 13,2 % | 83 % |
+| elektron | összes | 9,1 % | 3,1 % | 1,7 % | 1,2 % | |
+| elektron | 5 tornyon belül a széltől | 32,6 % | 10,0 % | 7,0 % | 6,2 % | 68 % |
+
+A p̂/p − 1 σ68-a (teszt): összeg 19,39 / 19,05 / 7,90 %, fák 12,93 / 13,34 / 5,88 %, fák a hellyel 8,83 / 9,27 /
+4,85 %, háló 7,68 / 8,10 / 4,41 % (proton / pion / elektron).
+
+- **Fák, hosszanti profil:** a 2. fejezet gbdt_60 becslője, x–y információ nélkül.
+- **Fák, profil + hely:** ugyanezek a jellemzők, és mellettük az energiával súlyozott x, y és sugár, a keresztirányú
+  szélesség, a szél távolsága és θ_geo (`gbdtxy_60`); cellaszintű x–y alak nincs benne.
+- **Értelmezés:** a hosszanti profil kb. a felére csökkenti az alsó farkat. A maradék nagyobb része akkor tűnik el, ha a
+  becslő tudja, hol van a zápor és milyen közel a széléhez; a háló ezt a cellák tornyhelyéből tanulja meg, külön „szél”
+  bemenet nélkül. A háló további javulása (proton: 5,0 % → 4,1 %, σ68 8,83 → 7,68 %) jöhet a konvolúciókkal látott x–y
+  alakból; mivel a fák és a háló modelltípusban is különböznek, ez erre csak felső becslés.
+- Számok: [`calib_tails_edge.csv`](results/v3/calib_tails_edge.csv).
+
+## A hálók felső farka
+
+- p̂/p > 1,5: a protonzáporok 2,0 %-a, a pionzáporok 2,7 %-a; ezek 91 %-a, illetve 84 %-a 5 tornyon belül van a széltől,
+  és az összeg mediánban az impulzusuk 11 %-át, illetve 17 %-át látta.
+- A p ≥ 20 GeV/c záporok közül azoknál, amelyeknél az összeg 30 %-nál kevesebbet látott (mediánban kb. 5 %-ot), a háló
+  medián p̂/p-je 0,87 (proton), illetve 0,86 (pion), a 10–90 %-os tartomány kb. 0,45–1,42, és 18 %-uk 1,2 fölött van.
+  Ahol az összeg 60–80 %-ot látott, ott a tartomány kb. 0,78–1,15.
+- A felső farok tehát főleg erősen szivárgó záporokból áll, amelyek elveszett energiáját a háló átlagban visszaadja, de
+  egyenként széles szórással. A hálókat ln p-n Huber-veszteséggel tanítottuk.
+- Számok: [`calib_overcomp.csv`](results/v3/calib_overcomp.csv).
+
+## Hová néznek a 60 rétegű hálók a zápor saját keretében
+
+![pion](results/v3/figures/cam60_pion.png)
+
+A tesztpárok bent maradó (a széltől ≥ 5 torony) záporai, p 40–50 GeV/c, θ 20,5–21,5°, mindegyik zápor egyedül: 2 194
+proton-, 2 431 pion- és 2 614 elektronzápor. Keret: az origó az első réteg energiaközéppontja, w a valódi irány. A
+Grad-CAM a leadott energiához viszonyítva látszik (piros: az energiarészénél több súly). A regressziós Shap-CAM-ben a
+rétegek a játékosok, és egy rétegen belül definíció szerint az energiát követi, ezért rétegenként szerepel.
+
+| részecske | rétegen belül a Grad-CAM átlagos tengelytávolsága − az energiáé: impulzus / szög | első 10 réteg: energia / impulzus Grad-CAM / szög Grad-CAM | az első utáni 50–59. réteg: energia / impulzus Grad-CAM / impulzus Shap-CAM |
+|---|---|---|---|
+| proton | −6,8 mm / +18,2 mm | 22,0 % / 23,0 % / 38,7 % | 5,8 % / 10,8 % / 7,3 % |
+| pion | −2,0 mm / +18,9 mm | 20,7 % / 22,3 % / 37,6 % | 5,6 % / 10,6 % / 9,3 % |
+| elektron | +10,6 mm / +2,5 mm | 78,8 % / 79,0 % / 76,1 % | – (az elektronzáporok korábban véget érnek) |
+
+- **Hadronok:** az impulzusháló rétegen belül az energiát követi, kicsit közelebb a tengelyhez; a Grad-CAM-je az 50–59.
+  rétegnek az energiarészük kb. kétszeresét adja (a Shap-CAM 1,3–1,7-szeresét). A szögháló a tengelytől távolabb
+  (kb. +18 mm) és a zápor első tíz rétegére néz.
+- **Elektronok:** a kompakt elektronzáporoknál más a kép: az impulzusháló az energiánál kijjebb néz (+10,6 mm), a
+  szögháló alig tér el tőle (+2,5 mm).
+- A Grad-CAM azt mutatja, mire érzékeny a kimenet, nem oksági felbontás.
+- Proton és elektron: [`cam60_proton.png`](results/v3/figures/cam60_proton.png),
+  [`cam60_electron.png`](results/v3/figures/cam60_electron.png); számok: `cam60_<részecske>.csv`.
+
+## Reprodukálás
+
+```
+python lib/scripts/v3_classic.py --with-position
+python lib/scripts/v3_calib_overlay.py                 # Robi notebookja és eseménytáblája kell hozzá (csak olvasás)
+python lib/scripts/v3_cam_60.py --species pion         # és proton, electron; a v3 dashboard-táblái kellenek hozzá
+```
+
+---
+
 # v3 (2026-12-09): négy kiolvasás a 2M-os adathalmazokon, nulláról tanított x–y hálókkal
 
 Minden szám a zárolt teszthalmazon van, egyszer kiértékelve; 193 független ellenőrzés fut le hibátlanul

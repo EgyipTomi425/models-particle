@@ -108,3 +108,9 @@ $PY lib/scripts/v3_symbolic.py --species proton --loss L1 --feature-set front --
 $PY lib/scripts/v3_symbolic.py --mode sparse --species proton                                   # sparse library, squared loss
 $PY lib/scripts/v3_symbolic.py --mode sparse --species proton --tasks energy --robust --tag _iterE   # ... Huber loss
 $PY lib/scripts/v3_symbolic.py --mode variants
+
+# 13. v4 (particle issue #6): the networks on the calibrated energy sum of Robi's calibration-v3 notebook (read only),
+#     trees that also know the shower's position, and where the 60-layer networks look in the shower frame
+$PY lib/scripts/v3_classic.py --with-position
+$PY lib/scripts/v3_calib_overlay.py
+for sp in pion proton electron; do $PY lib/scripts/v3_cam_60.py --species $sp; done
