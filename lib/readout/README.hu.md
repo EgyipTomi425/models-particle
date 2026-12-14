@@ -120,6 +120,10 @@ rétegek a játékosok, és egy rétegen belül definíció szerint az energiát
 - Proton és elektron: [`cam60_proton.png`](results/v3/figures/cam60_proton.png),
   [`cam60_electron.png`](results/v3/figures/cam60_electron.png); számok: `cam60_<részecske>.csv`.
 
+## Az orákulum optimuma a v3 párokon
+
+Az átfedési orákulum pontos 13 csatornás optimuma a 269 508 pion tesztpáron ([`v3_oracle_dp.py`](../scripts/v3_oracle_dp.py), [`oracle_dp_pion_test.json`](results/v3/oracle_dp_pion_test.json)): optimum 3 2 2 2 2 2 3 3 3 4 6 8 20 η 0,218, hw#1 0,242, közel egyenletes 5 4 5 4 5 5 4 5 5 4 5 4 5 0,298, ePIC 7 0,453. Az orákulum azt méri, mennyire keveri egy felosztás a két zápor energiáját egy cellába; nem a hálók hibája (az a MAE_w60).
+
 ## Reprodukálás
 
 ```

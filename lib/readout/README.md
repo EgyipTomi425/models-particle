@@ -119,6 +119,10 @@ Shap-CAM has the layers as players and follows the energy within a layer by cons
 - Proton and electron: [`cam60_proton.png`](results/v3/figures/cam60_proton.png),
   [`cam60_electron.png`](results/v3/figures/cam60_electron.png); numbers `cam60_<species>.csv`.
 
+## The oracle optimum on the v3 pairs
+
+The exact 13-channel optimum of the overlap oracle on the 269,508 pion test pairs ([`v3_oracle_dp.py`](../scripts/v3_oracle_dp.py), [`oracle_dp_pion_test.json`](results/v3/oracle_dp_pion_test.json)): optimum 3 2 2 2 2 2 3 3 3 4 6 8 20 η 0.218, hw#1 0.242, near uniform 5 4 5 4 5 5 4 5 5 4 5 4 5 0.298, ePIC 7 0.453. The oracle measures how much a partition mixes the two showers' energies into one cell; it is not the networks' error (that is MAE_w60).
+
 ## Reproduction
 
 ```
