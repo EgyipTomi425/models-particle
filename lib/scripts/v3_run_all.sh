@@ -115,3 +115,4 @@ $PY lib/scripts/v3_classic.py --with-position
 $PY lib/scripts/v3_calib_overlay.py
 for sp in pion proton electron; do $PY lib/scripts/v3_cam_60.py --species $sp; done
 $PY lib/scripts/v3_methods_fig.py
+$PY lib/scripts/v3_oracle_dp.py --species pion --split test --workers 8      # the exact 13-channel oracle optimum (slide "13 channels out of 60 layers")
