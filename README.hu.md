@@ -42,6 +42,20 @@ Részecskénként egy eredménymappa, mindegyikben `summary.md` (összefoglaló 
 A fő táblák és az értelmezés a [lib/README.hu.md](lib/README.hu.md) „Eredmények” és „Új részecske-adathalmazok és eredmények”
 fejezetében vannak, a magyarázatok ellenőrzése a `lib/docs/audit-2026-11-08/` mappában.
 
+## Kiolvasási vizsgálat, x–y hálók és konferenciaanyag (v2–v4)
+
+A repó második része, a [`lib/readout/`](lib/readout/README.hu.md) mappában: melyik 13 (vagy 7) kiolvasási csatornát
+érdemes az LFHCal 60 rétegéből összeállítani, x–y hálók a két zápor szegmentációjára, a lendületre és a szögre minden
+kiolvasással, és az AI4EIC-diák anyaga (particle issue #3 és #6). Leírás és minden szám: [lib/readout/README.hu.md](lib/readout/README.hu.md)
+(a legújabb elöl).
+
+| release | tartalom |
+|---|---|
+| [v4_2026_12](https://github.com/EgyipTomi425/models-particle/releases/tag/v4_2026_12) | kiegészítések a konferenciához (#6): a hálók a kalibrált energiaösszegen, a becslők egymás mellett, hová néznek a hálók, a pontos orákulum-optimum, a hálók sebessége (torch.compile, C++, TensorRT); a diasorok |
+| [v3_2026_12](https://github.com/EgyipTomi425/models-particle/releases/tag/v3_2026_12) | négy kiolvasás (60 réteg, hw#1, ePIC 7, 5/10/15) a 2M-os adatokon, nulláról tanított x–y hálók: checkpointok és eseményenkénti eredmények |
+| [v2_2026_12](https://github.com/EgyipTomi425/models-particle/releases/tag/v2_2026_12) | a #3-as kiolvasási vizsgálat (orákulum, felosztások) és az első x–y hálók |
+| [v1_2026_11](https://github.com/EgyipTomi425/models-particle/releases/tag/v1_2026_11) | a fenti 9 kaloriméter-modell (3 feladat × 3 koordináta-rendszer) |
+
 ## Nagy fájlok: GitHub Release
 
 A betanított modellek (elektron, müon, pion: 9–9 checkpoint, egyenként ~20 MB) és a nagy magyarázó ábrák (Grad-CAM- és

@@ -43,6 +43,20 @@ The main tables and their interpretation are in the "Results" and "New particle 
 [lib/README.md](lib/README.md); the audit of the explanations is in `lib/docs/audit-2026-11-08/`. The generated `summary.md` files are in
 Hungarian.
 
+## Readout study, x–y networks and conference material (v2–v4)
+
+The second part of the repository, in [`lib/readout/`](lib/readout/README.md): which 13 (or 7) readout channels to
+build from the 60 LFHCal layers, x–y networks for two-shower segmentation, momentum and angle on every readout, and the
+material for the AI4EIC slides (particle issues #3 and #6). Description and all numbers: [lib/readout/README.md](lib/readout/README.md)
+(newest first).
+
+| release | content |
+|---|---|
+| [v4_2026_12](https://github.com/EgyipTomi425/models-particle/releases/tag/v4_2026_12) | conference additions (issue #6): the networks on the calibrated energy sum, the estimators side by side, where the networks look, the exact oracle optimum, inference speed (torch.compile, C++, TensorRT); the slide decks |
+| [v3_2026_12](https://github.com/EgyipTomi425/models-particle/releases/tag/v3_2026_12) | four readouts (60 layers, hw#1, ePIC 7, 5/10/15) on the 2M datasets, x–y networks trained from scratch: checkpoints and per-event results |
+| [v2_2026_12](https://github.com/EgyipTomi425/models-particle/releases/tag/v2_2026_12) | issue #3 readout study (oracle, partitions) and the first x–y networks |
+| [v1_2026_11](https://github.com/EgyipTomi425/models-particle/releases/tag/v1_2026_11) | the 9 calorimeter models above (3 tasks × 3 coordinate systems) |
+
 ## Large files: GitHub release
 
 The trained models (electron, muon, pion: 9 checkpoints each, ~20 MB per checkpoint) and the large explanation figures (Grad-CAM and
