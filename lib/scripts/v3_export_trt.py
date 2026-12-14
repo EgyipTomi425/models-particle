@@ -1,10 +1,11 @@
 """A v3 momentum network body as a TensorRT engine (ONNX -> TensorRT 10), checked on the whole test split.
 
 The body is everything after the token building and the neighbour search (cell tokens, the three x-y blocks, the slice
-tokens, the z transformer, the head); those two steps stay in PyTorch (TensorRT has no sort/unique/searchsorted). The
-body is XYClsZReg.forward written on plain tensors, with two changes TensorRT needs and that compute the same thing:
-index_add becomes scatter_add (ScatterElements with add runs as a TensorRT plugin; ScatterND with a reduction is not
-supported), and hypot becomes sqrt(x^2 + y^2) (no ONNX export of hypot).
+tokens, the z transformer, the head); those two steps stay in PyTorch (TensorRT 10 has no searchsorted or unique layer,
+and its TopK sorts at most 3,840 values). The body is XYClsZReg.forward written on plain tensors, with two changes
+TensorRT needs and that compute the same thing: index_add becomes scatter_add (ScatterElements with add runs as a
+TensorRT plugin; ScatterND with a reduction is not supported), and hypot becomes sqrt(x^2 + y^2) (no ONNX export of
+hypot).
 
   --precision fp32: an FP32 network, TF32 matrix products allowed.
   --precision bf16: exported under BF16 autocast as the networks run in PyTorch, built as a strongly typed network (so
@@ -139,7 +140,8 @@ def main():
     ap.add_argument("--species", default="pion", choices=("proton", "pion", "electron"))
     ap.add_argument("--readout", default="60")
     ap.add_argument("--precision", default="fp32", choices=("fp32", "bf16"))
-    ap.add_argument("--batch", type=int, default=512, help="showers per batch (2048 in FP32 needs > 40 GB of memory)")
+    ap.add_argument("--batch", type=int, default=512,
+                    help="showers per batch (with 2048 the FP32 engine failed to allocate its GPU memory at run time)")
     ap.add_argument("--dump", action="store_true", help="also write the inputs of 16,384 sample showers for lib/cpp/v3_trt")
     a = ap.parse_args()
     import tensorrt as trt

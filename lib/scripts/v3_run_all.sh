@@ -121,10 +121,13 @@ $PY lib/scripts/v3_oracle_dp.py --species pion --split test --workers 8      # t
 #     per step, and the C++ (AOTInductor) and TensorRT versions of the pion momentum network (60 layers)
 for sp in pion proton electron; do $PY lib/scripts/v3_speed_opt.py --species $sp; done
 $PY lib/scripts/v3_stage_time.py --species pion
+$PY lib/scripts/v3_profile.py --species pion           # kernel types, share of the BF16 peak, batch memory
+$PY lib/scripts/v3_speed_precision.py --species pion   # per shower: v3 code against compiled, BF16 / FP32 / TF32
 $PY lib/scripts/v3_export_aoti.py --species pion --task energy --readout 60 --max-autotune --test-showers 16384
-lib/cpp/v3_infer/build.sh
+PY=$PY lib/cpp/v3_infer/build.sh
 for bs in 2048 4096 8192; do lib/cpp/v3_infer/v3_infer lib/cache/v3/aoti/pion_energy_60.pt2 lib/cache/v3/aoti/test_pion_60 $bs; done
-# TensorRT 10 for Python and the headers of the matching NVIDIA/TensorRT release are needed (see v3_export_trt.py, build.sh)
+# TensorRT 10 for Python and the headers of the matching NVIDIA/TensorRT release are needed (see v3_export_trt.py);
+# build.sh needs TRT_LIBS (the directory of libnvinfer.so.10) and TRT_INCLUDE (the directory of NvInfer.h)
 for prec in fp32 bf16; do $PY lib/scripts/v3_export_trt.py --species pion --readout 60 --precision $prec --dump; done
 lib/cpp/v3_trt/build.sh
 for prec in fp32 bf16; do lib/cpp/v3_trt/v3_trt lib/cache/v3/trt/pion_energy_60_$prec.engine lib/cache/v3/trt/cpp_pion_energy_60_$prec; done

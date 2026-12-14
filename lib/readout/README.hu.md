@@ -2,8 +2,9 @@
 
 # v4 (2026-12-14): kiegészítések a konferencia-diákhoz (particle issue #6)
 
-Új háló nincs: minden alább a v3 hálókat és azok tesztzáporait használja (1–80 GeV/c, 1 GeV/c-s binenként 3 750 zápor,
-a tanításban sosem szerepeltek). Szkriptek: [`v3_calib_overlay.py`](../scripts/v3_calib_overlay.py),
+Új háló nincs: minden alább a v3 hálókat és azok tesztzáporait használja, amelyek a tanításban sosem szerepeltek:
+részecskénként mind a 300 000-et (0–80 GeV/c), ha a fejezet mást nem mond; a kalibrációs összevetés a notebook
+tartományát, az 1 és 80 GeV/c közötti 296 250 záport (1 GeV/c-s binenként 3 750). Szkriptek: [`v3_calib_overlay.py`](../scripts/v3_calib_overlay.py),
 [`v3_cam_60.py`](../scripts/v3_cam_60.py), [`v3_classic.py`](../scripts/v3_classic.py) `--with-position`.
 
 ## A hálók a kalibrált energiaösszegen
@@ -148,13 +149,15 @@ pion lendületháló, 2 048 záporos batchek):
 | fej | 0,0 % | 0,1 % | 0,1 % | 0,0 % |
 | összesen, µs/zápor | 80,5 | 41,7 | 31,7 | 55,2 |
 
-Az x–y konvolúciók viszik az idő 80 %-át, a z transformer 2–3 %-ot: az szeletenként egy tokennel dolgozik, a
-konvolúció viszont minden cellához 9 szomszéd × 96 számot gyűjt össze. A munka memóriakorlátos: a PyTorch profilerben a
-gyűjtések, a LayerNormok, az elemenkénti lépések és a típuskonverziók a GPU-idő 97 %-át, a mátrixszorzások 1,4 %-át
-adják, ez a H200 bf16 csúcsteljesítményének kb. 1 %-a. Több számítási teljesítmény kevesebb sávszélességgel nem segít:
+Az x–y konvolúciók viszik az idő 80 %-át, a z transformer 2–3 %-ot: az szeletenként egy tokennel dolgozik, a konvolúció
+viszont minden cellához 9 szomszéd × 96 számot gyűjt össze. A munka memóriakorlátos: a PyTorch profilerben a v3 kóddal a
+gyűjtések, a LayerNormok, az elemenkénti lépések és a típuskonverziók a GPU-idő 94 %-át, a mátrixszorzások 6 %-át adják
+(záporonként 824 MFLOP, a H200 bf16 csúcsteljesítményének 1,0 %-a); a lenti változtatások és a `torch.compile` után a
+mátrixszorzások, részben a gyűjtéssel összevonva, a csúcs 6 %-át érik el ([`v3_profile.py`](../scripts/v3_profile.py),
+[`profile_pion.json`](results/v3/profile_pion.json)). Több számítási teljesítmény kevesebb sávszélességgel nem segít:
 egy RTX 5090 1,8 TB/s, a H200 4,8 TB/s, így ezekhez a hálókhoz kb. 2,5–3 RTX 5090 kellene egy H200 helyett (becslés a
-sávszélességből, nem mérés). Egy 2 048 pionzáporos batch a lenti változtatásokkal 8,5 GB GPU-memóriát kér (előtte
-19,9 GB), tehát elfér egy 32 GB-os kártyán.
+sávszélességből, nem mérés). Egy 2 048 pionzáporos batch a v3 kóddal 21,3 GB GPU-memóriát kér, a lenti három
+változtatással 8,6 GB-ot, lefordítva 7,4 GB-ot, tehát elfér egy 32 GB-os kártyán.
 
 **Mit változtattunk** (`FAST_INFERENCE` a [`net3.py`](../readout/net3.py)-ban; a 2. és 3. csak gradiens nélkül, az 1.
 ugyanazokat a szomszédlistákat adja, így a tanítás változatlan):
@@ -183,6 +186,10 @@ szorzó a v3 kódhoz (512-es / 64-es batch) képest:
 | elektron, szög | 232 074 (4,3 µs, 5,4×) | 372 786 (2,7 µs, 5,5×) | 470 786 (2,1 µs, 6,3×) | 449 865 (2,2 µs, 6,0×) |
 | elektron, szegmentáció (pár) | 19 916 (50,2 µs, 3,3×) | 32 369 (30,9 µs, 5,3×) | 36 912 (27,1 µs, 6,1×) | 36 440 (27,4 µs, 6,1×) |
 
+Hálónként egy futás. A későbbi futások ugyanezen a megosztott gépen 3–7 %-kal lassabbak voltak (pion lendület és szög,
+60 réteg: [`profile_pion.json`](results/v3/profile_pion.json), [`speed_precision_pion.json`](results/v3/speed_precision_pion.json)),
+egy 27 %-kal.
+
 **A becslések nem változnak** (lendület σ68 %-ban, szög mrad-ban, szegmentáció MAE_w60, teljes tesztminta):
 
 | 60 réteg | eredeti v3 kód | + 3 kódváltoztatás | + torch.compile |
@@ -197,10 +204,20 @@ szorzó a v3 kódhoz (512-es / 64-es batch) képest:
 | elektron, szög | 0,306 mrad | 0,306 mrad | 0,306 mrad |
 | elektron, szegmentáció (pár) | 0,0435 | 0,0435 | 0,0435 |
 
-Egyes záporok a bf16 kerekítése miatt mozdulnak: a változatlan v3 kód két futása már a pionzáporok 0,04 %-ánál
-1 %-nál többel eltér (60 réteg), a lefordított háló 0,9 %-nál; ezek nagyrészt olyan záporok, amelyek lendülete bármelyik
-változatban nagyon messze van, és felüknél a lefordított van közelebb az igazsághoz. fp32-ben a lefordított háló minden
-záporra ugyanazt a lendületet adja, mint a v3 kód (σ68 mindkettőben 8,096 %), és 51 100 pionzápor/s-mal fut (60 réteg).
+Egyes záporok becslése a bf16 kerekítése miatt mozdul, a σ68 és a MAE_w60 nem. Pion, 60 réteg
+([`v3_speed_precision.py`](../scripts/v3_speed_precision.py), [`speed_precision_pion.json`](results/v3/speed_precision_pion.json)):
+a változatlan v3 kód két futása között a záporok 0,04 %-a mozdul 1 %-nál többet, a lefordított háló és a v3 kód
+között 0,9 %-a. Ezek jellemzően rosszul mért záporok (a hibájuk mediánja mindkét változatban 42 %), és
+49 %-uknál a lefordított van közelebb az igazsághoz. Hadronoknál a 13 és 7 csatornás lendülethálók bf16-ban eleve
+zajosabbak (a v3 kód bf16–fp32 különbsége záporonként σ68 1,1–1,9 %, 60 réteggel 0,3 %; [`precision_test.md`](results/v3/precision_test.md)):
+ott a hadronzáporok 8,5–21 %-a mozdul 1 %-nál és 0,03–0,19 %-a 5 %-nál többet. A szöghálók a hadronzáporok 47–63 %-át
+mozdítják 0,1 mrad-nál és 1,5–6 %-át 0,5 mrad-nál többel; a változatlan v3 kód két futása is a pionzáporok 28 %-át
+mozdítja 0,1 mrad-nál többel (60 réteg), és a v3 kód bf16–fp32 különbsége záporonként σ68 0,17–0,34 mrad. Az elektronok és
+a szegmentáció jóval kevésbé mozdulnak (`share_differing` a `speed_opt_<részecske>.json`-ban). Szigorú
+fp32-ben (TF32 nélkül) a lefordított háló minden záporra ugyanazt a lendületet adja, mint a v3 kód (a legnagyobb eltérés
+0,004 %, σ68 mindkettőben 8,096 %); egymás után mérve a lendület- és a szögháló fp32-ben a bf16-os sebessége
+29–30 %-ával fut, TF32 mátrixszorzással 66–82 %-ával (σ68 8,07 %; a TF32 a záporok 3,7 %-át mozdítja 1 %-nál többel a
+szigorú fp32-höz képest).
 
 **C++ és TensorRT** (pion lendület, 60 réteg; [`cpp_runs_pion.txt`](results/v3/cpp_runs_pion.txt)): mindhárom lassabb,
 mint a `torch.compile` Pythonban, ugyanazzal a pontossággal.
@@ -209,8 +226,9 @@ mint a `torch.compile` Pythonban, ugyanazzal a pontossággal.
   tölti be: fp32/TF32-ben 24 400 zápor/s, σ68 7,98 % 16 384 mintazáporon (PyTorch fp32: 7,99 %). bf16-ban a csomag
   lefordul, de futáskor hibát ad a PyTorch 2.10 futtatójában (`aoti_torch_get_data_ptr`).
 - TensorRT 10.16 ([`v3_export_trt.py`](../scripts/v3_export_trt.py), [`cpp/v3_trt`](../cpp/v3_trt)): a háló törzse
-  ONNX → engine; a tokenépítés és a szomszédkeresés PyTorchban marad (a TensorRT-ben nincs rendezés és searchsorted), a
-  szórásos összegzések TensorRT pluginként futnak. fp32: σ68 8,10 % a teljes tesztmintán (PyTorch fp32 8,10 %),
+  ONNX → engine; a tokenépítés és a szomszédkeresés PyTorchban marad (a TensorRT 10-ben nincs searchsorted és unique
+  réteg, a TopK legfeljebb 3 840 értéket rendez), a szórásos összegzések TensorRT pluginként futnak. fp32 (TF32
+  mátrixszorzással, ahogy a PyTorch-os összevetésben is): σ68 8,10 % a teljes tesztmintán (PyTorch fp32 8,10 %),
   csak az engine 39 285 zápor/s (C++-ban és Pythonban ugyanannyi), a tokenépítéssel 32 880/s. bf16 (strongly
   typed, az összegek fp32-ben): σ68 8,12 %, 28 568/s. Ha a TensorRT rétegenként maga választ bf16-ot vagy
   fp16-ot, lassabb és rossz (σ68 9,4 %; fp16-ban NaN). 512-es batchek: 2 048-cal az fp32-es engine-nek nem volt elég a GPU-memória.
@@ -228,6 +246,8 @@ python lib/scripts/v3_cam_60.py --species pion         # és proton, electron; a
 python lib/scripts/v3_methods_fig.py
 python lib/scripts/v3_speed_opt.py --species pion          # és proton, electron: v3 kód, 3 változtatás, torch.compile
 python lib/scripts/v3_stage_time.py --species pion        # GPU-idő lépésenként
+python lib/scripts/v3_profile.py --species pion           # kerneltípusok, a bf16 csúcs hányada, batch-memória
+python lib/scripts/v3_speed_precision.py --species pion   # záporonként: v3 kód és lefordított, bf16 / fp32 / TF32
 python lib/scripts/v3_export_aoti.py --species pion --task energy --readout 60 --max-autotune --test-showers 16384
 lib/cpp/v3_infer/build.sh && lib/cpp/v3_infer/v3_infer lib/cache/v3/aoti/pion_energy_60.pt2 lib/cache/v3/aoti/test_pion_60 2048
 python lib/scripts/v3_export_trt.py --species pion --readout 60 --precision fp32 --dump   # TensorRT 10 kell hozzá, lásd a szkriptet

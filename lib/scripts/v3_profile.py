@@ -1,0 +1,143 @@
+"""Where the GPU time of a v3 x-y network goes by kernel type, how much of the H200's arithmetic it uses, and how much
+memory one batch needs (particle issue #6; complements v3_stage_time.py, which splits the time by network step).
+
+The three ways of v3_speed_opt.py on the same trained weights: the v3 code (readout/net3.FAST_INFERENCE = False), the
+three inference changes (True), and those plus torch.compile; bf16 autocast, batches of --batch showers from a fixed
+random sample of the test split (seed 0). Per way:
+- the GPU kernel time by kernel type from the PyTorch profiler (matrix products: cuBLAS / CUTLASS / Triton template
+  kernels; attention; fused Triton kernels; gathers and scatters; LayerNorm; casts and copies; other element-wise),
+  and the largest kernels;
+- the batch memory: peak allocated during one batch (token building + network) minus what was allocated before
+  (the showers on the GPU and the weights are not counted);
+- the achieved matrix-product rate: the matrix-product FLOPs per shower (torch.utils.flop_counter, the same for all three
+  ways) times the throughput measured here without the profiler, against the H200's dense BF16 tensor-core peak
+  (989.4 TFLOP/s, NVIDIA H200 SXM datasheet: 1,979 TFLOP/s with sparsity).
+
+    python lib/scripts/v3_profile.py [--species pion] [--task energy] [--readout 60]
+Output: lib/readout/results/v3/profile_<species>.json
+"""
+
+import argparse
+import collections
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.profiler import ProfilerActivity, profile
+from torch.utils.flop_counter import FlopCounterMode
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import v3_train as v  # noqa: E402
+from lib.readout import net3  # noqa: E402
+
+H200_BF16_DENSE = 989.4e12
+MATMUL = ("gemm", "cutlass", "sm90_", "xmma", "nvjet", "triton_tem", "cublas", "matmul")
+
+
+def kind(name):
+    n = name.lower()
+    if any(k in n for k in ("fmha", "flash", "attention")):
+        return "attention"
+    if any(k in n for k in MATMUL):
+        return "matrix products"
+    if n.startswith("triton_"):
+        return "fused Triton kernels (element-wise, reductions, gathers)"
+    if "layer_norm" in n:
+        return "LayerNorm"
+    if any(k in n for k in ("index", "gather", "scatter")):
+        return "gathers and scatters"
+    if any(k in n for k in ("copy", "cast")):
+        return "casts and copies"
+    if any(k in n for k in ("sort", "radix", "unique", "cub::")):
+        return "sorting (token building, neighbours)"
+    return "other element-wise"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--species", default="pion", choices=("proton", "pion", "electron"))
+    ap.add_argument("--task", default="energy", choices=("energy", "angle"))
+    ap.add_argument("--readout", default="60")
+    ap.add_argument("--showers", type=int, default=8192)
+    ap.add_argument("--batch", type=int, default=2048)
+    a = ap.parse_args()
+
+    sh = v.Showers(a.species)
+    sb = v.SingleBatches(sh)
+    sample = np.random.default_rng(0).permutation(np.flatnonzero(sh.split == 2))[:a.showers]
+    cuts = np.concatenate([[0], np.cumsum(v.READOUTS[a.readout])])
+    net = v.make_model(a.task, len(v.READOUTS[a.readout]))
+    net.load_state_dict(torch.load(v.CK / a.species / f"{a.task}_{a.readout}.pt", map_location="cuda"))
+    net.eval()
+    sels = [torch.as_tensor(sample[s:s + a.batch], device="cuda") for s in range(0, len(sample) - a.batch + 1, a.batch)]
+    n = len(sels) * a.batch
+
+    def run(model):
+        with torch.no_grad():
+            for s in sels:
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    model(sb.batch(s, cuts), sb.pos)
+        torch.cuda.synchronize()
+
+    net3.FAST_INFERENCE = True
+    flops = 0
+    with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+        for s in sels:
+            fc = FlopCounterMode(display=False)
+            with fc:
+                net(sb.batch(s, cuts), sb.pos)
+            flops += fc.get_total_flops()
+    flops_per_shower = flops / n
+
+    out = dict(species=a.species, task=a.task, readout=a.readout, showers=n, batch=a.batch,
+               matmul_flops_per_shower=flops_per_shower, peak_flops=H200_BF16_DENSE, ways={})
+    for way in ("original", "fast", "compiled"):
+        net3.FAST_INFERENCE = way != "original"
+        torch._dynamo.reset()
+        model = torch.compile(net, dynamic=True, mode="max-autotune-no-cudagraphs") if way == "compiled" else net
+        run(model)
+        run(model)
+        rates = []
+        for _ in range(3):
+            t = time.perf_counter()
+            run(model)
+            rates.append(n / (time.perf_counter() - t))
+        per_s = float(np.median(rates))
+        torch.cuda.reset_peak_memory_stats()
+        before = torch.cuda.memory_allocated()
+        with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+            model(sb.batch(sels[0], cuts), sb.pos)
+        torch.cuda.synchronize()
+        batch_gb = (torch.cuda.max_memory_allocated() - before) / 1e9
+        with profile(activities=[ProfilerActivity.CUDA]) as pr:
+            run(model)
+        by_kind, by_kernel, total = collections.Counter(), collections.Counter(), 0.0
+        for e in pr.events():
+            if e.device_type.name != "CUDA":
+                continue
+            total += e.device_time
+            by_kind[kind(e.name)] += e.device_time
+            by_kernel[e.name[:120]] += e.device_time
+        out["ways"][way] = dict(
+            per_s=per_s, runs=[round(r) for r in rates], batch_memory_gb=batch_gb,
+            gpu_kernel_us_per_shower=total / n,
+            share_by_kind={k: d / total for k, d in by_kind.most_common()},
+            top_kernels=[[k, d / total] for k, d in by_kernel.most_common(12)],
+            matmul_tflop_per_s=flops_per_shower * per_s / 1e12,
+            share_of_bf16_peak=flops_per_shower * per_s / H200_BF16_DENSE)
+        w = out["ways"][way]
+        print(f"{way}: {per_s:,.0f} showers/s, GPU kernels {w['gpu_kernel_us_per_shower']:.1f} us/shower, batch memory "
+              f"{batch_gb:.1f} GB, {100 * w['share_of_bf16_peak']:.2f} % of the BF16 peak", flush=True)
+        for k, s in w["share_by_kind"].items():
+            print(f"    {100 * s:5.1f} %  {k}", flush=True)
+    print(f"matrix-product FLOPs per shower: {flops_per_shower / 1e6:.0f} M")
+    f = v.RES / f"profile_{a.species}.json"
+    f.write_text(json.dumps(out, indent=1))
+    print(f"written to {f}")
+
+
+if __name__ == "__main__":
+    main()
