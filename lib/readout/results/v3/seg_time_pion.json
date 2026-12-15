@@ -1,0 +1,542 @@
+{
+ "60": {
+  "total_us": 325.09265791985297,
+  "per_pair_us": {
+   "token building (pair merge)": 8.133661212219346,
+   "cell-token MLP": 7.158850800366171,
+   "neighbour search": 5.690947565580568,
+   "x-y convolutions (3 blocks)": 79.41864490989715,
+   "z transformer (4 layers)": 3.517838683159601,
+   "back to the cells (MLP)": 8.047947539917883,
+   "depth attention per tower": 114.26576659564049,
+   "4th x-y block": 26.270282124319383,
+   "two slots (3 rounds)": 52.896443393922624,
+   "slice pooling, sums and offsets (the rest)": 19.692274944616422
+  },
+  "per_pair": {
+   "cells": 2480.9214969758063,
+   "towers": 376.7821320564516,
+   "padded": 22606.9279233871,
+   "cells_per_single_shower": 1331.0688781738281,
+   "depth_attention_fill": 0.10974164669270554
+  },
+  "batches": {
+   "fast|64": {
+    "per_s": 2630.154357876939,
+    "runs": [
+     2450,
+     2715,
+     2630
+    ],
+    "peak_memory_gb": 2.774023168
+   },
+   "fast|128": {
+    "per_s": 2931.854678386117,
+    "runs": [
+     2932,
+     2919,
+     2939
+    ],
+    "peak_memory_gb": 5.17976576
+   },
+   "fast|256": {
+    "per_s": 3086.978081321188,
+    "runs": [
+     3087,
+     3091,
+     3060
+    ],
+    "peak_memory_gb": 10.01545728
+   },
+   "fast|512": {
+    "per_s": 3194.794617550178,
+    "runs": [
+     3195,
+     3180,
+     3216
+    ],
+    "peak_memory_gb": 19.990854144
+   },
+   "fast|1024": {
+    "per_s": 3363.912800873091,
+    "runs": [
+     3336,
+     3364,
+     3382
+    ],
+    "peak_memory_gb": 38.839138304
+   },
+   "compiled|64": {
+    "per_s": 4130.915226669606,
+    "runs": [
+     4124,
+     4131,
+     4178
+    ],
+    "peak_memory_gb": 2.247854592
+   },
+   "compiled|128": {
+    "per_s": 4749.252660275559,
+    "runs": [
+     4812,
+     4749,
+     4745
+    ],
+    "peak_memory_gb": 4.196329472
+   },
+   "compiled|256": {
+    "per_s": 5116.705372598026,
+    "runs": [
+     5050,
+     5117,
+     5129
+    ],
+    "peak_memory_gb": 9.290235392
+   },
+   "compiled|512": {
+    "per_s": 5274.325379396201,
+    "runs": [
+     5274,
+     5276,
+     5268
+    ],
+    "peak_memory_gb": 17.709988864
+   }
+  },
+  "compile_capture": {
+   "graphs": 1,
+   "graph_breaks": 0,
+   "reasons": []
+  },
+  "compile_capture_momentum": {
+   "graphs": 1,
+   "graph_breaks": 0,
+   "reasons": []
+  },
+  "depth_attention_eager": {
+   "compiled": {
+    "per_s": 4868.8620765641435,
+    "runs": [
+     4863,
+     4901,
+     4869
+    ],
+    "peak_memory_gb": 9.326657024
+   },
+   "compiled, depth attention eager": {
+    "per_s": 5237.807630004435,
+    "runs": [
+     5056,
+     5238,
+     5247
+    ],
+    "peak_memory_gb": 9.72822784
+   }
+  }
+ },
+ "hw1": {
+  "total_us": 156.08998796632213,
+  "per_pair_us": {
+   "token building (pair merge)": 7.0921734065538455,
+   "cell-token MLP": 3.9822540260971553,
+   "neighbour search": 2.940818577283813,
+   "x-y convolutions (3 blocks)": 39.10060878843069,
+   "z transformer (4 layers)": 1.8262903228582394,
+   "back to the cells (MLP)": 3.9191935436740035,
+   "depth attention per tower": 47.60794774178536,
+   "4th x-y block": 13.063854838330899,
+   "two slots (3 rounds)": 26.356274081814675,
+   "slice pooling, sums and offsets (the rest)": 10.200572023618847
+  },
+  "per_pair": {
+   "cells": 1249.7484879032259,
+   "towers": 376.7821320564516,
+   "padded": 4898.167716733871,
+   "cells_per_single_shower": 702.203125,
+   "depth_attention_fill": 0.25514611997332054
+  },
+  "batches": {
+   "fast|64": {
+    "per_s": 4602.379680072277,
+    "runs": [
+     4515,
+     4602,
+     4604
+    ],
+    "peak_memory_gb": 0.648502272
+   },
+   "fast|128": {
+    "per_s": 5839.60240883695,
+    "runs": [
+     5840,
+     5839,
+     5840
+    ],
+    "peak_memory_gb": 1.211374592
+   },
+   "fast|256": {
+    "per_s": 6503.36556948886,
+    "runs": [
+     6457,
+     6503,
+     6550
+    ],
+    "peak_memory_gb": 2.342808576
+   },
+   "fast|512": {
+    "per_s": 6855.5701904969965,
+    "runs": [
+     6942,
+     6856,
+     6663
+    ],
+    "peak_memory_gb": 4.67020288
+   },
+   "fast|1024": {
+    "per_s": 7008.406251336697,
+    "runs": [
+     7031,
+     7000,
+     7008
+    ],
+    "peak_memory_gb": 9.06321408
+   },
+   "compiled|64": {
+    "per_s": 7441.743214403883,
+    "runs": [
+     7491,
+     7442,
+     7391
+    ],
+    "peak_memory_gb": 0.492926976
+   },
+   "compiled|128": {
+    "per_s": 10021.638886138924,
+    "runs": [
+     10089,
+     10022,
+     9974
+    ],
+    "peak_memory_gb": 0.866590208
+   },
+   "compiled|256": {
+    "per_s": 11847.371224762335,
+    "runs": [
+     11639,
+     11847,
+     11863
+    ],
+    "peak_memory_gb": 1.676859392
+   },
+   "compiled|512": {
+    "per_s": 12982.1290058343,
+    "runs": [
+     12982,
+     13012,
+     11158
+    ],
+    "peak_memory_gb": 3.344576512
+   }
+  },
+  "compile_capture": {
+   "graphs": 1,
+   "graph_breaks": 0,
+   "reasons": []
+  },
+  "compile_capture_momentum": {
+   "graphs": 1,
+   "graph_breaks": 0,
+   "reasons": []
+  },
+  "depth_attention_eager": {
+   "compiled": {
+    "per_s": 11325.122877298152,
+    "runs": [
+     11362,
+     9419,
+     11325
+    ],
+    "peak_memory_gb": 1.735171072
+   },
+   "compiled, depth attention eager": {
+    "per_s": 10766.394913664779,
+    "runs": [
+     10806,
+     10766,
+     10755
+    ],
+    "peak_memory_gb": 2.199694336
+   }
+  }
+ },
+ "epic7": {
+  "total_us": 123.38833390705047,
+  "per_pair_us": {
+   "token building (pair merge)": 7.356947603365106,
+   "cell-token MLP": 3.366451612823913,
+   "neighbour search": 2.8760725887672556,
+   "x-y convolutions (3 blocks)": 28.8819556515063,
+   "z transformer (4 layers)": 2.3027016338141215,
+   "back to the cells (MLP)": 2.858407262171949,
+   "depth attention per tower": 38.25010900055209,
+   "4th x-y block": 9.505326529183696,
+   "two slots (3 rounds)": 19.7183508425951,
+   "slice pooling, sums and offsets (the rest)": 8.27201203848686
+  },
+  "per_pair": {
+   "cells": 923.3651713709677,
+   "towers": 376.7821320564516,
+   "padded": 2637.4749243951615,
+   "cells_per_single_shower": 529.9031677246094,
+   "depth_attention_fill": 0.3500943887012379
+  },
+  "batches": {
+   "fast|64": {
+    "per_s": 5059.744120761662,
+    "runs": [
+     5065,
+     5060,
+     5042
+    ],
+    "peak_memory_gb": 0.368063488
+   },
+   "fast|128": {
+    "per_s": 7286.271185595329,
+    "runs": [
+     7290,
+     7277,
+     7286
+    ],
+    "peak_memory_gb": 0.690050048
+   },
+   "fast|256": {
+    "per_s": 8329.311922125062,
+    "runs": [
+     8329,
+     8306,
+     8348
+    ],
+    "peak_memory_gb": 1.328783872
+   },
+   "fast|512": {
+    "per_s": 9005.930631800882,
+    "runs": [
+     9018,
+     9006,
+     9001
+    ],
+    "peak_memory_gb": 2.64902912
+   },
+   "fast|1024": {
+    "per_s": 9278.150060452535,
+    "runs": [
+     9275,
+     9295,
+     9278
+    ],
+    "peak_memory_gb": 5.129563136
+   },
+   "compiled|64": {
+    "per_s": 8472.517137571795,
+    "runs": [
+     8470,
+     8473,
+     8476
+    ],
+    "peak_memory_gb": 0.303725568
+   },
+   "compiled|128": {
+    "per_s": 12051.584867105063,
+    "runs": [
+     12052,
+     12089,
+     12034
+    ],
+    "peak_memory_gb": 0.48802816
+   },
+   "compiled|256": {
+    "per_s": 14805.642390671968,
+    "runs": [
+     14793,
+     14812,
+     14806
+    ],
+    "peak_memory_gb": 0.939984896
+   },
+   "compiled|512": {
+    "per_s": 16548.389684190486,
+    "runs": [
+     16492,
+     16573,
+     16548
+    ],
+    "peak_memory_gb": 1.874639872
+   }
+  },
+  "compile_capture": {
+   "graphs": 1,
+   "graph_breaks": 0,
+   "reasons": []
+  },
+  "compile_capture_momentum": {
+   "graphs": 1,
+   "graph_breaks": 0,
+   "reasons": []
+  },
+  "depth_attention_eager": {
+   "compiled": {
+    "per_s": 14070.426503738174,
+    "runs": [
+     14136,
+     14041,
+     14070
+    ],
+    "peak_memory_gb": 0.996790784
+   },
+   "compiled, depth attention eager": {
+    "per_s": 13392.979284828638,
+    "runs": [
+     13365,
+     13405,
+     13393
+    ],
+    "peak_memory_gb": 1.220353024
+   }
+  }
+ },
+ "f7": {
+  "total_us": 122.12556071819797,
+  "per_pair_us": {
+   "token building (pair merge)": 7.182931452388725,
+   "cell-token MLP": 3.1681653232343736,
+   "neighbour search": 2.7001774193899286,
+   "x-y convolutions (3 blocks)": 29.513108934606276,
+   "z transformer (4 layers)": 1.5657217722506291,
+   "back to the cells (MLP)": 2.920979836715325,
+   "depth attention per tower": 36.873359233140945,
+   "4th x-y block": 10.072133113299646,
+   "two slots (3 rounds)": 20.083834747633627,
+   "slice pooling, sums and offsets (the rest)": 8.045148870517169
+  },
+  "per_pair": {
+   "cells": 949.5284778225806,
+   "towers": 376.7821320564516,
+   "padded": 2637.4749243951615,
+   "cells_per_single_shower": 545.1839294433594,
+   "depth_attention_fill": 0.3600142200556963
+  },
+  "batches": {
+   "fast|64": {
+    "per_s": 5082.311991533268,
+    "runs": [
+     5082,
+     5094,
+     5074
+    ],
+    "peak_memory_gb": 0.36820224
+   },
+   "fast|128": {
+    "per_s": 7270.333316676393,
+    "runs": [
+     7270,
+     7290,
+     7257
+    ],
+    "peak_memory_gb": 0.692448256
+   },
+   "fast|256": {
+    "per_s": 8260.814826160002,
+    "runs": [
+     8285,
+     8261,
+     8171
+    ],
+    "peak_memory_gb": 1.335308288
+   },
+   "fast|512": {
+    "per_s": 8776.982203896747,
+    "runs": [
+     8643,
+     8777,
+     8821
+    ],
+    "peak_memory_gb": 2.657918976
+   },
+   "fast|1024": {
+    "per_s": 9120.223354260756,
+    "runs": [
+     9110,
+     9120,
+     9129
+    ],
+    "peak_memory_gb": 5.147625472
+   },
+   "compiled|64": {
+    "per_s": 8464.956019823958,
+    "runs": [
+     8465,
+     8437,
+     8480
+    ],
+    "peak_memory_gb": 0.303394816
+   },
+   "compiled|128": {
+    "per_s": 11938.243924622862,
+    "runs": [
+     11953,
+     11938,
+     11507
+    ],
+    "peak_memory_gb": 0.48904448
+   },
+   "compiled|256": {
+    "per_s": 14534.038976540327,
+    "runs": [
+     14534,
+     14501,
+     14575
+    ],
+    "peak_memory_gb": 0.941929984
+   },
+   "compiled|512": {
+    "per_s": 16308.305359561127,
+    "runs": [
+     16308,
+     16140,
+     16313
+    ],
+    "peak_memory_gb": 1.878243328
+   }
+  },
+  "compile_capture": {
+   "graphs": 1,
+   "graph_breaks": 0,
+   "reasons": []
+  },
+  "compile_capture_momentum": {
+   "graphs": 1,
+   "graph_breaks": 0,
+   "reasons": []
+  },
+  "depth_attention_eager": {
+   "compiled": {
+    "per_s": 13914.154696564616,
+    "runs": [
+     13980,
+     12799,
+     13914
+    ],
+    "peak_memory_gb": 0.998943744
+   },
+   "compiled, depth attention eager": {
+    "per_s": 13135.497160516454,
+    "runs": [
+     13135,
+     12168,
+     13197
+    ],
+    "peak_memory_gb": 1.222816256
+   }
+  }
+ }
+}

@@ -123,6 +123,9 @@ for sp in pion proton electron; do $PY lib/scripts/v3_speed_opt.py --species $sp
 $PY lib/scripts/v3_stage_time.py --species pion
 $PY lib/scripts/v3_profile.py --species pion           # kernel types, share of the BF16 peak, batch memory
 $PY lib/scripts/v3_speed_precision.py --species pion   # per shower: v3 code against compiled, BF16 / FP32 / TF32
+for sp in pion proton electron; do $PY lib/scripts/v3_seg_time.py --species $sp; done   # why the segmentation is slower
+$PY lib/scripts/v3_profile.py --species pion --task seg   # kernel types of the segmentation network
+$PY lib/scripts/v3_speed_fig.py                        # figure: the three ways for all 36 networks
 $PY lib/scripts/v3_export_aoti.py --species pion --task energy --readout 60 --max-autotune --test-showers 16384
 PY=$PY lib/cpp/v3_infer/build.sh
 for bs in 2048 4096 8192; do lib/cpp/v3_infer/v3_infer lib/cache/v3/aoti/pion_energy_60.pt2 lib/cache/v3/aoti/test_pion_60 $bs; done

@@ -190,20 +190,14 @@ Hálónként egy futás. A későbbi futások ugyanezen a megosztott gépen 3–
 60 réteg: [`profile_pion.json`](results/v3/profile_pion.json), [`speed_precision_pion.json`](results/v3/speed_precision_pion.json)),
 egy 27 %-kal.
 
-**A becslések nem változnak** (lendület σ68 %-ban, szög mrad-ban, szegmentáció MAE_w60, teljes tesztminta):
+**Mindhárom változat** ([`v3_speed_fig.py`](../scripts/v3_speed_fig.py)): mind a 36 háló becslése másodpercenként,
+logaritmikus skálán, alatta az idő záporonként (páronként); a felirat a `torch.compile` sebessége a v3 kódéhoz képest.
 
-| 60 réteg | eredeti v3 kód | + 3 kódváltoztatás | + torch.compile |
-|---|---|---|---|
-| proton, lendület | 7,71 % | 7,71 % | 7,72 % |
-| proton, szög | 1,026 mrad | 1,027 mrad | 1,026 mrad |
-| proton, szegmentáció (pár) | 0,1233 | 0,1233 | 0,1233 |
-| pion, lendület | 8,11 % | 8,12 % | 8,13 % |
-| pion, szög | 0,877 mrad | 0,876 mrad | 0,875 mrad |
-| pion, szegmentáció (pár) | 0,1089 | 0,1089 | 0,1089 |
-| elektron, lendület | 4,42 % | 4,42 % | 4,42 % |
-| elektron, szög | 0,306 mrad | 0,306 mrad | 0,306 mrad |
-| elektron, szegmentáció (pár) | 0,0435 | 0,0435 | 0,0435 |
+![sebesség változatonként](results/v3/figures/speed_methods.png)
 
+**A becslések nem változnak:** a teljes tesztmintán, mind a 36 hálóra és mindkét gyorsabb változatra a σ68 legfeljebb
+0,02 százalékponttal mozdul a lendületnél (0,2 %; pion, 60 réteg, lefordítva: 8,11 → 8,13 %) és 0,003 mrad-dal a
+szögnél (0,3 %), a MAE_w60 legfeljebb 0,00004-dal (0,04 %) (`accuracy` a [`speed_opt_<részecske>.json`](results/v3/speed_opt_pion.json)-ban).
 Egyes záporok becslése a bf16 kerekítése miatt mozdul, a σ68 és a MAE_w60 nem. Pion, 60 réteg
 ([`v3_speed_precision.py`](../scripts/v3_speed_precision.py), [`speed_precision_pion.json`](results/v3/speed_precision_pion.json)):
 a változatlan v3 kód két futása között a záporok 0,04 %-a mozdul 1 %-nál többet, a lefordított háló és a v3 kód
@@ -219,6 +213,46 @@ fp32-ben (TF32 nélkül) a lefordított háló minden záporra ugyanazt a lendü
 29–30 %-ával fut, TF32 mátrixszorzással 66–82 %-ával (σ68 8,07 %; a TF32 a záporok 3,7 %-át mozdítja 1 %-nál többel a
 szigorú fp32-höz képest).
 
+**Miért lassabb a szegmentáció** ([`v3_seg_time.py`](../scripts/v3_seg_time.py),
+[`seg_time_<részecske>.json`](results/v3/seg_time_pion.json), [`profile_pion_seg.json`](results/v3/profile_pion_seg.json)):
+lefordítva egy pionpár 60 réteggel 194 µs, 15-ször annyi, mint egy pionzápor a lendülethálóban (13,1 µs); minden
+részecskére és kiolvasásra 12–15-ször annyi, a három változtatással, de `torch.compile` nélkül 5–8-szor annyi. A
+szegmentációs háló GPU-ideje lépésenként, a három változtatással, `torch.compile` nélkül, 256 pionpáros batch-ekkel:
+
+| lépés | 60 réteg | 13 (hw#1) | 7 (ePIC 7) | 7 (5/10/15) |
+|---|---|---|---|---|
+| mélységi figyelem toronyonként | 35,1 % | 30,5 % | 31,0 % | 30,2 % |
+| x–y konvolúciók (3 blokk) | 24,4 % | 25,1 % | 23,4 % | 24,2 % |
+| két slot (3 kör figyelem) | 16,3 % | 16,9 % | 16,0 % | 16,4 % |
+| 4. x–y blokk | 8,1 % | 8,4 % | 7,7 % | 8,2 % |
+| a többi: szelet-tokenek, szeletösszegek, indexelés | 6,1 % | 6,5 % | 6,7 % | 6,6 % |
+| tokenépítés (a pár celláinak egyesítése) | 2,5 % | 4,5 % | 6,0 % | 5,9 % |
+| vissza a cellákhoz (MLP) | 2,5 % | 2,5 % | 2,3 % | 2,4 % |
+| cella-token MLP | 2,2 % | 2,6 % | 2,7 % | 2,6 % |
+| szomszédkeresés | 1,8 % | 1,9 % | 2,3 % | 2,2 % |
+| z transformer (4 réteg) | 1,1 % | 1,2 % | 1,9 % | 1,3 % |
+| összesen, µs/pár | 325,1 | 156,1 | 123,4 | 122,1 |
+| cellák páronként (egy zápor) | 2 481 (1 331) | 1 250 (702) | 923 (530) | 950 (545) |
+| mélységi figyelem: helyek cellával | 11,0 % | 25,5 % | 35,0 % | 36,0 % |
+
+- **Több cella:** egy párban 1,7–1,9-szer annyi cella van, mint egy záporban (a két zápor cellái, ahol közös cellába
+  esnek, összevonva), és a háló mindegyiket címkézi.
+- **Több lépés cellánként:** a lendülethálóval közös lépések (tokenépítés, cella-token MLP, szomszédkeresés, a három x–y
+  blokk, szelet-tokenek, z transformer) a pionpárok idejének 38–43 %-át viszik; a toronyonkénti mélységi figyelem, a
+  negyedik x–y blokk, a két slot (három kör figyelem a pár összes cellájára) és az MLP vissza a cellákhoz 57–62 %-át.
+- **Kitöltés:** a mélységi figyelem minden tornyot a kiolvasás összes csatornájára kiegészít; 60 réteggel ezeknek a
+  helyeknek csak 10–11 %-ában van cella (hw#1: 26–27 %, 7 csatorna: 30–37 %). Pionpároknál ez a legnagyobb egyedi
+  lépés (30–35 %).
+- **A `torch.compile` kevesebbet hoz:** a három változtatáshoz képest 1,5–1,8-szoros, a lendület- és a szöghálóknál
+  2,6–4,3-szoros, pedig mindkét háló egyetlen gráfba fordul, törés nélkül. A mélységi figyelem drága marad: a lefordított
+  hálóban (pion, 60 réteg, PyTorch profiler) egyetlen generált kernel, amely a figyelemkernelnek előkészíti a
+  kitöltési maszkot, a GPU-idő 34 %-át viszi, maga a figyelemkernel 12 %-ot (68, illetve 24 µs páronként; `torch.compile`
+  nélkül a figyelemkernel ugyanígy 24 µs). Ha ezt a figyelmet kihagyjuk a `torch.compile`-ból, az nem segít: −6 és +8 %
+  között (pion, `--depth-eager`).
+- **Batch-méret:** hadronpároknál nem ez a korlát (256 → 512 pár lefordítva: +3–13 %). Az elektronpárok kicsik (170–470
+  cella), ott 512 pár 15–49 %-kal gyorsabb, mint 256; a fenti sebességtábla és az ábra 256 páros batch-csel
+  készült (a v3 kód 64-gyel).
+
 **C++ és TensorRT** (pion lendület, 60 réteg; [`cpp_runs_pion.txt`](results/v3/cpp_runs_pion.txt)): mindhárom lassabb,
 mint a `torch.compile` Pythonban, ugyanazzal a pontossággal.
 - Ugyanaz a fordító előre, C++-hoz (AOTInductor): a [`v3_export_aoti.py`](../scripts/v3_export_aoti.py) egy `.pt2`
@@ -230,7 +264,7 @@ mint a `torch.compile` Pythonban, ugyanazzal a pontossággal.
   réteg, a TopK legfeljebb 3 840 értéket rendez), a szórásos összegzések TensorRT pluginként futnak. fp32 (TF32
   mátrixszorzással, ahogy a PyTorch-os összevetésben is): σ68 8,10 % a teljes tesztmintán (PyTorch fp32 8,10 %),
   csak az engine 39 285 zápor/s (C++-ban és Pythonban ugyanannyi), a tokenépítéssel 32 880/s. bf16 (strongly
-  typed, az összegek fp32-ben): σ68 8,12 %, 28 568/s. Ha a TensorRT rétegenként maga választ bf16-ot vagy
+  typed, az összegek fp32-ben): σ68 8,12 %, 28 568/s (C++-ban 28 670/s). Ha a TensorRT rétegenként maga választ bf16-ot vagy
   fp16-ot, lassabb és rossz (σ68 9,4 %; fp16-ban NaN). 512-es batchek: 2 048-cal az fp32-es engine-nek nem volt elég a GPU-memória.
 
 A fák sebességét ([Echter_XGBoost](https://github.com/EgyipTomi425/Echter_XGBoost), 75–85 M sor/s a H200-on) egy
@@ -248,6 +282,9 @@ python lib/scripts/v3_speed_opt.py --species pion          # és proton, electro
 python lib/scripts/v3_stage_time.py --species pion        # GPU-idő lépésenként
 python lib/scripts/v3_profile.py --species pion           # kerneltípusok, a bf16 csúcs hányada, batch-memória
 python lib/scripts/v3_speed_precision.py --species pion   # záporonként: v3 kód és lefordított, bf16 / fp32 / TF32
+python lib/scripts/v3_seg_time.py --species pion          # és proton, electron: miért lassabb a szegmentáció
+python lib/scripts/v3_profile.py --species pion --task seg   # a szegmentációs háló kerneltípusai
+python lib/scripts/v3_speed_fig.py                        # a három változat ábrája
 python lib/scripts/v3_export_aoti.py --species pion --task energy --readout 60 --max-autotune --test-showers 16384
 lib/cpp/v3_infer/build.sh && lib/cpp/v3_infer/v3_infer lib/cache/v3/aoti/pion_energy_60.pt2 lib/cache/v3/aoti/test_pion_60 2048
 python lib/scripts/v3_export_trt.py --species pion --readout 60 --precision fp32 --dump   # TensorRT 10 kell hozzá, lásd a szkriptet

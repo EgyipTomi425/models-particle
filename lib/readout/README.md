@@ -189,21 +189,14 @@ One run per network. Later runs on the same, shared node were 3–7 % slower (pi
 [`profile_pion.json`](results/v3/profile_pion.json), [`speed_precision_pion.json`](results/v3/speed_precision_pion.json)), one
 27 % slower.
 
-**The predictions do not change** (σ68 in % for momentum, in mrad for angle, MAE_w60 for the segmentation, whole test
-split):
+**All three ways** ([`v3_speed_fig.py`](../scripts/v3_speed_fig.py)): predictions per second of all 36 networks, on a
+log scale with the time per shower (pair) below; the label is the `torch.compile` rate over the v3 code.
 
-| 60 layers | v3 code | + 3 code changes | + torch.compile |
-|---|---|---|---|
-| proton, momentum | 7.71 % | 7.71 % | 7.72 % |
-| proton, angle | 1.026 mrad | 1.027 mrad | 1.026 mrad |
-| proton, segmentation (pair) | 0.1233 | 0.1233 | 0.1233 |
-| pion, momentum | 8.11 % | 8.12 % | 8.13 % |
-| pion, angle | 0.877 mrad | 0.876 mrad | 0.875 mrad |
-| pion, segmentation (pair) | 0.1089 | 0.1089 | 0.1089 |
-| electron, momentum | 4.42 % | 4.42 % | 4.42 % |
-| electron, angle | 0.306 mrad | 0.306 mrad | 0.306 mrad |
-| electron, segmentation (pair) | 0.0435 | 0.0435 | 0.0435 |
+![speed per way](results/v3/figures/speed_methods.png)
 
+**The predictions do not change:** on the whole test split, over all 36 networks and both faster ways, σ68 moves by at
+most 0.02 percentage points for the momentum (0.2 %; pion, 60 layers, compiled: 8.11 → 8.13 %) and 0.003 mrad for the
+angle (0.3 %), MAE_w60 by at most 0.00004 (0.04 %) (`accuracy` in [`speed_opt_<species>.json`](results/v3/speed_opt_pion.json)).
 Single showers move by BF16 rounding; σ68 and MAE_w60 do not. Pion, 60 layers
 ([`v3_speed_precision.py`](../scripts/v3_speed_precision.py), [`speed_precision_pion.json`](results/v3/speed_precision_pion.json)):
 two runs of the unchanged v3 code differ by more than 1 % for 0.04 % of the showers, the compiled network and the v3
@@ -219,6 +212,47 @@ network gives the same momentum as the v3 code for every shower (largest differe
 measured one after the other, the momentum and angle networks run at 29–30 % of their BF16 rate in FP32 and at
 66–82 % with TF32 matrix products (σ68 8.07 %; TF32 moves 3.7 % of the showers by more than 1 % against strict FP32).
 
+**Why the segmentation is slower** ([`v3_seg_time.py`](../scripts/v3_seg_time.py),
+[`seg_time_<species>.json`](results/v3/seg_time_pion.json), [`profile_pion_seg.json`](results/v3/profile_pion_seg.json)):
+compiled, one pion pair takes 194 µs with 60 layers, 15 times the 13.1 µs of one pion shower in the momentum network;
+over all species and readouts 12–15 times, and 5–8 times before `torch.compile`. GPU time per step of the segmentation
+network with the three changes, without `torch.compile`, batches of 256 pion pairs:
+
+| step | 60 layers | 13 (hw#1) | 7 (ePIC 7) | 7 (5/10/15) |
+|---|---|---|---|---|
+| depth attention per tower | 35.1 % | 30.5 % | 31.0 % | 30.2 % |
+| x–y convolutions (3 blocks) | 24.4 % | 25.1 % | 23.4 % | 24.2 % |
+| two slots (3 rounds of attention) | 16.3 % | 16.9 % | 16.0 % | 16.4 % |
+| 4th x–y block | 8.1 % | 8.4 % | 7.7 % | 8.2 % |
+| the rest: slice pooling and sums, indexing | 6.1 % | 6.5 % | 6.7 % | 6.6 % |
+| token building (the pair's cells merged) | 2.5 % | 4.5 % | 6.0 % | 5.9 % |
+| back to the cells (MLP) | 2.5 % | 2.5 % | 2.3 % | 2.4 % |
+| cell-token MLP | 2.2 % | 2.6 % | 2.7 % | 2.6 % |
+| neighbour search | 1.8 % | 1.9 % | 2.3 % | 2.2 % |
+| z transformer (4 layers) | 1.1 % | 1.2 % | 1.9 % | 1.3 % |
+| total, µs per pair | 325.1 | 156.1 | 123.4 | 122.1 |
+| hit cells per pair (one shower) | 2,481 (1,331) | 1,250 (702) | 923 (530) | 950 (545) |
+| depth attention: places with a cell | 11.0 % | 25.5 % | 35.0 % | 36.0 % |
+
+- **More cells:** a pair has 1.7–1.9 times the hit cells of one shower (the cells of both showers, merged where they
+  share one), and the network labels every one of them.
+- **More steps per cell:** the steps the momentum network also has (token building, cell-token MLP, neighbour search,
+  three x–y blocks, slice tokens, z transformer) take 38–43 % of the time of pion pairs; the depth attention per tower,
+  the fourth x–y block, the two slots (three rounds of attention over all cells of the pair) and the MLP back to the
+  cells take 57–62 %.
+- **Padding:** the depth attention pads every tower to all channels of the readout; with 60 layers only 10–11 % of
+  these places hold a hit cell (hw#1 26–27 %, 7 channels 30–37 %). For pion pairs it is the largest single step
+  (30–35 %).
+- **`torch.compile` gains less:** 1.5–1.8 times over the three changes, against 2.6–4.3 times for the momentum and angle
+  networks, although both networks compile into one graph without breaks. The depth attention stays expensive: in the
+  compiled network (pion, 60 layers, PyTorch profiler) one generated kernel that prepares its padding mask for the
+  attention kernel takes 34 % of the GPU time and the attention kernel 12 % (68 and 24 µs per pair; without
+  `torch.compile` the attention kernel takes the same 24 µs). Leaving that attention out of `torch.compile` does not
+  help: −6 to +8 % (pion, `--depth-eager`).
+- **Batch size:** for hadron pairs it is not the limit (256 → 512 pairs compiled: +3–13 %). Electron pairs are small
+  (170–470 cells), and there 512 pairs are 15–49 % faster than 256; the speed table and the figure above use 256 pairs
+  (64 with the v3 code).
+
 **C++ and TensorRT** (pion momentum, 60 layers; [`cpp_runs_pion.txt`](results/v3/cpp_runs_pion.txt)): all three
 are slower than `torch.compile` in Python, with the same accuracy.
 - The same compiler ahead of time, for C++ (AOTInductor): [`v3_export_aoti.py`](../scripts/v3_export_aoti.py) writes a
@@ -230,7 +264,7 @@ are slower than `torch.compile` in Python, with the same accuracy.
   and its TopK sorts at most 3,840 values), the scatter sums run as TensorRT plugins. FP32 (TF32 matrix products
   allowed, as in the PyTorch comparison): σ68 8.10 % on the whole test split (PyTorch FP32 8.10 %),
   39,285 showers/s for the engine alone (C++ and Python alike), 32,880/s with the token building. BF16
-  (strongly typed, sums in FP32): σ68 8.12 %, 28,568/s. Letting TensorRT choose BF16 or FP16 per layer was
+  (strongly typed, sums in FP32): σ68 8.12 %, 28,568/s (C++ 28,670/s). Letting TensorRT choose BF16 or FP16 per layer was
   slower and wrong (σ68 9.4 %; NaN in FP16). Batches of 512: with 2,048 the FP32 engine ran out of GPU memory.
 
 The trees ([Echter_XGBoost](https://github.com/EgyipTomi425/Echter_XGBoost), 75–85 M rows/s on the H200) are a
@@ -248,6 +282,9 @@ python lib/scripts/v3_speed_opt.py --species pion          # and proton, electro
 python lib/scripts/v3_stage_time.py --species pion        # GPU time per step
 python lib/scripts/v3_profile.py --species pion           # kernel types, share of the BF16 peak, batch memory
 python lib/scripts/v3_speed_precision.py --species pion   # per shower: v3 code against compiled, BF16 / FP32 / TF32
+python lib/scripts/v3_seg_time.py --species pion          # and proton, electron: why the segmentation is slower
+python lib/scripts/v3_profile.py --species pion --task seg   # kernel types of the segmentation network
+python lib/scripts/v3_speed_fig.py                        # the figure of the three ways
 python lib/scripts/v3_export_aoti.py --species pion --task energy --readout 60 --max-autotune --test-showers 16384
 lib/cpp/v3_infer/build.sh && lib/cpp/v3_infer/v3_infer lib/cache/v3/aoti/pion_energy_60.pt2 lib/cache/v3/aoti/test_pion_60 2048
 python lib/scripts/v3_export_trt.py --species pion --readout 60 --precision fp32 --dump   # needs TensorRT 10, see the script

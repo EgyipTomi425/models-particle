@@ -3,7 +3,8 @@ memory one batch needs (particle issue #6; complements v3_stage_time.py, which s
 
 The three ways of v3_speed_opt.py on the same trained weights: the v3 code (readout/net3.FAST_INFERENCE = False), the
 three inference changes (True), and those plus torch.compile; bf16 autocast, batches of --batch showers from a fixed
-random sample of the test split (seed 0). Per way:
+random sample of the test split (seed 0); --task seg: the segmentation network on the test pairs of v3_speed_opt.py
+(the same seed-0 sample, 256 pairs per batch), per pair instead of per shower. Per way:
 - the GPU kernel time by kernel type from the PyTorch profiler (matrix products: cuBLAS / CUTLASS / Triton template
   kernels; attention; fused Triton kernels; gathers and scatters; LayerNorm; casts and copies; other element-wise),
   and the largest kernels;
@@ -14,7 +15,7 @@ random sample of the test split (seed 0). Per way:
   (989.4 TFLOP/s, NVIDIA H200 SXM datasheet: 1,979 TFLOP/s with sparsity).
 
     python lib/scripts/v3_profile.py [--species pion] [--task energy] [--readout 60]
-Output: lib/readout/results/v3/profile_<species>.json
+Output: lib/readout/results/v3/profile_<species>.json (--task seg: profile_<species>_seg.json)
 """
 
 import argparse
@@ -25,6 +26,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import pyarrow.parquet as pq
 import torch
 from torch.profiler import ProfilerActivity, profile
 from torch.utils.flop_counter import FlopCounterMode
@@ -59,19 +61,35 @@ def kind(name):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--species", default="pion", choices=("proton", "pion", "electron"))
-    ap.add_argument("--task", default="energy", choices=("energy", "angle"))
+    ap.add_argument("--task", default="energy", choices=("energy", "angle", "seg"))
     ap.add_argument("--readout", default="60")
-    ap.add_argument("--showers", type=int, default=8192)
-    ap.add_argument("--batch", type=int, default=2048)
+    ap.add_argument("--showers", type=int, default=8192, help="showers (pairs with --task seg) to profile")
+    ap.add_argument("--batch", type=int, default=None, help="showers per batch (default 2048; pairs: 256)")
     a = ap.parse_args()
+    seg = a.task == "seg"
+    a.batch = a.batch or (256 if seg else 2048)
 
     sh = v.Showers(a.species)
     sb = v.SingleBatches(sh)
-    sample = np.random.default_rng(0).permutation(np.flatnonzero(sh.split == 2))[:a.showers]
+    rng = np.random.default_rng(0)
+    sample = rng.permutation(np.flatnonzero(sh.split == 2))[:a.showers]
+    if seg:                                                   # the pair sample of v3_speed_opt.py
+        tab = pq.read_table(v.PAIRS / f"pairs_{v.PAIR_SET[a.species]}" / "part-00000.parquet").to_pandas()
+        pb = v.PairBatches(sh, np.stack([sh.index_of(tab.event_a.to_numpy()), sh.index_of(tab.event_b.to_numpy())], 1))
+        rng = np.random.default_rng(0)
+        rng.permutation(np.flatnonzero(sh.split == 2))
+        sample = rng.permutation(np.flatnonzero(tab.split.to_numpy() == "test"))[:a.showers]
+
+    def forward(model, s):
+        if seg:
+            return model(pb.batch(s, cuts, merge=True), pb.pos, pb.exists)
+        return model(sb.batch(s, cuts), sb.pos)
+
     cuts = np.concatenate([[0], np.cumsum(v.READOUTS[a.readout])])
     net = v.make_model(a.task, len(v.READOUTS[a.readout]))
     net.load_state_dict(torch.load(v.CK / a.species / f"{a.task}_{a.readout}.pt", map_location="cuda"))
     net.eval()
+    net.requires_grad_(False)       # inference only; FlopCounterMode's module tracker fails on views of the slot parameters
     sels = [torch.as_tensor(sample[s:s + a.batch], device="cuda") for s in range(0, len(sample) - a.batch + 1, a.batch)]
     n = len(sels) * a.batch
 
@@ -79,7 +97,7 @@ def main():
         with torch.no_grad():
             for s in sels:
                 with torch.autocast("cuda", dtype=torch.bfloat16):
-                    model(sb.batch(s, cuts), sb.pos)
+                    forward(model, s)
         torch.cuda.synchronize()
 
     net3.FAST_INFERENCE = True
@@ -88,11 +106,12 @@ def main():
         for s in sels:
             fc = FlopCounterMode(display=False)
             with fc:
-                net(sb.batch(s, cuts), sb.pos)
+                forward(net, s)
             flops += fc.get_total_flops()
     flops_per_shower = flops / n
 
-    out = dict(species=a.species, task=a.task, readout=a.readout, showers=n, batch=a.batch,
+    unit = "pair" if seg else "shower"                       # the *_per_shower values are per pair with --task seg
+    out = dict(species=a.species, task=a.task, readout=a.readout, unit=unit, showers=n, batch=a.batch,
                matmul_flops_per_shower=flops_per_shower, peak_flops=H200_BF16_DENSE, ways={})
     for way in ("original", "fast", "compiled"):
         net3.FAST_INFERENCE = way != "original"
@@ -109,7 +128,7 @@ def main():
         torch.cuda.reset_peak_memory_stats()
         before = torch.cuda.memory_allocated()
         with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
-            model(sb.batch(sels[0], cuts), sb.pos)
+            forward(model, sels[0])
         torch.cuda.synchronize()
         batch_gb = (torch.cuda.max_memory_allocated() - before) / 1e9
         with profile(activities=[ProfilerActivity.CUDA]) as pr:
@@ -129,12 +148,12 @@ def main():
             matmul_tflop_per_s=flops_per_shower * per_s / 1e12,
             share_of_bf16_peak=flops_per_shower * per_s / H200_BF16_DENSE)
         w = out["ways"][way]
-        print(f"{way}: {per_s:,.0f} showers/s, GPU kernels {w['gpu_kernel_us_per_shower']:.1f} us/shower, batch memory "
+        print(f"{way}: {per_s:,.0f} {unit}s/s, GPU kernels {w['gpu_kernel_us_per_shower']:.1f} us/{unit}, batch memory "
               f"{batch_gb:.1f} GB, {100 * w['share_of_bf16_peak']:.2f} % of the BF16 peak", flush=True)
         for k, s in w["share_by_kind"].items():
             print(f"    {100 * s:5.1f} %  {k}", flush=True)
-    print(f"matrix-product FLOPs per shower: {flops_per_shower / 1e6:.0f} M")
-    f = v.RES / f"profile_{a.species}.json"
+    print(f"matrix-product FLOPs per {unit}: {flops_per_shower / 1e6:.0f} M")
+    f = v.RES / f"profile_{a.species}{'_seg' if seg else ''}.json"
     f.write_text(json.dumps(out, indent=1))
     print(f"written to {f}")
 
