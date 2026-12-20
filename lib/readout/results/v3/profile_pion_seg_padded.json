@@ -1,0 +1,228 @@
+{
+ "species": "pion",
+ "task": "seg",
+ "readout": "60",
+ "unit": "pair",
+ "showers": 8192,
+ "batch": 256,
+ "depth_attention": "padded",
+ "matmul_flops_per_shower": 4601824233.1875,
+ "peak_flops": 989400000000000.0,
+ "ways": {
+  "original": {
+   "per_s": 2740.71704512622,
+   "runs": [
+    2741,
+    2741,
+    2740
+   ],
+   "batch_memory_gb": 9.976958464,
+   "gpu_kernel_us_per_shower": 365.3004932861322,
+   "share_by_kind": {
+    "casts and copies": 0.25319353542790346,
+    "gathers and scatters": 0.239432810285158,
+    "LayerNorm": 0.2026623739134806,
+    "other element-wise": 0.1337442552232164,
+    "matrix products": 0.1055944918762761,
+    "attention": 0.06137601043994961,
+    "sorting (token building, neighbours)": 0.003996522834015819
+   },
+   "top_kernels": [
+    [
+     "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float, false>(int, float, float const*, floa",
+     0.2026623739134806
+    ],
+    [
+     "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+     0.16820716948546363
+    ],
+    [
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl<at::native::BinaryFunctor<float, float, float, a",
+     0.08922901968734968
+    ],
+    [
+     "void at::native::vectorized_elementwise_kernel<8, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambd",
+     0.0661655939176283
+    ],
+    [
+     "fmha_cutlassF_bf16_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::Sm8",
+     0.06137601043994961
+    ],
+    [
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T",
+     0.060546837349759436
+    ],
+    [
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<c10::BFloat16",
+     0.05758396796858423
+    ],
+    [
+     "std::enable_if<true, void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, t",
+     0.03898364133072425
+    ],
+    [
+     "void at::native::indexFuncLargeIndex<float, long, unsigned int, 2, 2, -2, true, at::native::(anonymous namespace)::Reduc",
+     0.03770364276779094
+    ],
+    [
+     "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}:",
+     0.037181130072035086
+    ],
+    [
+     "nvjet_tst_96x384_64x3_1x2_h_bz_coopA_bias_TNN",
+     0.018455839425359853
+    ],
+    [
+     "nvjet_tst_288x128_64x4_1x2_h_bz_coopA_TNN",
+     0.015720702881941617
+    ]
+   ],
+   "matmul_tflop_per_s": 12.612298114571878,
+   "share_of_bf16_peak": 0.012747420774784596
+  },
+  "fast": {
+   "per_s": 3268.8146897735182,
+   "runs": [
+    3269,
+    3269,
+    3269
+   ],
+   "batch_memory_gb": 9.976497664,
+   "gpu_kernel_us_per_shower": 302.8206257324229,
+   "share_by_kind": {
+    "gathers and scatters": 0.30725036263720557,
+    "casts and copies": 0.26228238072072135,
+    "LayerNorm": 0.18481727757880792,
+    "matrix products": 0.11636506870921971,
+    "attention": 0.07384562830233565,
+    "other element-wise": 0.04655229424663807,
+    "sorting (token building, neighbours)": 0.008886987805071828
+   },
+   "top_kernels": [
+    [
+     "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+     0.22277728594523283
+    ],
+    [
+     "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float, false>(int, float, float const*, floa",
+     0.18481727757880792
+    ],
+    [
+     "fmha_cutlassF_bf16_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::Sm8",
+     0.07384562830233565
+    ],
+    [
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T",
+     0.07301902146858179
+    ],
+    [
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<c10::BFloat16",
+     0.06945451242055667
+    ],
+    [
+     "std::enable_if<true, void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, t",
+     0.04699835667706469
+    ],
+    [
+     "void at::native::indexFuncLargeIndex<float, long, unsigned int, 2, 2, -2, true, at::native::(anonymous namespace)::Reduc",
+     0.04548193427888037
+    ],
+    [
+     "void at::native::vectorized_elementwise_kernel<8, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambd",
+     0.040606942143273754
+    ],
+    [
+     "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}:",
+     0.03590538124128789
+    ],
+    [
+     "nvjet_tst_96x384_64x3_1x2_h_bz_coopA_bias_TNN",
+     0.022300228796992148
+    ],
+    [
+     "nvjet_tst_288x128_64x4_1x2_h_bz_coopA_TNN",
+     0.018965393426543888
+    ],
+    [
+     "void at::native::indexFuncLargeIndex<float, long, unsigned int, 1, 1, -2, true, at::native::(anonymous namespace)::Reduc",
+     0.014417511321248504
+    ]
+   ],
+   "matmul_tflop_per_s": 15.042510653199056,
+   "share_of_bf16_peak": 0.015203669550433653
+  },
+  "compiled": {
+   "per_s": 5167.705587008123,
+   "runs": [
+    5168,
+    5168,
+    5166
+   ],
+   "batch_memory_gb": 9.263254528,
+   "gpu_kernel_us_per_shower": 189.6925289306633,
+   "share_by_kind": {
+    "attention": 0.46029977735666905,
+    "matrix products": 0.16745288202971884,
+    "fused Triton kernels (element-wise, reductions, gathers)": 0.13603728291807524,
+    "gathers and scatters": 0.12294973476097579,
+    "casts and copies": 0.06074567896691121,
+    "LayerNorm": 0.024542074843069084,
+    "other element-wise": 0.018119356554312044,
+    "sorting (token building, neighbours)": 0.009853212570268785
+   },
+   "top_kernels": [
+    [
+     "triton_poi_fused__scaled_dot_product_efficient_attention__to_copy_add_clone_constant_pad_nd_expand_masked_fill_select_sl",
+     0.3382374547155449
+    ],
+    [
+     "fmha_cutlassF_bf16_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::Sm8",
+     0.11854502439033651
+    ],
+    [
+     "std::enable_if<true, void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, t",
+     0.07389200529696395
+    ],
+    [
+     "void at::native::indexFuncLargeIndex<float, long, unsigned int, 2, 2, -2, true, at::native::(anonymous namespace)::Reduc",
+     0.07207873350778343
+    ],
+    [
+     "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+     0.031757509193454596
+    ],
+    [
+     "triton_tem_fused__to_copy_addmm_arange_ge_index_select_scalar_tensor_t_unsqueeze_view_where_17",
+     0.02922324128020007
+    ],
+    [
+     "triton_poi_fused_arange_ge_index_select_scalar_tensor_unsqueeze_view_where_15",
+     0.02626033589434537
+    ],
+    [
+     "void at::native::vectorized_elementwise_kernel<8, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambd",
+     0.025628614843719148
+    ],
+    [
+     "nvjet_tst_288x128_64x4_1x2_h_bz_coopA_TNN",
+     0.024703966916362858
+    ],
+    [
+     "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float, false>(int, float, float const*, floa",
+     0.024542074843069084
+    ],
+    [
+     "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+     0.021742780363646668
+    ],
+    [
+     "nvjet_tst_96x384_64x3_1x2_h_bz_coopA_bias_TNN",
+     0.01688525945863772
+    ]
+   ],
+   "matmul_tflop_per_s": 23.780872800272412,
+   "share_of_bf16_peak": 0.024035650697667693
+  }
+ },
+ "date": "2026-12-20"
+}

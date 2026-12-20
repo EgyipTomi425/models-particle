@@ -3,7 +3,7 @@
 One momentum and one angle network (default: pion, 60 layers) on the whole test split, run as
 - orig_bf16_1, orig_bf16_2: the v3 code (readout/net3.FAST_INFERENCE = False), bf16 autocast, twice (run-to-run noise);
 - orig_fp32: the v3 code in FP32 (TF32 off), as the published v3 numbers;
-- comp_bf16, comp_fp32, comp_tf32: the three inference changes plus torch.compile, in bf16 autocast, in FP32 (TF32 off)
+- comp_bf16, comp_fp32, comp_tf32: the inference changes plus torch.compile, in bf16 autocast, in FP32 (TF32 off)
   and in FP32 with TF32 matrix products.
 Written per task: sigma68 of every version (momentum: p_hat/p - 1 in %, angle: theta_hat - theta in mrad; errors and
 differences in these units); for pairs of versions the share of showers whose outputs differ by more than 1 % / 5 %
@@ -14,7 +14,7 @@ error, and how often both are off by more than 50 % / 5 mrad; and the throughput
 even when the absolute rates vary with the load of a shared GPU.
 
     python lib/scripts/v3_speed_precision.py [--species pion] [--readout 60]
-Output: lib/readout/results/v3/speed_precision_<species>.json
+Output: lib/readout/results/v3/speed_precision_<species>.json (--out: another file)
 """
 
 import argparse
@@ -43,6 +43,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--species", default="pion", choices=("proton", "pion", "electron"))
     ap.add_argument("--readout", default="60")
+    ap.add_argument("--out", default=None, help="output JSON (default: lib/readout/results/v3/speed_precision_<species>.json)")
     a = ap.parse_args()
 
     sh = v.Showers(a.species)
@@ -75,14 +76,14 @@ def main():
             t = time.perf_counter()
             once()
             rates.append(len(sels) * bs / (time.perf_counter() - t))
-        return float(np.median(rates))
+        return float(np.median(rates)), [round(r) for r in rates]
 
     res = dict(species=a.species, readout=a.readout, showers=len(ids))
     for task in ("energy", "angle"):
         net = v.make_model(task, len(v.READOUTS[a.readout]))
         net.load_state_dict(torch.load(v.CK / a.species / f"{task}_{a.readout}.pt", map_location="cuda"))
         net.eval()
-        pred, per_s = {}, {}
+        pred, per_s, runs = {}, {}, {}
         tf32(False)
         net3.FAST_INFERENCE = False
         pred["orig_bf16_1"] = predict(net, 512, True)
@@ -95,7 +96,7 @@ def main():
             torch._dynamo.reset()
             compiled[name] = (torch.compile(net, dynamic=True, mode="max-autotune-no-cudagraphs"), amp, on)
             pred[name] = predict(compiled[name][0], 2048, amp)
-            per_s[name] = speed(compiled[name][0], amp)
+            per_s[name], runs[name] = speed(compiled[name][0], amp)
             print(f"{task} {name}: {per_s[name]:,.0f} showers/s", flush=True)
         tf32(False)
 
@@ -107,7 +108,8 @@ def main():
             return np.abs(np.exp(d) - 1) * 100 if task == "energy" else np.abs(d) * 1e3
 
         lim, big = (1.0, 50.0) if task == "energy" else (0.1, 5.0)
-        r = dict(unit="%" if task == "energy" else "mrad", limits=[lim, 5 * lim], per_s=per_s, sigma68={}, pairs={}, moved={})
+        r = dict(unit="%" if task == "energy" else "mrad", limits=[lim, 5 * lim], per_s=per_s, runs=runs, sigma68={}, pairs={},
+                 moved={})
         for k, e in err.items():
             q16, q84 = np.quantile(e, [0.16, 0.84])
             r["sigma68"][k] = float((q84 - q16) / 2)
@@ -123,13 +125,14 @@ def main():
                                             compiled_closer_to_truth=float((ec < eo).mean()),
                                             median_abs_error=dict(original=float(np.median(eo)), compiled=float(np.median(ec))),
                                             both_off_by_more_than=big, share_both_off=float(((eo > big) & (ec > big)).mean()))
+        r["date"] = time.strftime("%Y-%m-%d")
         res[task] = r
         for k, val in r["pairs"].items():
             print(f"{task} {k}: {val}", flush=True)
         print(f"{task} sigma68: {r['sigma68']}\n{task} moved: {r['moved']}", flush=True)
         del compiled, net
         torch.cuda.empty_cache()
-    f = v.RES / f"speed_precision_{a.species}.json"
+    f = Path(a.out) if a.out else v.RES / f"speed_precision_{a.species}.json"
     f.write_text(json.dumps(res, indent=1))
     print(f"written to {f}")
 

@@ -1,23 +1,23 @@
-# C++ runs, pion momentum network, 60 layers, one H200 (2026-12-14); the seed-0 random sample of the test split
+# C++ runs, pion momentum network, 60 layers, one H200 (2026-12-20); the seed-0 random sample of the test split
 ## lib/cpp/v3_infer: AOTInductor package (v3_export_aoti.py --max-autotune --test-showers 16384), FP32/TF32, from the cells (token building + neighbours + network)
 cache/v3/aoti/pion_energy_60.pt2: 16384 showers, 21880517 cells, batches of 2048
   max |C++ - Python| (ln p): 3.51e-03
-  sigma68(p_hat/p - 1) vs truth: 7.978 %
-  showers per second (median of 5): 24169  [24158 .. 24175]
+  sigma68(p_hat/p - 1) vs truth: 7.977 %
+  showers per second (median of 5): 24188  [24183 .. 24192]
 cache/v3/aoti/pion_energy_60.pt2: 16384 showers, 21880517 cells, batches of 4096
   max |C++ - Python| (ln p): 3.51e-03
-  sigma68(p_hat/p - 1) vs truth: 7.978 %
-  showers per second (median of 5): 24370  [24357 .. 24381]
+  sigma68(p_hat/p - 1) vs truth: 7.977 %
+  showers per second (median of 5): 24409  [24402 .. 24412]
 cache/v3/aoti/pion_energy_60.pt2: 16384 showers, 21880517 cells, batches of 8192
   max |C++ - Python| (ln p): 3.51e-03
-  sigma68(p_hat/p - 1) vs truth: 7.976 %
-  showers per second (median of 5): 24400  [24393 .. 24408]
+  sigma68(p_hat/p - 1) vs truth: 7.975 %
+  showers per second (median of 5): 24448  [24443 .. 24450]
 ## lib/cpp/v3_trt: TensorRT 10.16 engines (v3_export_trt.py --dump), the network body alone (inputs prepared in PyTorch), batches of 512
 cache/v3/trt/pion_energy_60_fp32.engine: 16384 showers in 32 batches of 512
-  max |C++ - Python| (ln p): 2.40e-04
-  sigma68(p_hat/p - 1) vs truth: 7.988 %
-  showers per second, engine only (median of 5): 39321  [39292 .. 39384]
+  max |C++ - Python| (ln p): 2.88e-04
+  sigma68(p_hat/p - 1) vs truth: 7.990 %
+  showers per second, engine only (median of 5): 39298  [39294 .. 39303]
 cache/v3/trt/pion_energy_60_bf16.engine: 16384 showers in 32 batches of 512
-  max |C++ - Python| (ln p): 3.57e-02
-  sigma68(p_hat/p - 1) vs truth: 8.008 %
-  showers per second, engine only (median of 5): 28670  [28570 .. 28706]
+  max |C++ - Python| (ln p): 2.16e-02
+  sigma68(p_hat/p - 1) vs truth: 8.012 %
+  showers per second, engine only (median of 5): 28690  [28674 .. 28702]

@@ -1,22 +1,44 @@
 {
  "energy|60|fp32": {
   "batch": 512,
-  "engine_only_per_s": 39285.25487503598,
-  "end_to_end_per_s": 32879.55033140562,
-  "sigma68_trt": 8.097941919819975,
-  "sigma68_pytorch_fp32": 8.100546445058947,
+  "engine_only_per_s": 39244.65834900486,
+  "end_to_end_per_s": 32966.86365349221,
+  "runs_engine_only": [
+   39245,
+   39267,
+   39205
+  ],
+  "runs_end_to_end": [
+   32973,
+   32959,
+   32967
+  ],
+  "sigma68_trt": 8.098337022335702,
+  "sigma68_pytorch_fp32": 8.100243575893078,
   "nan": 0,
   "share_differing_1pct": 4.3333333333333334e-05,
-  "max_difference_pct": 2.1491585719641715
+  "max_difference_pct": 2.1762403250309537,
+  "date": "2026-12-20"
  },
  "energy|60|bf16": {
   "batch": 512,
-  "engine_only_per_s": 28567.65965647876,
-  "end_to_end_per_s": 25069.09438520241,
-  "sigma68_trt": 8.119702705969733,
-  "sigma68_pytorch_fp32": 8.099960442124035,
+  "engine_only_per_s": 28571.371382634985,
+  "end_to_end_per_s": 25086.00628104061,
+  "runs_engine_only": [
+   28557,
+   28571,
+   28575
+  ],
+  "runs_end_to_end": [
+   25073,
+   25091,
+   25086
+  ],
+  "sigma68_trt": 8.121080639107046,
+  "sigma68_pytorch_fp32": 8.100465150311356,
   "nan": 0,
-  "share_differing_1pct": 0.029543333333333335,
-  "max_difference_pct": 403.66504597588744
+  "share_differing_1pct": 0.029626666666666666,
+  "max_difference_pct": 385.8930659950726,
+  "date": "2026-12-20"
  }
 }

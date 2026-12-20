@@ -14,8 +14,8 @@ hypot).
                     NaN with FP16).
 
 Writes the ONNX file and the engine to lib/cache/v3/trt/, the accuracy on the whole test split and the throughput on the
-seed-0 sample of 32,768 test showers (as v3_speed_opt.py) to readout/results/v3/speed_trt_<species>.json, and with
---dump the body inputs of 16,384 sample showers for the C++ runner (lib/cpp/v3_trt).
+seed-0 sample of 32,768 test showers (as v3_speed_opt.py) to readout/results/v3/speed_trt_<species>.json (--out: another
+file), and with --dump the body inputs of 16,384 sample showers for the C++ runner (lib/cpp/v3_trt).
 
 Needs TensorRT 10 for Python, e.g. pip install --target <dir> tensorrt-cu12 onnx onnxscript, then
   PYTHONPATH=<dir> LD_LIBRARY_PATH=<dir>/tensorrt_libs python lib/scripts/v3_export_trt.py --species pion --readout 60
@@ -143,6 +143,7 @@ def main():
     ap.add_argument("--batch", type=int, default=512,
                     help="showers per batch (with 2048 the FP32 engine failed to allocate its GPU memory at run time)")
     ap.add_argument("--dump", action="store_true", help="also write the inputs of 16,384 sample showers for lib/cpp/v3_trt")
+    ap.add_argument("--out", default=None, help="output JSON (default: lib/readout/results/v3/speed_trt_<species>.json)")
     a = ap.parse_args()
     import tensorrt as trt
     torch.backends.cuda.matmul.allow_tf32 = True
@@ -245,17 +246,19 @@ def main():
             fn()
             torch.cuda.synchronize()
             rates.append(32768 / (time.time() - t0))
-        return float(np.median(rates))
+        return float(np.median(rates)), [round(r) for r in rates]
 
-    engine_only = timed(lambda: [run(x) for x in pre])
+    engine_only, runs_engine = timed(lambda: [run(x) for x in pre])
     pre.clear()
     with torch.no_grad():
-        e2e = timed(lambda: [run(inputs(bt)) for bt in batches])
+        e2e, runs_e2e = timed(lambda: [run(inputs(bt)) for bt in batches])
     print(f"{tag}: engine only {engine_only:,.0f} showers/s; with token building and neighbours {e2e:,.0f}/s", flush=True)
 
-    res = v.RES / f"speed_trt_{sp}.json"
+    res = Path(a.out) if a.out else v.RES / f"speed_trt_{sp}.json"
     allr = json.loads(res.read_text()) if res.exists() else {}
-    allr[f"energy|{ro}|{a.precision}"] = dict(batch=bs, engine_only_per_s=engine_only, end_to_end_per_s=e2e, **acc)
+    allr[f"energy|{ro}|{a.precision}"] = dict(batch=bs, engine_only_per_s=engine_only, end_to_end_per_s=e2e,
+                                              runs_engine_only=runs_engine, runs_end_to_end=runs_e2e, **acc,
+                                              date=time.strftime("%Y-%m-%d"))
     res.write_text(json.dumps(allr, indent=1))
 
     if a.dump:

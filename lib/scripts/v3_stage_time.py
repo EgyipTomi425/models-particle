@@ -4,7 +4,7 @@ Steps: token building (cells -> tokens), neighbour search, cell-token MLP, the t
 tokens (attention pooling and the slice sums, i.e. the forward pass minus the timed modules), the z transformer, the
 head. Batches of 2,048 showers from the seed-0 random sample of the test split (16,384 showers, the first batch is a
 warm-up), BF16 autocast as the networks run, one H200. Original: net3.FAST_INFERENCE = False (the v3 code as trained);
-fast: the three inference changes in net3.py (see FAST_INFERENCE there).
+fast: the inference changes in net3.py (see FAST_INFERENCE there).
 
 Writes readout/results/v3/stage_time_<species>.json: microseconds per shower per step and in all.
   python lib/scripts/v3_stage_time.py --species pion --readouts 60,hw1,epic7
@@ -12,6 +12,7 @@ Writes readout/results/v3/stage_time_<species>.json: microseconds per shower per
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -84,6 +85,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--species", default="pion", choices=("proton", "pion", "electron"))
     ap.add_argument("--readouts", default="60,hw1,epic7")
+    ap.add_argument("--out", default=None, help="output JSON (default: lib/readout/results/v3/stage_time_<species>.json)")
     a = ap.parse_args()
     sh = v.Showers(a.species)
     sb = v.SingleBatches(sh)
@@ -97,13 +99,13 @@ def main():
             net.eval()
             net3.FAST_INFERENCE = fast
             steps, total = stage_times(net, sb, sample, cuts)
-            out[f"{ro}|{mode}"] = dict(total_us=total, per_shower_us=steps)
+            out[f"{ro}|{mode}"] = dict(total_us=total, per_shower_us=steps, date=time.strftime("%Y-%m-%d"))
             print(f"{a.species} {ro} {mode}: {total:.1f} us/shower; " + ", ".join(
                 f"{k} {100 * t / total:.1f} %" for k, t in sorted(steps.items(), key=lambda x: -x[1])), flush=True)
             del net
             torch.cuda.empty_cache()
     net3.FAST_INFERENCE = True
-    f = v.RES / f"stage_time_{a.species}.json"
+    f = Path(a.out) if a.out else v.RES / f"stage_time_{a.species}.json"
     f.write_text(json.dumps(out, indent=1))
     print("written to", f)
 

@@ -117,7 +117,7 @@ for sp in pion proton electron; do $PY lib/scripts/v3_cam_60.py --species $sp; d
 $PY lib/scripts/v3_methods_fig.py
 $PY lib/scripts/v3_oracle_dp.py --species pion --split test --workers 8      # the exact 13-channel oracle optimum (slide "13 channels out of 60 layers")
 
-# 14. v4: inference speed (issue #6 side question): v3 code vs the three inference changes vs torch.compile, the GPU time
+# 14. v4: inference speed (issue #6 side question): v3 code vs the inference changes vs torch.compile, the GPU time
 #     per step, and the C++ (AOTInductor) and TensorRT versions of the pion momentum network (60 layers)
 for sp in pion proton electron; do $PY lib/scripts/v3_speed_opt.py --species $sp; done
 $PY lib/scripts/v3_stage_time.py --species pion
@@ -125,6 +125,8 @@ $PY lib/scripts/v3_profile.py --species pion           # kernel types, share of 
 $PY lib/scripts/v3_speed_precision.py --species pion   # per shower: v3 code against compiled, BF16 / FP32 / TF32
 for sp in pion proton electron; do $PY lib/scripts/v3_seg_time.py --species $sp; done   # why the segmentation is slower
 $PY lib/scripts/v3_profile.py --species pion --task seg   # kernel types of the segmentation network
+$PY lib/scripts/v3_profile.py --species pion --task seg --padded   # the same with the depth attention padded (v3 code)
+for sp in pion proton electron; do $PY lib/scripts/v3_depth_check.py --species $sp; done   # depth attention: occupied channels vs padded
 $PY lib/scripts/v3_speed_fig.py                        # figure: the three ways for all 36 networks
 $PY lib/scripts/v3_export_aoti.py --species pion --task energy --readout 60 --max-autotune --test-showers 16384
 PY=$PY lib/cpp/v3_infer/build.sh

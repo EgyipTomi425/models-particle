@@ -1,10 +1,10 @@
 """Predictions per second of the v3 networks for the three ways of running them (particle issue #6).
 
 One row per network (species x readout), three panels: momentum and polar angle (showers per second) and segmentation
-(pairs per second). The dots on a row: the v3 code (batches of 512 showers / 64 pairs), + the three inference changes
-of net3.py (2,048 / 256), + torch.compile (the same batches); the label: + torch.compile over the v3 code. Log scale;
-the second line of a tick is the time per shower (pair). One H200, BF16, the random 32,768 test showers (8,192 pairs)
-of v3_speed_opt.py, whose speed_opt_<species>.json this reads.
+(pairs per second). The dots on a row: the v3 code (batches of 512 showers / 64 pairs), + the inference changes of
+net3.py (2,048 / 256; three for momentum and angle, four for the segmentation), + torch.compile (the same batches); the
+label: + torch.compile over the v3 code. Log scale; the second line of a tick is the time per shower (pair). One H200,
+BF16, the random 32,768 test showers (8,192 pairs) of v3_speed_opt.py, whose speed_opt_<species>.json this reads.
     python lib/scripts/v3_speed_fig.py
 Output: lib/readout/results/v3/figures/speed_methods.png
 """
@@ -22,7 +22,7 @@ READOUTS = (("60", "60 layers"), ("hw1", "13 ch (hw#1)"), ("epic7", "7 ch (ePIC 
 TASKS = (("energy", "Momentum", "showers"), ("angle", "Polar angle", "showers"), ("seg", "Segmentation", "pairs"))
 # an ordinal one-hue ramp (light -> dark = later way), validated with the dataviz palette checks (--ordinal)
 WAYS = (("original", "v3 code (batches of 512 showers / 64 pairs)", "#86b6ef"),
-        ("fast", "+ 3 code changes (2,048 showers / 256 pairs)", "#2a78d6"),
+        ("fast", "+ code changes (2,048 showers / 256 pairs)", "#2a78d6"),
         ("compiled", "+ torch.compile (same batches)", "#104281"))
 SURFACE, INK, INK2, MUTED, GRID, AXIS = "#fcfcfb", "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
 TICKS = (1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 5e5, 1e6)

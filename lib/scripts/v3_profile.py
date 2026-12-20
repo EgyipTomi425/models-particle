@@ -2,7 +2,7 @@
 memory one batch needs (particle issue #6; complements v3_stage_time.py, which splits the time by network step).
 
 The three ways of v3_speed_opt.py on the same trained weights: the v3 code (readout/net3.FAST_INFERENCE = False), the
-three inference changes (True), and those plus torch.compile; bf16 autocast, batches of --batch showers from a fixed
+inference changes (True), and those plus torch.compile; bf16 autocast, batches of --batch showers from a fixed
 random sample of the test split (seed 0); --task seg: the segmentation network on the test pairs of v3_speed_opt.py
 (the same seed-0 sample, 256 pairs per batch), per pair instead of per shower. Per way:
 - the GPU kernel time by kernel type from the PyTorch profiler (matrix products: cuBLAS / CUTLASS / Triton template
@@ -12,10 +12,15 @@ random sample of the test split (seed 0); --task seg: the segmentation network o
   (the showers on the GPU and the weights are not counted);
 - the achieved matrix-product rate: the matrix-product FLOPs per shower (torch.utils.flop_counter, the same for all three
   ways) times the throughput measured here without the profiler, against the H200's dense BF16 tensor-core peak
-  (989.4 TFLOP/s, NVIDIA H200 SXM datasheet: 1,979 TFLOP/s with sparsity).
+  (989.4 TFLOP/s, NVIDIA H200 SXM datasheet: 1,979 TFLOP/s with sparsity). Counted with the inference changes, so for
+  the segmentation the depth attention's attention kernel (a custom op, net3.tower_attention) is not included; its
+  queries, keys and values and its output projection are.
+--task seg --padded: the depth attention padded to all channels in the two faster ways too (net3.PACKED_DEPTH_ATTENTION
+= False, the other three inference changes only), as before the fourth change.
 
     python lib/scripts/v3_profile.py [--species pion] [--task energy] [--readout 60]
-Output: lib/readout/results/v3/profile_<species>.json (--task seg: profile_<species>_seg.json)
+Output: lib/readout/results/v3/profile_<species>.json (--task seg: profile_<species>_seg.json, with --padded
+profile_<species>_seg_padded.json)
 """
 
 import argparse
@@ -65,6 +70,8 @@ def main():
     ap.add_argument("--readout", default="60")
     ap.add_argument("--showers", type=int, default=8192, help="showers (pairs with --task seg) to profile")
     ap.add_argument("--batch", type=int, default=None, help="showers per batch (default 2048; pairs: 256)")
+    ap.add_argument("--padded", action="store_true", help="--task seg: the depth attention padded to all channels")
+    ap.add_argument("--out", default=None, help="output JSON (default: lib/readout/results/v3/profile_<species>[_seg].json)")
     a = ap.parse_args()
     seg = a.task == "seg"
     a.batch = a.batch or (256 if seg else 2048)
@@ -101,6 +108,7 @@ def main():
         torch.cuda.synchronize()
 
     net3.FAST_INFERENCE = True
+    net3.PACKED_DEPTH_ATTENTION = not a.padded
     flops = 0
     with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
         for s in sels:
@@ -112,7 +120,9 @@ def main():
 
     unit = "pair" if seg else "shower"                       # the *_per_shower values are per pair with --task seg
     out = dict(species=a.species, task=a.task, readout=a.readout, unit=unit, showers=n, batch=a.batch,
-               matmul_flops_per_shower=flops_per_shower, peak_flops=H200_BF16_DENSE, ways={})
+               depth_attention=("padded" if a.padded else "occupied channels only") if seg else None,
+               matmul_flops_per_shower=flops_per_shower, peak_flops=H200_BF16_DENSE, ways={},
+               date=time.strftime("%Y-%m-%d"))
     for way in ("original", "fast", "compiled"):
         net3.FAST_INFERENCE = way != "original"
         torch._dynamo.reset()
@@ -153,7 +163,7 @@ def main():
         for k, s in w["share_by_kind"].items():
             print(f"    {100 * s:5.1f} %  {k}", flush=True)
     print(f"matrix-product FLOPs per {unit}: {flops_per_shower / 1e6:.0f} M")
-    f = v.RES / f"profile_{a.species}{'_seg' if seg else ''}.json"
+    f = Path(a.out) if a.out else v.RES / f"profile_{a.species}{'_seg' if seg else ''}{'_padded' if a.padded else ''}.json"
     f.write_text(json.dumps(out, indent=1))
     print(f"written to {f}")
 

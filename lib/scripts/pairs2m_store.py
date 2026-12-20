@@ -1,12 +1,13 @@
 """Inputs of the pair generator (lib/pairgen/plan_pairs) from the shower datasets written by pack_showers.py.
 
 The overlap of two showers is counted on the physical cell: its position (x, y) and layer. Not on cellID: in these
-samples one cell (the same x, y, z) carries one of two cellIDs that differ by 2^25 or 79 * 2^25 (75 % of the cells), the
-two never occur in the same event and most events use both forms, so a cellID comparison misses shared cells (2026-12-06,
-proton sample: 918,960 cellIDs on 525,120 positions). A cell's key is tower * 64 + layer; the towers are the distinct
-(x, y) float32 positions, numbered by one dictionary shared by all species (<out>/_towers.npy: the (x bits << 32 | y
-bits) codes in index order; a species packed later only appends its new towers, so earlier numbers never change), and
-the layer is rint((z - 3662.4 mm) / 20.5 mm). Per species <out>/_store_<species>/:
+samples one cell (the same x, y, z) can carry one of two cellIDs, which differ by 2^25 or 79 * 2^25 (proton sample:
+393,840 of the 525,120 positions, 75 %; 612,640 distinct cellIDs). An event uses only one of the two encodings (below 20
+GeV/c, 98,862 proton, 86,317 pion and 133,079 electron events use the other one), so a cellID comparison misses shared
+cells. A cell's key is tower * 64 + layer; the towers are the distinct (x, y) float32 positions, numbered by one
+dictionary shared by all species (<out>/_towers.npy: the (x bits << 32 | y bits) codes in index order; a species packed
+later only appends its new towers, so earlier numbers never change), and the layer is rint((z - 3662.4 mm) / 20.5 mm).
+Per species <out>/_store_<species>/:
     event_number.npy int64 (n)    ascending, the order of the shower dataset
     momentum.npy     float64 (n)  the stored float32 incoming momentum, GeV/c
     bin.npy          int8 (n)     the momentum bin of the source CSV (incoming_momentum_bin, or floor of the momentum

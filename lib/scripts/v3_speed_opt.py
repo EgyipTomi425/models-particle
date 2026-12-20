@@ -5,8 +5,9 @@ the test split is stored partly ordered by momentum, so its first showers are sm
 - original: the code as used for the v3 results (readout/net3.FAST_INFERENCE = False), bf16 autocast, batches of 512
   showers / 64 pairs, as v3_speed.py;
 - fast: net3.FAST_INFERENCE = True (neighbours by binary search instead of a dense (B, C, 130, 130) grid, the 3x3
-  neighbourhood gathered in bf16 without a mask, the depth-and-width modulation computed once per channel), bf16,
-  batches of 2048 showers / 256 pairs;
+  neighbourhood gathered in bf16 without a mask, the depth-and-width modulation computed once per channel, and in the
+  segmentation networks the depth attention over the occupied channels of every tower only), bf16, batches of 2048
+  showers / 256 pairs;
 - compiled: fast + torch.compile(dynamic=True, mode="max-autotune-no-cudagraphs") (TorchDynamo graph capture, Inductor
   generates fused Triton GPU kernels), same batches.
 Timed: from the cells on the GPU to the network output (token building + forward), median of 3 passes over the sample,
@@ -17,7 +18,10 @@ Accuracy of each way on the whole test split, with bf16 as timed: sigma68 of p_h
 by more than 1 % (momentum), 0.1 mrad (angle) or 0.01 in MAE_w60. The published v3 numbers are fp32 (v3_train.py).
 
     python lib/scripts/v3_speed_opt.py [--species pion] [--tasks energy,angle,seg]
-Output: lib/readout/results/v3/speed_opt_<species>.json
+    python lib/scripts/v3_speed_opt.py --species pion --tasks seg --timing-only   # time again on an idle GPU
+Output: lib/readout/results/v3/speed_opt_<species>.json (--out: another file). --timing-only: only the speed is
+measured again; the accuracy fields of the earlier run are kept (they do not depend on the load of the GPU), and the row
+is marked timing_only. date: the day of the measurement.
 """
 
 import argparse
@@ -88,6 +92,8 @@ def main():
     ap.add_argument("--tasks", default="energy,angle,seg")
     ap.add_argument("--readouts", default=",".join(v.READOUTS))
     ap.add_argument("--sample", type=int, default=32768, help="showers in the timed sample (pairs: a quarter)")
+    ap.add_argument("--timing-only", action="store_true", help="time again; keep the accuracy fields of the earlier run")
+    ap.add_argument("--out", default=None, help="output JSON (default: lib/readout/results/v3/speed_opt_<species>.json)")
     a = ap.parse_args()
     sp = a.species
     sh = v.Showers(sp)
@@ -101,8 +107,9 @@ def main():
     reg_sample = rng.permutation(reg_ids)[:a.sample]
     seg_sample = rng.permutation(seg_ids)[:a.sample // 4]
     truth = {"energy": sh.momentum[reg_ids], "angle": sh.theta[reg_ids]}
-    f = v.RES / f"speed_opt_{sp}.json"
-    res = json.loads(f.read_text()) if f.exists() else {}
+    f = Path(a.out) if a.out else v.RES / f"speed_opt_{sp}.json"
+    earlier = f if f.exists() else v.RES / f"speed_opt_{sp}.json"          # a new --out file starts from the results
+    res = json.loads(earlier.read_text()) if earlier.exists() else {}
     for task in a.tasks.split(","):
         for ro in a.readouts.split(","):
             ck = v.CK / sp / f"{task}_{ro}.pt"
@@ -120,6 +127,11 @@ def main():
                 bs = w["seg_batch"] if task == "seg" else w["reg_batch"]
                 t0 = time.time()
                 rate, runs = throughput(model, task, pb, sb, seg_sample if task == "seg" else reg_sample, cuts, bs)
+                if a.timing_only:
+                    prev = {k: x for k, x in res.get(f"{task}|{ro}", {}).get(way, {}).items() if k != "seconds"}
+                    row[way] = dict(prev, per_s=rate, runs=runs, batch=bs, timing_only=True, date=time.strftime("%Y-%m-%d"))
+                    print(f"{sp} {task} {ro} {way}: {rate:,.0f}/s {runs} batch {bs} (timing only)", flush=True)
+                    continue
                 ids = seg_ids if task == "seg" else reg_ids
                 pred[way] = predictions(model, task, pb, sb, ids, cuts, bs)
                 if task == "energy":
@@ -128,7 +140,8 @@ def main():
                     acc = 1e3 * sigma68(pred[way] - truth[task])
                 else:
                     acc = float(pred[way].mean())
-                row[way] = dict(per_s=rate, runs=runs, batch=bs, accuracy=acc, seconds=round(time.time() - t0))
+                row[way] = dict(per_s=rate, runs=runs, batch=bs, accuracy=acc, seconds=round(time.time() - t0),
+                                date=time.strftime("%Y-%m-%d"))
                 if way != "original":
                     d = pred[way] - pred["original"]
                     d = (np.abs(np.exp(d) - 1) * 100 if task == "energy" else np.abs(d) * (1e3 if task == "angle" else 1))

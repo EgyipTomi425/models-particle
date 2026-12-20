@@ -27,14 +27,45 @@ OFFSETS = tuple((dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
 #   grid (the same neighbour lists; used with and without gradients);
 # - SliceConv without gradients: the 3x3 neighbourhood gathered in the autocast precision with empty neighbours read from
 #   a zero row (the same values lin1 receives otherwise), and the depth-and-width modulation computed once per channel
-#   when the caller passes the channels (chan).
+#   when the caller passes the channels (chan);
+# - DepthAttention without gradients: the attention over the occupied channels of every tower only, the cells of a tower
+#   as one variable-length sequence (PyTorch's memory-efficient attention kernel, as with the padding, but with sequence
+#   offsets) instead of every tower padded to all channels with a padding mask; queries, keys and values are computed for
+#   the cells alone, with the same weights.
 # False: the code as it ran for the v3 results.
 FAST_INFERENCE = True
+PACKED_DEPTH_ATTENTION = True  # False: the depth attention padded even with FAST_INFERENCE (to measure what it gains)
+MAX_SEQUENCES = 65535          # sequences per call of the variable-length attention kernel (its CUDA grid limit)
 
 
 def size(x):
     """A count from a token batch as an int, left symbolic under torch.export (int() would fix it to the example's value)."""
     return x if isinstance(x, (int, torch.SymInt)) else int(x)
+
+
+@torch.library.custom_op("readout::tower_attention", mutates_args=())
+def tower_attention(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, offsets: torch.Tensor, max_len: int) -> torch.Tensor:
+    """Softmax attention within variable-length sequences: q, k, v (T, heads, head dim), sequence i holds the rows
+    offsets[i] .. offsets[i + 1] - 1 (int32 offsets), none longer than max_len; PyTorch's memory-efficient attention kernel.
+    The kernel takes at most MAX_SEQUENCES sequences per call, so longer lists go in parts. A custom op, so that
+    torch.compile keeps it as one call instead of tracing the loop over the parts (which would recompile for every
+    number of towers)."""
+    out, row = None, None
+    for s in range(0, offsets.numel() - 1, MAX_SEQUENCES):
+        o = offsets[s:s + MAX_SEQUENCES + 1]
+        part = torch.ops.aten._efficient_attention_forward(q[None], k[None], v[None], None, o, o, max_len, max_len,
+                                                           0.0, 0)[0][0]
+        if out is None:
+            out = part
+        else:                                     # the rows of the earlier parts' sequences are not written by this call
+            row = torch.arange(q.shape[0], device=q.device) if row is None else row
+            out = torch.where((row >= o[0])[:, None, None], part, out)
+    return q.new_zeros(q.shape) if out is None else out.contiguous()
+
+
+@tower_attention.register_fake
+def _(q, k, v, offsets, max_len):
+    return q.new_empty(q.shape)
 
 
 class DepthAttention(nn.Module):
@@ -48,13 +79,28 @@ class DepthAttention(nn.Module):
     def forward(self, h, idx, geo):
         tw, tc, n_tw, C = idx
         x = self.norm1(h) + self.pos(geo)
-        seq = x.new_zeros((n_tw, C, x.shape[1]))
-        seq[tw, tc] = x
-        pad = torch.ones((n_tw, C), dtype=torch.bool, device=h.device)
-        pad[tw, tc] = False                       # every tower has at least one occupied channel
-        a = self.attn(seq, seq, seq, key_padding_mask=pad, need_weights=False)[0]
-        h = h + a[tw, tc]
+        if FAST_INFERENCE and PACKED_DEPTH_ATTENTION and not torch.is_grad_enabled() and x.is_cuda:
+            a = self.attend_packed(x, tw, n_tw, C)
+        else:
+            seq = x.new_zeros((n_tw, C, x.shape[1]))
+            seq[tw, tc] = x
+            pad = torch.ones((n_tw, C), dtype=torch.bool, device=h.device)
+            pad[tw, tc] = False                       # every tower has at least one occupied channel
+            a = self.attn(seq, seq, seq, key_padding_mask=pad, need_weights=False)[0][tw, tc]
+        h = h + a
         return h + self.ff(self.norm2(h))
+
+    def attend_packed(self, x, tw, n_tw, C):
+        """self.attn over the occupied channels of every tower only (the inference fast path): the cells of a tower are
+        one variable-length sequence, so neither the padded (towers, C) block nor its padding mask is built; queries, keys
+        and values are computed for the cells alone, with self.attn's weights. Every tower has at most C cells."""
+        m = self.attn
+        H, d = m.num_heads, x.shape[1]
+        order = torch.argsort(tw, stable=True)          # the cells of a tower together (train.tokens already sorts them so)
+        offsets = torch.searchsorted(tw.index_select(0, order), torch.arange(n_tw + 1, device=tw.device), out_int32=True)
+        q, k, v = F.linear(x.index_select(0, order), m.in_proj_weight, m.in_proj_bias).view(-1, 3, H, d // H).unbind(1)
+        a = m.out_proj(tower_attention(q, k, v, offsets, C).reshape(-1, d))
+        return torch.empty_like(a).index_copy_(0, order, a)
 
 
 class SliceConv(nn.Module):

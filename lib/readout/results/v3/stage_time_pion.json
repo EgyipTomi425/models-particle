@@ -1,74 +1,80 @@
 {
  "60|original": {
-  "total_us": 80.46370212520871,
+  "total_us": 80.11879133326667,
   "per_shower_us": {
-   "token building": 1.3410178611853294,
-   "cell-token MLP": 3.5247098255370344,
-   "neighbour search": 2.590890641191176,
-   "x-y convolutions (3 blocks)": 63.9535268502576,
-   "z transformer (4 layers)": 2.3231160760458027,
-   "head": 0.0211629467230523,
-   "slice tokens: pooling, slice sums": 6.709278556237613
-  }
+   "token building": 1.0903660607125079,
+   "cell-token MLP": 3.5226428881287575,
+   "neighbour search": 2.590464295021125,
+   "x-y convolutions (3 blocks)": 63.87582341475146,
+   "z transformer (4 layers)": 2.3267879816038266,
+   "head": 0.021319196613538743,
+   "slice tokens: pooling, slice sums": 6.691386631635916
+  },
+  "date": "2026-12-20"
  },
  "60|fast": {
-  "total_us": 55.16723809497697,
+  "total_us": 55.069504039628164,
   "per_shower_us": {
-   "token building": 1.138984375367207,
-   "cell-token MLP": 3.5530491399445703,
-   "neighbour search": 2.1714107133448124,
-   "x-y convolutions (3 blocks)": 39.29757819111858,
-   "z transformer (4 layers)": 2.323995510648404,
-   "head": 0.02088392882017485,
-   "slice tokens: pooling, slice sums": 6.661337050640474
-  }
+   "token building": 1.0595334793574043,
+   "cell-token MLP": 3.5260535909661224,
+   "neighbour search": 2.1734218379216537,
+   "x-y convolutions (3 blocks)": 39.27284825061049,
+   "z transformer (4 layers)": 2.32403795234859,
+   "head": 0.02168526797114672,
+   "slice tokens: pooling, slice sums": 6.691923377729836
+  },
+  "date": "2026-12-20"
  },
  "hw1|original": {
-  "total_us": 41.73105316502707,
+  "total_us": 41.60049610904285,
   "per_shower_us": {
-   "token building": 0.9484620532020926,
-   "cell-token MLP": 1.8958460007395064,
-   "neighbour search": 0.9262723282777837,
-   "x-y convolutions (3 blocks)": 33.88768101909331,
-   "z transformer (4 layers)": 0.715609365475497,
-   "head": 0.021042410870515078,
-   "slice tokens: pooling, slice sums": 3.3361399374760885
-  }
+   "token building": 0.8797611642096724,
+   "cell-token MLP": 1.8833370746246405,
+   "neighbour search": 0.9274174143294138,
+   "x-y convolutions (3 blocks)": 33.83267617651394,
+   "z transformer (4 layers)": 0.7165245395818991,
+   "head": 0.021582589657295363,
+   "slice tokens: pooling, slice sums": 3.3391958861882034
+  },
+  "date": "2026-12-20"
  },
  "hw1|fast": {
-  "total_us": 28.91821227967739,
+  "total_us": 28.81334163248539,
   "per_shower_us": {
-   "token building": 0.9267455316148698,
-   "cell-token MLP": 1.883185252414218,
-   "neighbour search": 1.1845267810193556,
-   "x-y convolutions (3 blocks)": 20.83461159574134,
-   "z transformer (4 layers)": 0.7170424131410462,
-   "head": 0.021502232422270545,
-   "slice tokens: pooling, slice sums": 3.3505979494553424
-  }
+   "token building": 0.8791874944498497,
+   "cell-token MLP": 1.88293750397861,
+   "neighbour search": 1.1593906341918878,
+   "x-y convolutions (3 blocks)": 20.83586375894291,
+   "z transformer (4 layers)": 0.7168258972732084,
+   "head": 0.02168526745143546,
+   "slice tokens: pooling, slice sums": 3.317451167666669
+  },
+  "date": "2026-12-20"
  },
  "epic7|original": {
-  "total_us": 31.727370672992297,
+  "total_us": 31.55334639762129,
   "per_shower_us": {
-   "token building": 0.8892120427585074,
-   "cell-token MLP": 1.454218739776739,
-   "neighbour search": 0.6429062507647488,
-   "x-y convolutions (3 blocks)": 25.54989539619003,
-   "z transformer (4 layers)": 0.5826785761330809,
-   "head": 0.02143973220622034,
-   "slice tokens: pooling, slice sums": 2.587019818747649
-  }
+   "token building": 0.8316964293564004,
+   "cell-token MLP": 1.436624991973596,
+   "neighbour search": 0.644042414413499,
+   "x-y convolutions (3 blocks)": 25.5007143797619,
+   "z transformer (4 layers)": 0.5655892891809344,
+   "head": 0.02093749987709868,
+   "slice tokens: pooling, slice sums": 2.5537406862505514
+  },
+  "date": "2026-12-20"
  },
  "epic7|fast": {
-  "total_us": 22.084894989218032,
+  "total_us": 22.702196346861975,
   "per_shower_us": {
-   "token building": 0.8717410715429911,
-   "cell-token MLP": 1.4307232174490179,
-   "neighbour search": 0.913999999673771,
-   "x-y convolutions (3 blocks)": 15.744080367897238,
-   "z transformer (4 layers)": 0.5463415208006543,
-   "head": 0.021506696741978106,
-   "slice tokens: pooling, slice sums": 2.556502106797
-  }
+   "token building": 0.8320937465344157,
+   "cell-token MLP": 1.4207276981323957,
+   "neighbour search": 0.9139665136379855,
+   "x-y convolutions (3 blocks)": 16.421455424278975,
+   "z transformer (4 layers)": 0.5467142743457641,
+   "head": 0.02118973238144203,
+   "slice tokens: pooling, slice sums": 2.5460493566892444
+  },
+  "date": "2026-12-20"
  }
 }

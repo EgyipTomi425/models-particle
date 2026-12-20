@@ -2,6 +2,18 @@
 
 # models-particle
 
+[![latest release](https://img.shields.io/github/v/release/EgyipTomi425/models-particle?label=latest%20release&color=2e7d32)](https://github.com/EgyipTomi425/models-particle/releases/latest)
+[![AI4EIC 2026 talk](https://img.shields.io/badge/AI4EIC_2026-talk_recording-c0392b)](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/AI4EIC_2026_talk_recording_2026-12-16.mp4)
+[![slides](https://img.shields.io/badge/slides-PPTX-d35400)](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/CalorimeterAIDukeNovitzky_v6.pptx)
+[![Python](https://img.shields.io/badge/Python-3.10-3776ab?logo=python&logoColor=white)](requirements.txt)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.10-ee4c2c?logo=pytorch&logoColor=white)](requirements.txt)
+[![CUDA](https://img.shields.io/badge/CUDA-12.6-76b900?logo=nvidia&logoColor=white)](requirements.txt)
+
+> **AI4EIC 2026 előadás** (Duke University, 2026. december 16.): *AI-Enhanced Readout and Real-Time Calorimeter
+> Reconstruction for the EIC*. A végleges konferenciaanyag a [`v4_2026_12`](https://github.com/EgyipTomi425/models-particle/releases/tag/v4_2026_12) kiadás: az
+> [előadás felvétele](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/AI4EIC_2026_talk_recording_2026-12-16.mp4), a diák ([statikus](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/CalorimeterAIDukeNovitzky_v6.pptx), [animált](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/CalorimeterAIDukeNovitzky_v6_animated.pptx)), ábrák és táblázatok. Az előadás és az
+> eredményei röviden: [particle / articles / AI4EIC_2026](https://github.com/EgyipTomi425/particle/tree/master/articles/01_ePIC_LFHCal_AI_Reconstruction/2026/AI4EIC_2026).
+
 Kaloriméteres neurális modellek az ePIC LFHCal szimulációjára (a `particle` projekt része): 3 feladat × 3 koordináta-rendszer.
 
 | feladat | modell | kimenet |
@@ -51,7 +63,7 @@ kiolvasással, és az AI4EIC-diák anyaga (particle issue #3 és #6). Leírás �
 
 | release | tartalom |
 |---|---|
-| [v4_2026_12](https://github.com/EgyipTomi425/models-particle/releases/tag/v4_2026_12) | kiegészítések a konferenciához (#6): a hálók a kalibrált energiaösszegen, a becslők egymás mellett, hová néznek a hálók, a pontos orákulum-optimum, a hálók sebessége (torch.compile, C++, TensorRT); a diasorok |
+| [v4_2026_12](https://github.com/EgyipTomi425/models-particle/releases/tag/v4_2026_12) | az AI4EIC 2026 előadás végleges anyaga (#6): az előadás felvétele és a diák (v6, statikus és animált); a hálók a kalibrált energiaösszegen, a becslők egymás mellett, hová néznek a hálók, a pontos orákulum-optimum, a hálók sebessége (négy inferencia-változtatás, torch.compile, C++, TensorRT) |
 | [v3_2026_12](https://github.com/EgyipTomi425/models-particle/releases/tag/v3_2026_12) | négy kiolvasás (60 réteg, hw#1, ePIC 7, 5/10/15) a 2M-os adatokon, nulláról tanított x–y hálók: checkpointok és eseményenkénti eredmények |
 | [v2_2026_12](https://github.com/EgyipTomi425/models-particle/releases/tag/v2_2026_12) | a #3-as kiolvasási vizsgálat (orákulum, felosztások) és az első x–y hálók |
 | [v1_2026_11](https://github.com/EgyipTomi425/models-particle/releases/tag/v1_2026_11) | a fenti 9 kaloriméter-modell (3 feladat × 3 koordináta-rendszer) |
