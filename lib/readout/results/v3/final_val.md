@@ -66,3 +66,5 @@
 | electron | hw#1, 13 ch.: 3 2 2 2 2 3 3 3 8 8 8 8 8 | 0.175 | 0.330 | +0.025 mrad | +8.1 % [+7.7 %, +8.5 %] | +0.005 | 0.83 M | 71 656 |
 | electron | 7 ch. of 5/10/15: 5 5 5 5 10 15 15 | 0.406 | 0.391 | +0.086 mrad | +28.1 % [+27.5 %, +28.7 %] | +0.001 | 0.83 M | 86 116 |
 | electron | ePIC 7 ch.: 5 5 10 10 10 10 10 | 0.443 | 0.399 | +0.094 mrad | +30.6 % [+30.1 %, +31.2 %] | +0.002 | 0.83 M | 90 830 |
+
+predictions/s: the v3 code (BF16, batches of 512 showers or 64 pairs) on the first showers of the test split, which are smaller than average ([`speed.json`](speed.json), 2026-12-09). Measured again on a random sample of the test split, also with the inference changes and `torch.compile`: README, [Inference speed](../../README.md#inference-speed-what-limits-it-and-how-fast-it-gets).

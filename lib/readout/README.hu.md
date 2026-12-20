@@ -112,11 +112,11 @@ proton-, 2 431 pion- és 2 614 elektronzápor. Keret: az origó az első réteg 
 Grad-CAM a leadott energiához viszonyítva látszik (piros: az energiarészénél több súly). A regressziós Shap-CAM-ben a
 rétegek a játékosok, és egy rétegen belül definíció szerint az energiát követi, ezért rétegenként szerepel.
 
-| részecske | rétegen belül a Grad-CAM átlagos tengelytávolsága − az energiáé: impulzus / szög | a zápor első rétegétől számított 0–9. réteg: energia / impulzus Grad-CAM / szög Grad-CAM | ugyanígy az 50–59. réteg: energia / impulzus Grad-CAM / impulzus Shap-CAM |
+| részecske | rétegen belül a Grad-CAM átlagos tengelytávolsága − az energiáé: impulzus / szög | a zápor első rétegétől számított 0–9. réteg: energia / impulzus Grad-CAM / szög Grad-CAM / szög Shap-CAM | ugyanígy az 50–59. réteg: energia / impulzus Grad-CAM / impulzus Shap-CAM |
 |---|---|---|---|
-| proton | −6,8 mm / +18,2 mm | 22,0 % / 23,0 % / 38,7 % | 5,8 % / 10,8 % / 7,3 % |
-| pion | −2,0 mm / +18,9 mm | 20,7 % / 22,3 % / 37,6 % | 5,6 % / 10,6 % / 9,3 % |
-| elektron | +10,6 mm / +2,5 mm | 78,8 % / 79,0 % / 76,1 % | – (az elektronzáporok korábban véget érnek) |
+| proton | −6,8 mm / +18,2 mm | 22,0 % / 23,0 % / 38,7 % / 38,0 % | 5,8 % / 10,8 % / 7,3 % |
+| pion | −2,0 mm / +18,9 mm | 20,7 % / 22,3 % / 37,6 % / 37,8 % | 5,6 % / 10,6 % / 9,3 % |
+| elektron | +10,6 mm / +2,5 mm | 78,8 % / 79,0 % / 76,1 % / 52,7 % | – (az elektronzáporok korábban véget érnek) |
 
 - **Hadronok:** az impulzusháló rétegen belül az energiát követi, kicsit közelebb a tengelyhez; a Grad-CAM-je az 50–59.
   rétegnek az energiarészük kb. kétszeresét adja (a Shap-CAM 1,3–1,7-szeresét). A szögháló a tengelytől távolabb
@@ -142,8 +142,9 @@ használják, ezért minden mérés megvárta, hogy a GPU 30 s-ig üres legyen (
 méréseinél 5 %), ha a GPU a mérés utáni 10 s-ban foglalt volt, vagy ha közben egy ismert másik GPU-munka indult; a
 menetek minden sebesség mellett ott vannak (`runs`). A tesztzáporok részben lendület szerint rendezve vannak tárolva,
 ezért az elsők kicsik; a korábbi [`speed.json`](results/v3/speed.json) ezeket mérte, ezért a számai legfeljebb 22 %-kal
-nagyobbak, mint a v3 kódé a véletlen mintán (lendület és szög +1 és +22 % között, szegmentáció −4 és +12 % között). A
-pontosságot a teljes tesztmintán mérjük.
+nagyobbak, mint a v3 kódé a véletlen mintán (lendület és szög +1 és +22 % között, szegmentáció −4 és +12 % között; a 60
+rétegű pion és proton lendületháló: 13 356 és 12 660 kontra 11 872 és 10 548 zápor/s). A pontosságot a teljes
+tesztmintán mérjük.
 
 **Hová megy a GPU-idő** ([`v3_stage_time.py`](../scripts/v3_stage_time.py),
 [`stage_time_pion.json`](results/v3/stage_time_pion.json); pion lendületháló, 2 048 záporos batchek):
@@ -210,6 +211,21 @@ folyamatban fut. [`v3_speed_opt.py`](../scripts/v3_speed_opt.py),
 logaritmikus skálán, alatta az idő záporonként (páronként); a felirat a `torch.compile` sebessége a v3 kódéhoz képest.
 
 ![sebesség változatonként](results/v3/figures/speed_methods.png)
+
+Ugyanez számokkal, zápor (pár) másodpercenként: v3 kód (512-es / 64-es batch) / a változtatásokkal (2 048 / 256) /
+`torch.compile` (2 048 / 256):
+
+| | 60 réteg | 13 (hw#1) | 7 (ePIC 7) | 7 (5/10/15) |
+|---|---|---|---|---|
+| proton, lendület | 10 548 / 16 049 / 68 839 | 19 483 / 30 482 / 126 013 | 25 377 / 40 160 / 159 693 | 24 719 / 39 041 / 156 262 |
+| proton, szög | 10 548 / 16 047 / 68 826 | 19 493 / 30 456 / 125 979 | 25 409 / 40 160 / 160 103 | 24 697 / 39 035 / 156 117 |
+| proton, szegmentáció (pár) | 2 179 / 3 611 / 8 100 | 4 043 / 6 467 / 13 064 | 4 994 / 8 196 / 15 542 | 4 916 / 8 007 / 15 278 |
+| pion, lendület | 11 872 / 18 223 / 76 722 | 22 147 / 34 857 / 141 996 | 28 461 / 45 580 / 178 750 | 27 778 / 44 263 / 175 031 |
+| pion, szög | 11 872 / 18 220 / 76 931 | 22 120 / 34 855 / 142 083 | 28 500 / 45 631 / 179 051 | 27 863 / 44 322 / 175 597 |
+| pion, szegmentáció (pár) | 2 421 / 4 075 / 9 033 | 4 467 / 7 263 / 14 473 | 5 358 / 9 093 / 17 036 | 5 296 / 8 921 / 16 797 |
+| elektron, lendület | 43 373 / 72 201 / 233 010 | 68 252 / 122 218 / 376 467 | 78 331 / 179 124 / 474 198 | 74 845 / 163 846 / 451 186 |
+| elektron, szög | 43 411 / 72 244 / 233 783 | 67 851 / 121 987 / 374 218 | 78 613 / 180 074 / 477 607 | 80 558 / 164 406 / 456 304 |
+| elektron, szegmentáció (pár) | 6 479 / 16 519 / 30 663 | 6 102 / 20 513 / 36 224 | 6 185 / 22 693 / 38 142 | 6 396 / 23 278 / 39 523 |
 
 **A pontosság nem változik:** a teljes tesztmintán, mind a 36 hálóra és mindkét gyorsabb változatra a σ68 legfeljebb
 0,02 százalékponttal mozdul a lendületnél (pion, 5/10/15, lefordítva: 9,177 → 9,191 %) és 0,004 mrad-dal a szögnél
@@ -370,22 +386,22 @@ Minden szám a zárolt teszthalmazon van, egyszer kiértékelve; 193 független 
 ![impulzus: romlás a 60 réteghez 5 GeV/c-nként](results/v3/figures/bins_energy_loss_test.png)
 
 Impulzus: a romlás a 60 réteghez 5 GeV/c-nként, a medián abszolút hiba (MdAPE) szerint; az alábbi táblázat a σ68-at
-adja. Satírozva: a tanítási tartomány széle (4.1).
+és a medián abszolút hibát adja. Satírozva: a tanítási tartomány széle (4.1).
 
-| részecske | kiolvasás | orákulum η | szegmentáció MAE_w60 | impulzus σ68 | polárszög σ68 |
-|---|---|---|---|---|---|
-| proton | 60 réteg | 0 | 0,1232 | 7,68 % | 1,021 mrad |
-| proton | hw#1 (13) | 0,240 | 0,1288 (+4,5 %) | 8,36 % (+8,8 %) | 1,197 mrad (+17,2 %) |
-| proton | 5/10/15 (7) | 0,411 | 0,1342 (+8,9 %) | 8,66 % (+12,7 %) | 1,335 mrad (+30,8 %) |
-| proton | ePIC 7 | 0,476 | 0,1364 (+10,7 %) | 8,61 % (+12,1 %) | 1,338 mrad (+31,1 %) |
-| pion | 60 réteg | 0 | 0,1091 | 8,10 % | 0,861 mrad |
-| pion | hw#1 (13) | 0,251 | 0,1137 (+4,2 %) | 8,71 % (+7,5 %) | 1,025 mrad (+19,0 %) |
-| pion | 5/10/15 (7) | 0,424 | 0,1200 (+10,0 %) | 9,07 % (+12,0 %) | 1,145 mrad (+32,9 %) |
-| pion | ePIC 7 | 0,484 | 0,1280 (+17,4 %) | 8,92 % (+10,2 %) | 1,163 mrad (+35,0 %) |
-| elektron | 60 réteg | 0 | 0,0434 | 4,41 % | 0,306 mrad |
-| elektron | hw#1 (13) | 0,175 | 0,0462 (+6,4 %) | 4,84 % (+9,6 %) | 0,331 mrad (+8,1 %) |
-| elektron | 5/10/15 (7) | 0,406 | 0,0555 (+27,9 %) | 5,31 % (+20,3 %) | 0,390 mrad (+27,7 %) |
-| elektron | ePIC 7 | 0,443 | 0,0559 (+28,8 %) | 5,36 % (+21,4 %) | 0,398 mrad (+30,2 %) |
+| részecske | kiolvasás | orákulum η | szegmentáció MAE_w60 | impulzus σ68 | impulzus medián \|p̂/p − 1\| | polárszög σ68 |
+|---|---|---|---|---|---|---|
+| proton | 60 réteg | 0 | 0,1232 | 7,68 % | 4,61 % | 1,021 mrad |
+| proton | hw#1 (13) | 0,240 | 0,1288 (+4,5 %) | 8,36 % (+8,8 %) | 5,12 % (+10,9 %) | 1,197 mrad (+17,2 %) |
+| proton | 5/10/15 (7) | 0,411 | 0,1342 (+8,9 %) | 8,66 % (+12,7 %) | 5,47 % (+18,6 %) | 1,335 mrad (+30,8 %) |
+| proton | ePIC 7 | 0,476 | 0,1364 (+10,7 %) | 8,61 % (+12,1 %) | 5,58 % (+21,0 %) | 1,338 mrad (+31,1 %) |
+| pion | 60 réteg | 0 | 0,1091 | 8,10 % | 4,79 % | 0,861 mrad |
+| pion | hw#1 (13) | 0,251 | 0,1137 (+4,2 %) | 8,71 % (+7,5 %) | 5,23 % (+9,2 %) | 1,025 mrad (+19,0 %) |
+| pion | 5/10/15 (7) | 0,424 | 0,1200 (+10,0 %) | 9,07 % (+12,0 %) | 5,75 % (+20,1 %) | 1,145 mrad (+32,9 %) |
+| pion | ePIC 7 | 0,484 | 0,1280 (+17,4 %) | 8,92 % (+10,2 %) | 5,63 % (+17,5 %) | 1,163 mrad (+35,0 %) |
+| elektron | 60 réteg | 0 | 0,0434 | 4,41 % | 2,85 % | 0,306 mrad |
+| elektron | hw#1 (13) | 0,175 | 0,0462 (+6,4 %) | 4,84 % (+9,6 %) | 3,12 % (+9,6 %) | 0,331 mrad (+8,1 %) |
+| elektron | 5/10/15 (7) | 0,406 | 0,0555 (+27,9 %) | 5,31 % (+20,3 %) | 3,42 % (+20,1 %) | 0,390 mrad (+27,7 %) |
+| elektron | ePIC 7 | 0,443 | 0,0559 (+28,8 %) | 5,36 % (+21,4 %) | 3,50 % (+23,0 %) | 0,398 mrad (+30,2 %) |
 
 A romlások 95 %-os intervallumainak legnagyobb félszélessége: ±0,6 százalékpont.
 

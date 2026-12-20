@@ -1,6 +1,6 @@
 """Final v3 tables: per species, task and readout the accuracy on the test split and the loss against the 60 layers,
 absolute and relative (metric / metric(60 layers) - 1, paired bootstrap 95 % interval over the same test events), with
-the oracle eta of the readout, parameters and predictions/s.
+the oracle eta of the readout, parameters and predictions/s (speed.json; see the note under the tables).
 
 Segmentation: MAE_w60 (mean over the test pairs; also per overlap class; train.event_metrics on merged cells) and the
 median |E_A estimate / E_A - 1| of the pairs that share a tower. Momentum: sigma68 = (q84 - q16) / 2 of p_hat / p - 1
@@ -41,15 +41,25 @@ TXT = {
                sp="species", ro="readout", eta="oracle η", loss_abs="loss vs 60 layers, absolute", loss_rel="loss vs 60 layers, relative [95 %]",
                mae="MAE_w60", by_cls="MAE_w60 by overlap class 0 / 10 / 20 / 30 / 40+", ea="median abs rel E_A, shared tower",
                s68e="σ68 of p̂/p − 1", med="median", bins="σ68 at 0–10 / 10–40 / 40–80 GeV/c", s68a="σ68 of θ̂ − θ (mrad)",
-               par="parameters", rate="predictions/s"),
+               par="parameters", rate="predictions/s",
+               rate_note=('predictions/s: the v3 code (BF16, batches of 512 showers or 64 pairs) on the first showers '
+                          'of the test split, which are smaller than average ([`speed.json`](speed.json), 2026-12-09). '
+                          'Measured again on a random sample of the test split, also with the inference changes and '
+                          '`torch.compile`: README, [Inference speed]'
+                          '(../../README.md#inference-speed-what-limits-it-and-how-fast-it-gets).')),
     "hu": dict(seg="**Szegmentáció (a 2M-os pár-adathalmazok tesztpárjai)**", energy="**Impulzus (tesztzáporok)**", angle="**Polárszög θ (tesztzáporok)**",
                mape_h="**Impulzus, medián abszolút relatív hiba, MdAPE = medián |p̂/p − 1| (tesztzáporok)**", mape_c="MdAPE",
                mape_bins="MdAPE 0–5 / 5–20 / 20–50 / 50–80 GeV/c-nél", mape_mean="MAPE (átlag)",
                f2="több mint kétszeres hiba (p̂ > 2p vagy p̂ < p/2)",
                sp="részecske", ro="kiolvasás", eta="orákulum η", loss_abs="romlás a 60 réteghez, abszolút",
                loss_rel="romlás a 60 réteghez, relatív [95 %]", mae="MAE_w60", by_cls="MAE_w60 átfedési osztályonként 0 / 10 / 20 / 30 / 40+",
-               ea="|E_A rel| mediánja, közös tornyú párok", s68e="p̂/p − 1 σ68-a", med="medián", bins="σ68 0–10 / 10–40 / 40–80 GeV/c-nél",
-               s68a="θ̂ − θ σ68-a (mrad)", par="paraméter", rate="predikció/s"),
+               ea="\\|E_A rel\\| mediánja, közös tornyú párok", s68e="p̂/p − 1 σ68-a", med="medián", bins="σ68 0–10 / 10–40 / 40–80 GeV/c-nél",
+               s68a="θ̂ − θ σ68-a (mrad)", par="paraméter", rate="predikció/s",
+               rate_note=('predikció/s: a v3 kód (bf16, 512 záporos vagy 64 páros batchek) a tesztminta első záporain, '
+                          'amelyek az átlagnál kisebbek ([`speed.json`](speed.json), 2026-12-09). A tesztminta egy '
+                          'véletlen részén újramérve, a kódváltoztatásokkal és `torch.compile`-lal is: README, '
+                          '[A hálók sebessége]'
+                          '(../../README.hu.md#a-hálók-sebessége-mi-korlátozza-és-meddig-gyorsítható).')),
 }
 
 
@@ -196,6 +206,7 @@ def main():
                 rows.append(dict(task=task, species=sp, readout=ro, metric=m, loss_abs=absd, loss_rel=None if rel is None else rel[0],
                                  lo=None if rel is None else rel[1], hi=None if rel is None else rel[2],
                                  median=None if task in ("seg", "mape") else float(np.median(x)), n=len(x)))
+    md.append("\n" + T["rate_note"])
     suffix = "" if L == "en" else "_hu"
     (RES / f"final_{a.split}{suffix}.md").write_text("\n".join(md) + "\n")
     if L == "en":

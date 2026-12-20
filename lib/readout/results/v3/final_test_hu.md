@@ -1,7 +1,7 @@
 
 **Szegmentáció (a 2M-os pár-adathalmazok tesztpárjai)**
 
-| részecske | kiolvasás | orákulum η | MAE_w60 | romlás a 60 réteghez, abszolút | romlás a 60 réteghez, relatív [95 %] | MAE_w60 átfedési osztályonként 0 / 10 / 20 / 30 / 40+ | |E_A rel| mediánja, közös tornyú párok | paraméter | predikció/s |
+| részecske | kiolvasás | orákulum η | MAE_w60 | romlás a 60 réteghez, abszolút | romlás a 60 réteghez, relatív [95 %] | MAE_w60 átfedési osztályonként 0 / 10 / 20 / 30 / 40+ | \|E_A rel\| mediánja, közös tornyú párok | paraméter | predikció/s |
 |---|---|---|---|---|---|---|---|---|---|
 | proton | 60 réteg | 0,000 | 0,1232 | – | – | 0,0034 / 0,0308 / 0,1892 / 0,2392 / 0,2155 | 4,7 % | 1,17 M | 2 132 |
 | proton | hw#1, 13 cs.: 3 2 2 2 2 3 3 3 8 8 8 8 8 | 0,240 | 0,1288 | +0,0056 | +4,5 % [+4,4 %, +4,6 %] | 0,0040 / 0,0345 / 0,1969 / 0,2481 / 0,2246 | 5,0 % | 1,17 M | 3 861 |
@@ -66,3 +66,5 @@
 | elektron | hw#1, 13 cs.: 3 2 2 2 2 3 3 3 8 8 8 8 8 | 0,175 | 0,331 | +0,025 mrad | +8,1 % [+7,8 %, +8,5 %] | +0,005 | 0,83 M | 71 656 |
 | elektron | 7 cs., 5/10/15: 5 5 5 5 10 15 15 | 0,406 | 0,390 | +0,085 mrad | +27,7 % [+27,1 %, +28,2 %] | +0,001 | 0,83 M | 86 116 |
 | elektron | ePIC 7 cs.: 5 5 10 10 10 10 10 | 0,443 | 0,398 | +0,092 mrad | +30,2 % [+29,6 %, +30,7 %] | +0,003 | 0,83 M | 90 830 |
+
+predikció/s: a v3 kód (bf16, 512 záporos vagy 64 páros batchek) a tesztminta első záporain, amelyek az átlagnál kisebbek ([`speed.json`](speed.json), 2026-12-09). A tesztminta egy véletlen részén újramérve, a kódváltoztatásokkal és `torch.compile`-lal is: README, [A hálók sebessége](../../README.hu.md#a-hálók-sebessége-mi-korlátozza-és-meddig-gyorsítható).

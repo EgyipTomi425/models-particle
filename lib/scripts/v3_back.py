@@ -328,8 +328,8 @@ def boot_ci(f, a, b, rng, n_boot=1000):
 def cmd_ablation(a):
     rng = np.random.default_rng(5)
     rows, md = [], []
-    lab = {"60": "60 layers (seed 0)", "60_seed1": "60 layers, seed 1 (training noise)", "hw1": "hw#1: 3 2 2 2 2 3 3 3 | 8 8 8 8 8",
-           "f20hw": "fine front 20 × 1 | hw#1 back 8 8 8 8 8", "hwf40": "hw#1 front 3 2 2 2 2 3 3 3 | fine back 40 × 1",
+    lab = {"60": "60 layers (seed 0)", "60_seed1": "60 layers, seed 1 (training noise)", "hw1": "hw#1: 3 2 2 2 2 3 3 3 \\| 8 8 8 8 8",
+           "f20hw": "fine front 20 × 1 \\| hw#1 back 8 8 8 8 8", "hwf40": "hw#1 front 3 2 2 2 2 3 3 3 \\| fine back 40 × 1",
            "f40": "layers 0–39 only (1 each), back dropped"}
     for sp in ("proton",):
         base = np.load(v.RES / sp / f"energy_60_{a.split}.npz")

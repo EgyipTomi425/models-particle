@@ -111,11 +111,11 @@ proton, 2,431 pion and 2,614 electron showers. Frame: origin at the energy centr
 direction. Grad-CAM is shown relative to the energy deposit (red: more weight than the energy share). The regression
 Shap-CAM has the layers as players and follows the energy within a layer by construction, so it is shown per layer.
 
-| species | within a layer, Grad-CAM's mean distance from the axis − the energy's: momentum / angle | layers 0–9 from the shower's first layer: energy / momentum Grad-CAM / angle Grad-CAM | layers 50–59 from it: energy / momentum Grad-CAM / momentum Shap-CAM |
+| species | within a layer, Grad-CAM's mean distance from the axis − the energy's: momentum / angle | layers 0–9 from the shower's first layer: energy / momentum Grad-CAM / angle Grad-CAM / angle Shap-CAM | layers 50–59 from it: energy / momentum Grad-CAM / momentum Shap-CAM |
 |---|---|---|---|
-| proton | −6.8 mm / +18.2 mm | 22.0 % / 23.0 % / 38.7 % | 5.8 % / 10.8 % / 7.3 % |
-| pion | −2.0 mm / +18.9 mm | 20.7 % / 22.3 % / 37.6 % | 5.6 % / 10.6 % / 9.3 % |
-| electron | +10.6 mm / +2.5 mm | 78.8 % / 79.0 % / 76.1 % | – (electron showers end earlier) |
+| proton | −6.8 mm / +18.2 mm | 22.0 % / 23.0 % / 38.7 % / 38.0 % | 5.8 % / 10.8 % / 7.3 % |
+| pion | −2.0 mm / +18.9 mm | 20.7 % / 22.3 % / 37.6 % / 37.8 % | 5.6 % / 10.6 % / 9.3 % |
+| electron | +10.6 mm / +2.5 mm | 78.8 % / 79.0 % / 76.1 % / 52.7 % | – (electron showers end earlier) |
 
 - **Hadrons:** the momentum network follows the energy within a layer, slightly closer to the axis; its Grad-CAM gives
   layers 50–59 about twice their energy share (Shap-CAM 1.3–1.7 times). The angle network looks farther from the axis (about +18 mm) and at the
@@ -141,8 +141,9 @@ H200 is shared with other jobs, so every measurement waited until the GPU had be
 batch scans of the segmentation: 5 %), if the GPU was busy in the 10 s right after it, or if another known GPU job
 started during it; the passes are stored with every rate (`runs`). The test split is stored partly ordered by momentum,
 so its first showers are small; the earlier [`speed.json`](results/v3/speed.json) timed those, so its numbers are up to
-22 % above those of the v3 code on the random sample (momentum and angle +1 to +22 %, segmentation −4 to +12 %).
-Accuracy is measured on the whole test split.
+22 % above those of the v3 code on the random sample (momentum and angle +1 to +22 %, segmentation −4 to +12 %; pion and
+proton momentum, 60 layers: 13,356 and 12,660 against 11,872 and 10,548 showers/s). Accuracy is measured on the whole
+test split.
 
 **Where the time goes** ([`v3_stage_time.py`](../scripts/v3_stage_time.py),
 [`stage_time_pion.json`](results/v3/stage_time_pion.json); pion momentum network, batches of 2,048 showers):
@@ -207,6 +208,21 @@ factor against the v3 code (batch 512 / 64):
 log scale with the time per shower (pair) below; the label is the `torch.compile` rate over the v3 code.
 
 ![speed per way](results/v3/figures/speed_methods.png)
+
+The same in numbers, showers (pairs) per second: the v3 code (batch 512 / 64) / with the changes (2,048 / 256) /
+`torch.compile` (2,048 / 256):
+
+| | 60 layers | 13 (hw#1) | 7 (ePIC 7) | 7 (5/10/15) |
+|---|---|---|---|---|
+| proton, momentum | 10,548 / 16,049 / 68,839 | 19,483 / 30,482 / 126,013 | 25,377 / 40,160 / 159,693 | 24,719 / 39,041 / 156,262 |
+| proton, angle | 10,548 / 16,047 / 68,826 | 19,493 / 30,456 / 125,979 | 25,409 / 40,160 / 160,103 | 24,697 / 39,035 / 156,117 |
+| proton, segmentation (pair) | 2,179 / 3,611 / 8,100 | 4,043 / 6,467 / 13,064 | 4,994 / 8,196 / 15,542 | 4,916 / 8,007 / 15,278 |
+| pion, momentum | 11,872 / 18,223 / 76,722 | 22,147 / 34,857 / 141,996 | 28,461 / 45,580 / 178,750 | 27,778 / 44,263 / 175,031 |
+| pion, angle | 11,872 / 18,220 / 76,931 | 22,120 / 34,855 / 142,083 | 28,500 / 45,631 / 179,051 | 27,863 / 44,322 / 175,597 |
+| pion, segmentation (pair) | 2,421 / 4,075 / 9,033 | 4,467 / 7,263 / 14,473 | 5,358 / 9,093 / 17,036 | 5,296 / 8,921 / 16,797 |
+| electron, momentum | 43,373 / 72,201 / 233,010 | 68,252 / 122,218 / 376,467 | 78,331 / 179,124 / 474,198 | 74,845 / 163,846 / 451,186 |
+| electron, angle | 43,411 / 72,244 / 233,783 | 67,851 / 121,987 / 374,218 | 78,613 / 180,074 / 477,607 | 80,558 / 164,406 / 456,304 |
+| electron, segmentation (pair) | 6,479 / 16,519 / 30,663 | 6,102 / 20,513 / 36,224 | 6,185 / 22,693 / 38,142 | 6,396 / 23,278 / 39,523 |
 
 **The accuracy does not change:** on the whole test split, over all 36 networks and both faster ways, σ68 moves by at
 most 0.02 percentage points for the momentum (pion, 5/10/15, compiled: 9.177 → 9.191 %) and 0.004 mrad for the angle
@@ -364,23 +380,23 @@ release `v3_2026_12`. Full tables: [`final_test.md`](results/v3/final_test.md).
 
 ![momentum: loss against the 60 layers per 5 GeV/c](results/v3/figures/bins_energy_loss_test.png)
 
-Momentum: the loss against the 60 layers per 5 GeV/c by the median absolute error (MdAPE); the table below gives σ68.
-Shaded: the edge of the training range (section 4.1).
+Momentum: the loss against the 60 layers per 5 GeV/c by the median absolute error (MdAPE); the table below gives σ68
+and the median absolute error. Shaded: the edge of the training range (section 4.1).
 
-| species | readout | oracle η | segmentation MAE_w60 | momentum σ68 | polar angle σ68 |
-|---|---|---|---|---|---|
-| proton | 60 layers | 0 | 0.1232 | 7.68 % | 1.021 mrad |
-| proton | hw#1 (13) | 0.240 | 0.1288 (+4.5 %) | 8.36 % (+8.8 %) | 1.197 mrad (+17.2 %) |
-| proton | 5/10/15 (7) | 0.411 | 0.1342 (+8.9 %) | 8.66 % (+12.7 %) | 1.335 mrad (+30.8 %) |
-| proton | ePIC 7 | 0.476 | 0.1364 (+10.7 %) | 8.61 % (+12.1 %) | 1.338 mrad (+31.1 %) |
-| pion | 60 layers | 0 | 0.1091 | 8.10 % | 0.861 mrad |
-| pion | hw#1 (13) | 0.251 | 0.1137 (+4.2 %) | 8.71 % (+7.5 %) | 1.025 mrad (+19.0 %) |
-| pion | 5/10/15 (7) | 0.424 | 0.1200 (+10.0 %) | 9.07 % (+12.0 %) | 1.145 mrad (+32.9 %) |
-| pion | ePIC 7 | 0.484 | 0.1280 (+17.4 %) | 8.92 % (+10.2 %) | 1.163 mrad (+35.0 %) |
-| electron | 60 layers | 0 | 0.0434 | 4.41 % | 0.306 mrad |
-| electron | hw#1 (13) | 0.175 | 0.0462 (+6.4 %) | 4.84 % (+9.6 %) | 0.331 mrad (+8.1 %) |
-| electron | 5/10/15 (7) | 0.406 | 0.0555 (+27.9 %) | 5.31 % (+20.3 %) | 0.390 mrad (+27.7 %) |
-| electron | ePIC 7 | 0.443 | 0.0559 (+28.8 %) | 5.36 % (+21.4 %) | 0.398 mrad (+30.2 %) |
+| species | readout | oracle η | segmentation MAE_w60 | momentum σ68 | momentum median \|p̂/p − 1\| | polar angle σ68 |
+|---|---|---|---|---|---|---|
+| proton | 60 layers | 0 | 0.1232 | 7.68 % | 4.61 % | 1.021 mrad |
+| proton | hw#1 (13) | 0.240 | 0.1288 (+4.5 %) | 8.36 % (+8.8 %) | 5.12 % (+10.9 %) | 1.197 mrad (+17.2 %) |
+| proton | 5/10/15 (7) | 0.411 | 0.1342 (+8.9 %) | 8.66 % (+12.7 %) | 5.47 % (+18.6 %) | 1.335 mrad (+30.8 %) |
+| proton | ePIC 7 | 0.476 | 0.1364 (+10.7 %) | 8.61 % (+12.1 %) | 5.58 % (+21.0 %) | 1.338 mrad (+31.1 %) |
+| pion | 60 layers | 0 | 0.1091 | 8.10 % | 4.79 % | 0.861 mrad |
+| pion | hw#1 (13) | 0.251 | 0.1137 (+4.2 %) | 8.71 % (+7.5 %) | 5.23 % (+9.2 %) | 1.025 mrad (+19.0 %) |
+| pion | 5/10/15 (7) | 0.424 | 0.1200 (+10.0 %) | 9.07 % (+12.0 %) | 5.75 % (+20.1 %) | 1.145 mrad (+32.9 %) |
+| pion | ePIC 7 | 0.484 | 0.1280 (+17.4 %) | 8.92 % (+10.2 %) | 5.63 % (+17.5 %) | 1.163 mrad (+35.0 %) |
+| electron | 60 layers | 0 | 0.0434 | 4.41 % | 2.85 % | 0.306 mrad |
+| electron | hw#1 (13) | 0.175 | 0.0462 (+6.4 %) | 4.84 % (+9.6 %) | 3.12 % (+9.6 %) | 0.331 mrad (+8.1 %) |
+| electron | 5/10/15 (7) | 0.406 | 0.0555 (+27.9 %) | 5.31 % (+20.3 %) | 3.42 % (+20.1 %) | 0.390 mrad (+27.7 %) |
+| electron | ePIC 7 | 0.443 | 0.0559 (+28.8 %) | 5.36 % (+21.4 %) | 3.50 % (+23.0 %) | 0.398 mrad (+30.2 %) |
 
 Largest half-width of the losses' 95 % intervals: ±0.6 percentage points.
 
