@@ -2,7 +2,7 @@
 
 # models-particle
 
-[![latest release](https://img.shields.io/github/v/release/EgyipTomi425/models-particle?label=latest%20release&color=2e7d32)](https://github.com/EgyipTomi425/models-particle/releases/latest)
+[![release v4_2026_12](https://img.shields.io/badge/release-v4__2026__12-2e7d32?logo=github)](https://github.com/EgyipTomi425/models-particle/releases/tag/v4_2026_12)
 [![AI4EIC 2026 talk](https://img.shields.io/badge/AI4EIC_2026-talk_recording-c0392b)](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/AI4EIC_2026_talk_recording_2026-12-16.mp4)
 [![slides](https://img.shields.io/badge/slides-PPTX-d35400)](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/CalorimeterAIDukeNovitzky_v6.pptx)
 [![Python](https://img.shields.io/badge/Python-3.10-3776ab?logo=python&logoColor=white)](requirements.txt)
@@ -12,7 +12,7 @@
 > **AI4EIC 2026 talk** (Duke University, 16 December 2026): *AI-Enhanced Readout and Real-Time Calorimeter Reconstruction
 > for the EIC*. The final conference material is the release [`v4_2026_12`](https://github.com/EgyipTomi425/models-particle/releases/tag/v4_2026_12): the
 > [recording of the talk](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/AI4EIC_2026_talk_recording_2026-12-16.mp4), the slides ([static](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/CalorimeterAIDukeNovitzky_v6.pptx), [animated](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/CalorimeterAIDukeNovitzky_v6_animated.pptx)), figures and tables. Overview of the talk
-> and its results: [particle / articles / AI4EIC_2026](https://github.com/EgyipTomi425/particle/tree/master/articles/01_ePIC_LFHCal_AI_Reconstruction/2026/AI4EIC_2026).
+> and its results: [particle / articles / AI4EIC_2026](https://github.com/EgyipTomi425/particle/tree/db3f1a4a8d09a93e4f1e4ea9907af1d1cf75dc99/articles/01_ePIC_LFHCal_AI_Reconstruction/2026/AI4EIC_2026).
 
 Calorimeter neural-network models for the ePIC LFHCal simulation (part of the `particle` project): 3 tasks × 3 coordinate systems.
 

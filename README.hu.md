@@ -2,7 +2,7 @@
 
 # models-particle
 
-[![latest release](https://img.shields.io/github/v/release/EgyipTomi425/models-particle?label=latest%20release&color=2e7d32)](https://github.com/EgyipTomi425/models-particle/releases/latest)
+[![kiadás v4_2026_12](https://img.shields.io/badge/kiad%C3%A1s-v4__2026__12-2e7d32?logo=github)](https://github.com/EgyipTomi425/models-particle/releases/tag/v4_2026_12)
 [![AI4EIC 2026 talk](https://img.shields.io/badge/AI4EIC_2026-talk_recording-c0392b)](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/AI4EIC_2026_talk_recording_2026-12-16.mp4)
 [![slides](https://img.shields.io/badge/slides-PPTX-d35400)](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/CalorimeterAIDukeNovitzky_v6.pptx)
 [![Python](https://img.shields.io/badge/Python-3.10-3776ab?logo=python&logoColor=white)](requirements.txt)
@@ -12,7 +12,7 @@
 > **AI4EIC 2026 előadás** (Duke University, 2026. december 16.): *AI-Enhanced Readout and Real-Time Calorimeter
 > Reconstruction for the EIC*. A végleges konferenciaanyag a [`v4_2026_12`](https://github.com/EgyipTomi425/models-particle/releases/tag/v4_2026_12) kiadás: az
 > [előadás felvétele](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/AI4EIC_2026_talk_recording_2026-12-16.mp4), a diák ([statikus](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/CalorimeterAIDukeNovitzky_v6.pptx), [animált](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/CalorimeterAIDukeNovitzky_v6_animated.pptx)), ábrák és táblázatok. Az előadás és az
-> eredményei röviden: [particle / articles / AI4EIC_2026](https://github.com/EgyipTomi425/particle/tree/master/articles/01_ePIC_LFHCal_AI_Reconstruction/2026/AI4EIC_2026).
+> eredményei röviden: [particle / articles / AI4EIC_2026](https://github.com/EgyipTomi425/particle/tree/db3f1a4a8d09a93e4f1e4ea9907af1d1cf75dc99/articles/01_ePIC_LFHCal_AI_Reconstruction/2026/AI4EIC_2026).
 
 Kaloriméteres neurális modellek az ePIC LFHCal szimulációjára (a `particle` projekt része): 3 feladat × 3 koordináta-rendszer.
 

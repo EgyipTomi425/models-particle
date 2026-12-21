@@ -6,7 +6,7 @@ Az *AI-Enhanced Readout and Real-Time Calorimeter Reconstruction for the EIC* el
 2026. december 16.): a [felvétel](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/AI4EIC_2026_talk_recording_2026-12-16.mp4) és a diák
 ([statikus](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/CalorimeterAIDukeNovitzky_v6.pptx), [animált](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/CalorimeterAIDukeNovitzky_v6_animated.pptx)) a
 `v4_2026_12` kiadás assetjei; az előadás és az eredményei röviden a `particle` repóban:
-[`articles/01_ePIC_LFHCal_AI_Reconstruction/2026/AI4EIC_2026/`](https://github.com/EgyipTomi425/particle/tree/master/articles/01_ePIC_LFHCal_AI_Reconstruction/2026/AI4EIC_2026).
+[`articles/01_ePIC_LFHCal_AI_Reconstruction/2026/AI4EIC_2026/`](https://github.com/EgyipTomi425/particle/tree/db3f1a4a8d09a93e4f1e4ea9907af1d1cf75dc99/articles/01_ePIC_LFHCal_AI_Reconstruction/2026/AI4EIC_2026).
 
 Új háló nincs: minden alább a v3 hálókat és azok tesztzáporait használja, amelyek a tanításban sosem szerepeltek:
 részecskénként mind a 300 000-et (0–80 GeV/c), ha a fejezet mást nem mond; a kalibrációs összevetés a notebook

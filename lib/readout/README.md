@@ -6,7 +6,7 @@ The talk *AI-Enhanced Readout and Real-Time Calorimeter Reconstruction for the E
 16 December 2026): the [recording](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/AI4EIC_2026_talk_recording_2026-12-16.mp4) and the slides
 ([static](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/CalorimeterAIDukeNovitzky_v6.pptx), [animated](https://github.com/EgyipTomi425/models-particle/releases/download/v4_2026_12/CalorimeterAIDukeNovitzky_v6_animated.pptx)) are
 assets of the release `v4_2026_12`; an overview of the talk and its results is in the `particle` repository,
-[`articles/01_ePIC_LFHCal_AI_Reconstruction/2026/AI4EIC_2026/`](https://github.com/EgyipTomi425/particle/tree/master/articles/01_ePIC_LFHCal_AI_Reconstruction/2026/AI4EIC_2026).
+[`articles/01_ePIC_LFHCal_AI_Reconstruction/2026/AI4EIC_2026/`](https://github.com/EgyipTomi425/particle/tree/db3f1a4a8d09a93e4f1e4ea9907af1d1cf75dc99/articles/01_ePIC_LFHCal_AI_Reconstruction/2026/AI4EIC_2026).
 
 No new networks: everything below uses the v3 networks and their test showers, never seen in training: all 300,000 per
 species (0–80 GeV/c) unless a section says otherwise; the calibration comparison uses the notebook's range, the 296,250
