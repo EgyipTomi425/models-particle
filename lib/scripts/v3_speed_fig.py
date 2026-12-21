@@ -83,7 +83,7 @@ def main():
              "showers (8,192 pairs); median of 3 passes.", ha="left", va="top", fontsize=9, color=INK2)
     fig.subplots_adjust(left=0.12, right=0.985, top=0.82, bottom=0.18, wspace=0.12)
     out = RES / "figures" / "speed_methods.png"
-    fig.savefig(out, dpi=110, facecolor=SURFACE)
+    fig.savefig(out, dpi=220, facecolor=SURFACE)   # 2,860 x 1,111 pixels: sharp on a full slide too
     print("written to", out)
 
 

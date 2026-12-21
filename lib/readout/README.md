@@ -227,8 +227,12 @@ The same in numbers, showers (pairs) per second: the v3 code (batch 512 / 64) / 
 **The accuracy does not change:** on the whole test split, over all 36 networks and both faster ways, σ68 moves by at
 most 0.02 percentage points for the momentum (pion, 5/10/15, compiled: 9.177 → 9.191 %) and 0.004 mrad for the angle
 (pion, 5/10/15, with the changes: 1.1365 → 1.1401 mrad), MAE_w60 by at most 0.00002 (proton, hw#1, compiled: 0.128895 →
-0.128877) (`accuracy` in [`speed_opt_<species>.json`](results/v3/speed_opt_pion.json)). Single showers move by BF16
-rounding; σ68 and MAE_w60 do not. Pion, 60 layers ([`v3_speed_precision.py`](../scripts/v3_speed_precision.py),
+0.128877) (`accuracy` in [`speed_opt_<species>.json`](results/v3/speed_opt_pion.json)). These σ68 are BF16, as timed,
+and compare the ways with each other; the v3 tables are scored in FP32 (**Scoring**, v3), and against them BF16 alone
+moves the v3 code's σ68 by −2.1 to +2.0 % (pion, 5/10/15: 9.177 % against 9.067 %; in the BF16 run of
+[`precision_test.md`](results/v3/precision_test.md) −1.8 to +1.8 %: BF16 runs differ a little). Between the ways, single
+showers move by BF16 rounding; σ68 and MAE_w60 do not. Pion, 60 layers
+([`v3_speed_precision.py`](../scripts/v3_speed_precision.py),
 [`speed_precision_pion.json`](results/v3/speed_precision_pion.json)): two runs of the unchanged v3 code differ by more
 than 1 % for 0.04 % of the showers, the compiled network and the v3 code for 0.9 %. These are typically poorly measured
 showers (median error 43 % with the v3 code, 44 % compiled), and the compiled one is closer to the truth for 48 % of

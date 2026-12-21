@@ -230,9 +230,12 @@ Ugyanez számokkal, zápor (pár) másodpercenként: v3 kód (512-es / 64-es bat
 **A pontosság nem változik:** a teljes tesztmintán, mind a 36 hálóra és mindkét gyorsabb változatra a σ68 legfeljebb
 0,02 százalékponttal mozdul a lendületnél (pion, 5/10/15, lefordítva: 9,177 → 9,191 %) és 0,004 mrad-dal a szögnél
 (pion, 5/10/15, a változtatásokkal: 1,1365 → 1,1401 mrad), a MAE_w60 eltérése legfeljebb 0,00002 (proton, hw#1,
-lefordítva: 0,128895 → 0,128877) (`accuracy` a [`speed_opt_<részecske>.json`](results/v3/speed_opt_pion.json)-ban).
-Egyes záporok becslése a bf16 kerekítése miatt mozdul, a σ68 és a MAE_w60 nem. Pion, 60 réteg
-([`v3_speed_precision.py`](../scripts/v3_speed_precision.py),
+lefordítva: 0,128895 → 0,128877) (`accuracy` a [`speed_opt_<részecske>.json`](results/v3/speed_opt_pion.json)-ban). Ezek
+a σ68-ak bf16-tal készültek, ahogy mértük, és a változatokat vetik össze egymással; a v3 táblái fp32-vel
+(**Kiértékelés**, v3), és azokhoz képest már maga a bf16 −2,1 és +2,0 % között mozdítja a v3 kód σ68-át (pion, 5/10/15:
+9,177 % kontra 9,067 %; a [`precision_test.md`](results/v3/precision_test.md) bf16-os futásában −1,8 és +1,8 % között: a
+bf16-os futások kicsit eltérnek egymástól). A változatok között egyes záporok becslése a bf16 kerekítése miatt mozdul, a
+σ68 és a MAE_w60 nem. Pion, 60 réteg ([`v3_speed_precision.py`](../scripts/v3_speed_precision.py),
 [`speed_precision_pion.json`](results/v3/speed_precision_pion.json)): a változatlan v3 kód két futása között a záporok
 0,04 %-a mozdul 1 %-nál többet, a lefordított háló és a v3 kód között 0,9 %-a. Ezek jellemzően rosszul mért záporok (a
 hibájuk mediánja a v3 kóddal 43 %, lefordítva 44 %), és 48 %-uknál a lefordított van közelebb az igazsághoz. Hadronoknál
